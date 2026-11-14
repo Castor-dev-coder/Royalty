@@ -9,12 +9,12 @@ When running Vite in development with `VITE_API_URL` unset or blank, the UI uses
 Sign in to enable writes with:
 
 - Email: `admin@seed.royalty.local`
-- Password: `RoyaltyDemo2026!`
+- Password: shown on the sign-in screen under **Development demo accounts**
 
 A staff member signs in with:
 
 - Email: `elena.morales@example.test`
-- Password: `RoyaltyDemo2026!`
+- Password: shown on the sign-in screen under **Development demo accounts**
 
 Both sets of details are shown on the sign-in screen itself, under
 **Development demo accounts**, each with its own labelled block and a copy
@@ -41,10 +41,10 @@ administrator routes, and requesting one sends the session back to `/my`.
 Sign in as a staff member with:
 
 - Email: `elena.morales@example.test`
-- Password: `RoyaltyDemo2026!`
+- Password: shown on the sign-in screen under **Development demo accounts**
 
 The demo also includes `jules.navaro@example.test`, `mika.tan@example.test` and
-`bea.lim@example.test` with the same password. Bea's account is deactivated,
+`bea.lim@example.test`, using the password listed on the sign-in screen. Bea's account is deactivated,
 so it cannot sign in; the rest have different bookings, availability and
 service assignments, which makes the per-member scoping visible.
 
