@@ -8,10 +8,6 @@ frontend/.env*
 !backend/.env.example
 !frontend/.env.example
 
-# GitHub and agent configuration
-.github/
-AGENTS.md
-
 # Dependencies
 node_modules/
 
