@@ -22,12 +22,12 @@ Probing the connection directly shows what is actually wrong:
 
 | Probe | Result |
 |---|---|
-| TCP connect to `aws-0-ap-southeast-2.pooler.supabase.com:5432` | Succeeds — the network is up |
-| Raw `pg` via `DATABASE_URL` | `XX000: (ENOTFOUND) tenant/user postgres.slqgduzghtkrunjyxyep not found` |
-| Raw `pg` via `DIRECT_URL` (`db.slqgduzghtkrunjyxyep.supabase.co`) | `ENOTFOUND: getaddrinfo ... no such host` |
-| Raw `pg` via discrete `DB_HOST` / `DB_USER` | `XX000: (ENOTFOUND) tenant/user postgres.slqgduzghtkrunjyxyep not found` |
+| TCP connect to `<pooler-host>:5432` | Succeeds — the network is up |
+| Raw `pg` via `DATABASE_URL` | `XX000: (ENOTFOUND) tenant/user <db-user> not found` |
+| Raw `pg` via `DIRECT_URL` (`<direct-host>`) | `ENOTFOUND: getaddrinfo ... no such host` |
+| Raw `pg` via discrete `DB_HOST` / `DB_USER` | `XX000: (ENOTFOUND) tenant/user <db-user> not found` |
 
-**Root cause: the Supabase project `slqgduzghtkrunjyxyep` no longer exists.** The
+**Root cause: the Supabase project `<project-ref>` no longer exists.** The
 pooler host still resolves and accepts a TCP connection, but the tenant is
 unknown to it, and the direct project's DNS name does not resolve at all. The
 credentials in `.env` are stale — the project was deleted, paused indefinitely,
