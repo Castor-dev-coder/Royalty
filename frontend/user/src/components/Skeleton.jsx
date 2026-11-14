@@ -15,7 +15,7 @@ function ServiceCardSkeleton() {
   return (
     <article
       aria-hidden="true"
-      className="overflow-hidden rounded-[6px] border border-[rgba(212,180,92,0.28)] bg-(--card) max-[680px]:grid max-[680px]:grid-cols-[minmax(105px,0.8fr)_minmax(0,1.2fr)]"
+      className="w-full max-w-[380px] justify-self-center overflow-hidden rounded-[6px] border border-[rgba(212,180,92,0.28)] bg-(--card) max-[680px]:grid max-[680px]:grid-cols-[minmax(105px,0.8fr)_minmax(0,1.2fr)]"
     >
       <Skeleton className="aspect-[4/3] w-full rounded-none max-[680px]:aspect-auto max-[680px]:h-full max-[680px]:min-h-[210px]" />
       <div className="flex min-h-[206px] flex-col gap-3 p-[19px_19px_17px]">

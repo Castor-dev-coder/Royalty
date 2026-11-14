@@ -18,7 +18,7 @@ function ServiceCard({ image, title, price, description, duration, onBook }) {
           {price}
         </p>
         <div
-          className="service-description type-card-body mt-2.5 min-h-[86px] text-[#b4b0a8] max-[680px]:mt-[7px] max-[680px]:min-h-0 max-[680px]:flex-1"
+          className="service-description type-card-body mt-2.5 h-[86px] overflow-y-auto text-[#b4b0a8] max-[680px]:mt-[7px] max-[680px]:h-auto max-[680px]:min-h-0 max-[680px]:flex-1"
           role="region"
           tabIndex={0}
           aria-label={`Description for ${title}`}

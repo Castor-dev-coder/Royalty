@@ -192,10 +192,13 @@ function Services() {
           aria-live="polite"
           className="grid grid-cols-4 gap-[18px] max-[1120px]:grid-cols-3 max-[900px]:grid-cols-2 max-[680px]:gap-3 max-[420px]:gap-2.5"
         >
-          {status === 'loading' &&
-            [0, 1, 2].map((row) => (
-              <div className="h-[380px] animate-pulse rounded-[16px] border border-[rgba(212,180,92,0.35)] bg-[var(--card)]" key={row} />
-            ))}
+          {status === 'loading' && (
+            <div className="col-span-full flex flex-wrap justify-center gap-[18px] max-[680px]:gap-3 max-[420px]:gap-2.5">
+              {[0, 1, 2].map((row) => (
+                <div className="h-[380px] w-[calc((100%-54px)/4)] animate-pulse rounded-[16px] border border-[rgba(212,180,92,0.35)] bg-[var(--card)] max-[1120px]:w-[calc((100%-36px)/3)] max-[900px]:w-[calc((100%-18px)/2)] max-[680px]:w-[calc((100%-12px)/2)] max-[420px]:w-[calc((100%-10px)/2)]" key={row} />
+              ))}
+            </div>
+          )}
           {status === 'ready' &&
             filteredServices.map((service) => (
               <ServiceCard
