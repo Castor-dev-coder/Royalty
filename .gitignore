@@ -63,3 +63,11 @@ backend/migrations/app/refs/*.bak
 
 # Agent-written reports (local only)
 backend/docs/reports/
+
+# Editor backups, console dumps, and extra key/keystore formats
+*.bak-*
+*-output.txt
+*.p12
+*.pfx
+*.jks
+*.keystore
