@@ -15,20 +15,6 @@ function fullNameFor(member) {
   return [member.firstName, member.lastName].filter(Boolean).join(' ').trim() || 'Our team'
 }
 
-// QA demo profiles carry a fixed disclaimer sentence inside their bio. Split
-// it out so it renders as its own visible note instead of trailing body
-// text; the wording itself is preserved verbatim.
-const QA_DISCLAIMER_MARKER = 'QA demo profile'
-
-function splitBio(bio) {
-  const index = bio.indexOf(QA_DISCLAIMER_MARKER)
-  if (index === -1) return { body: bio, disclaimer: '' }
-  return {
-    body: bio.slice(0, index).trim(),
-    disclaimer: bio.slice(index).trim(),
-  }
-}
-
 function About() {
   const [team, setTeam] = useState([])
   const [teamStatus, setTeamStatus] = useState('loading') // loading | ready | empty
@@ -69,9 +55,6 @@ function About() {
           </div>
 
           <div>
-            <div className="mb-4 text-[13px] font-medium tracking-[0.22em] text-(--muted) opacity-75">
-              001.
-            </div>
             <span className="type-section-eyebrow mb-3 inline-block text-(--gold)">
               OUR STORY
             </span>
@@ -120,9 +103,6 @@ function About() {
           <div aria-hidden="true" className="salon-lines" />
           <div aria-hidden="true" className="team-arcs" />
           <header className="text-center">
-            <div className="mb-4 text-[13px] font-medium tracking-[0.22em] text-(--muted) opacity-75">
-              002.
-            </div>
             <span className="type-section-eyebrow mb-3 inline-block text-(--gold)">
               OUR TEAM
             </span>
@@ -148,7 +128,6 @@ function About() {
                 const name = fullNameFor(member)
                 const specialties = (member.specialties ?? []).map((specialty) => specialty.name).filter(Boolean)
                 const coveredRoles = member.coveredRoles ?? []
-                const { body: bioBody, disclaimer: bioDisclaimer } = splitBio(member.bio ?? '')
                 return (
                   <li key={member.id}>
                     <article className="team-card">
@@ -174,14 +153,7 @@ function About() {
                           <p className="team-card__role">{member.position}</p>
                         )}
                         <span aria-hidden="true" className="team-card__rule" />
-                        {member.bio && (
-                          <>
-                            {bioBody && <p className="team-card__bio">{bioBody}</p>}
-                            {bioDisclaimer && (
-                              <p className="team-card__disclaimer">{bioDisclaimer}</p>
-                            )}
-                          </>
-                        )}
+                        {member.bio && <p className="team-card__bio">{member.bio}</p>}
                         {(specialties.length > 0 || coveredRoles.length > 0) && (
                           <div className="team-card__meta">
                             {coveredRoles.length > 0 && (

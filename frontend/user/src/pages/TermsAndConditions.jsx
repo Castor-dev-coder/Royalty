@@ -17,7 +17,6 @@ function LegalSection({ number, title, children }) {
 function TermsAndConditions() {
   return (
     <main className="mx-auto w-[min(100%-48px,880px)] pb-24 pt-14 max-[600px]:w-[min(100%-36px,880px)]">
-      <p className="text-[13px] font-medium tracking-[0.22em] text-[var(--muted)] opacity-60">001.</p>
       <span className="type-section-eyebrow text-[var(--gold)]">Legal</span>
       <h1 className="mt-3 font-(--serif) text-[clamp(2rem,5vw,3rem)] italic text-[#f6f2ea]">
         Terms &amp; Conditions

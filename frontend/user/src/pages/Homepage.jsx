@@ -189,9 +189,6 @@ function Homepage() {
       <section className="bg-[#0d0d0d] py-[106px] max-[680px]:py-[78px]" id="services">
         <div className="mx-auto w-[min(100%-48px,1180px)] max-[600px]:w-[min(100%-36px,1180px)]">
           <Reveal as="header" className="mx-auto mb-12 text-center max-[680px]:mb-[35px]">
-            <div className="mb-4 text-[13px] font-medium tracking-[0.22em] text-[var(--muted)] opacity-75">
-              001.
-            </div>
             <span className="type-section-eyebrow text-[var(--gold)]">
               WHAT WE DO
             </span>
@@ -244,9 +241,6 @@ function Homepage() {
         <div aria-hidden="true" className="salon-lines" />
         <div className="mx-auto w-[min(100%-48px,1180px)] max-[600px]:w-[min(100%-36px,1180px)]">
           <Reveal as="header" className="mx-auto mb-[38px] text-center max-[680px]:mb-[35px]">
-            <div className="mb-4 text-[13px] font-medium tracking-[0.22em] text-[var(--muted)] opacity-75">
-              002.
-            </div>
             <span className="type-section-eyebrow text-[var(--gold)]">
               IN THEIR WORDS
             </span>
@@ -270,9 +264,6 @@ function Homepage() {
         <div aria-hidden="true" className="salon-lines" />
         <div className="mx-auto w-[min(100%-48px,1180px)] max-[600px]:w-[min(100%-36px,1180px)]">
           <Reveal as="header" className="mx-auto mb-[38px] text-center max-[680px]:mb-[35px]">
-            <div className="mb-4 text-[13px] font-medium tracking-[0.22em] text-[var(--muted)] opacity-75">
-              003.
-            </div>
             <span className="type-section-eyebrow text-[var(--gold)]">
               OUR WORK
             </span>

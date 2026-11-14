@@ -12,9 +12,6 @@ function OurStory() {
         />
       </div>
       <div>
-        <div className="mb-4 text-[13px] font-medium tracking-[0.22em] text-(--muted) opacity-75">
-          004.
-        </div>
         <span className="type-section-eyebrow mb-3.75 inline-block text-(--gold)">
           OUR STORY
         </span>

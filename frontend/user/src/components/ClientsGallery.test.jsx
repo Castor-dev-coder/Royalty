@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
-import ClientsGallery, { FALLBACK_GROUP, QA_TAG, buildGalleryGroups } from './ClientsGallery.jsx'
+import ClientsGallery, { FALLBACK_GROUP, buildGalleryGroups } from './ClientsGallery.jsx'
 import { invalidatePublicCache } from '../lib/api.js'
 import { resetOutageState } from '../lib/outage.js'
 
@@ -142,16 +142,14 @@ describe('ClientsGallery', () => {
     expect(container.querySelector('img[src="https://cdn.example.com/hidden.jpg"]')).toBeNull()
   })
 
-  it('labels review-derived photos QA sample and leaves service photos unlabelled', async () => {
+  it('shows review-derived photos without any demo or QA label', async () => {
     stubSources({ services: SERVICES, reviews: REVIEWS })
     const { container } = render(<ClientsGallery />)
     await waitFor(() => expect(screen.getByText('Hair')).toBeTruthy())
 
-    const hairSet = primarySetFor(container, 'Hair')
-    expect(within(hairSet).getAllByText(QA_TAG).length).toBeGreaterThan(0)
-
+    expect(container.querySelector('.cg-tag')).toBeNull()
+    expect(screen.queryByText(/QA/)).toBeNull()
     const nailsSet = primarySetFor(container, 'Nails')
-    expect(within(nailsSet).queryAllByText(QA_TAG)).toHaveLength(0)
     expect(within(nailsSet).getAllByAltText('Photo of Deluxe Gel Manicure').length).toBeGreaterThan(0)
   })
 
@@ -212,7 +210,7 @@ describe('ClientsGallery', () => {
     render(<ClientsGallery />)
     await waitFor(() => expect(screen.getByText('No gallery photos yet')).toBeTruthy())
     expect(screen.getByText(/will appear here once they are published/)).toBeTruthy()
-    expect(screen.queryByText('QA sample')).toBeNull()
+    expect(screen.queryByText(/QA/)).toBeNull()
   })
 
   it('shows the empty state when both sources fail to load', async () => {
@@ -270,7 +268,7 @@ describe('buildGalleryGroups', () => {
       'https://cdn.example.com/visible.jpg',
       'https://cdn.example.com/legacy.jpg',
     ])
-    expect(groups[0].photos.every((photo) => photo.tag === QA_TAG)).toBe(true)
+    expect(groups[0].photos.every((photo) => photo.tag === null)).toBe(true)
   })
 
   it('drops duplicate absolute URLs and photos flagged hidden', () => {

@@ -141,18 +141,6 @@
   color: #c8c3bb;
 }
 
-/* QA demo disclaimer stays visible and distinct whenever a bio carries one. */
-.team-card__disclaimer {
-  margin: 10px 0 0;
-  padding-left: 10px;
-  border-left: 2px solid color-mix(in srgb, var(--gold) 55%, transparent);
-  font-family: var(--font-salon);
-  font-size: 12px;
-  font-style: italic;
-  line-height: 1.6;
-  color: var(--muted);
-}
-
 .team-card__meta {
   margin-top: auto;
   padding-top: 18px;

@@ -2,8 +2,7 @@
 // grouped by service category. Two public sources are aggregated in read-only
 // fashion (no new endpoints): visible review photos from GET /reviews and
 // admin-uploaded service photos from GET /services (imageUrl). Photos are
-// deduped by absolute URL across sources; review-derived photos carry a small
-// 'QA sample' tag because this QA dataset is synthetic.
+// deduped by absolute URL across sources.
 import { useEffect, useState } from 'react'
 import EmptyState from './EmptyState.jsx'
 import SafeImage from './SafeImage.jsx'
@@ -11,7 +10,6 @@ import { fetchReviewList, fetchServices } from '../lib/api.js'
 import { useRecoveryTick } from '../lib/useOutage.js'
 import './clients-gallery.css'
 
-export const QA_TAG = 'QA sample'
 export const FALLBACK_GROUP = 'Client Gallery'
 
 /** Normalizes a photo URL to its absolute form for cross-source dedupe. */
@@ -115,7 +113,7 @@ export function buildGalleryGroups({ reviews = [], services = [] } = {}) {
       add({
         url,
         group,
-        tag: QA_TAG,
+        tag: null,
         alt: photoAlt || (serviceName ? `Client photo from ${serviceName}` : 'Client gallery photo'),
       })
     }
@@ -192,7 +190,6 @@ function MarqueeRow({ group }) {
                       src={card.photo.url}
                     />
                     {card.featured ? <CrownBadge /> : null}
-                    {card.photo.tag ? <span className="cg-tag">{card.photo.tag}</span> : null}
                   </figure>
                 </li>
               ))}

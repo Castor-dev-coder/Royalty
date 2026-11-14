@@ -288,8 +288,7 @@ function GCashPaymentDialog({ item, onClose, onSubmitted, preselectedOption = nu
                 {' '}— then screenshot the confirmation and enter its reference number below.
               </p>
               <p className="m-0 text-[12px] leading-[1.6] text-[#8d877c]" role="note">
-                QA preview: payment testing here is for demonstration only. Opening this page or uploading a
-                screenshot does not mean the salon has confirmed your payment — staff verify every proof.
+                Uploading a screenshot does not mean the salon has confirmed your payment — staff verify every proof.
               </p>
             </div>
 
