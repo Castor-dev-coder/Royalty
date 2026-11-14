@@ -8,7 +8,11 @@ import { after, before, test } from 'node:test';
 // Deterministic, DB-free environment: a dummy connection string (never used —
 // the ORM is replaced with a fake below), development mode so error bodies
 // include details, and random JWT secrets for signing real test tokens.
-process.env.DATABASE_URL = 'postgres://route-test:route-test@127.0.0.1:5/route-test';
+const testDbPassword = process.env.REVIEWS_TEST_DB_PASSWORD;
+if (!testDbPassword) {
+  throw new Error('REVIEWS_TEST_DB_PASSWORD is not set. Export it before running reviews.test.ts (name listed in backend/.env.example).');
+}
+process.env.DATABASE_URL = `postgres://route-test:${testDbPassword}@127.0.0.1:5/route-test`;
 process.env.NODE_ENV = 'development';
 process.env.JWT_SECRET ??= randomBytes(32).toString('hex');
 process.env.JWT_REFRESH_SECRET ??= randomBytes(32).toString('hex');
