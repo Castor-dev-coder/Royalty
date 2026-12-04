@@ -8,7 +8,6 @@ import {
   isPhilippineMobile,
   isValidEmail,
   isValidGmail,
-  validateComment,
   validateEmail,
   validateFullName,
   validateNewPassword,
@@ -116,11 +115,5 @@ describe('password and comment rules', () => {
     expect(validatePasswordConfirm('', 'pw')).toBe('Re-enter your password to confirm it.')
     expect(validatePasswordConfirm('pw', 'other')).toBe('Passwords do not match.')
     expect(validatePasswordConfirm('pw', 'pw')).toBeNull()
-  })
-
-  it('comments are bounded at 2000 characters', () => {
-    expect(validateComment('ok')).toBeNull()
-    expect(validateComment('x'.repeat(2001))).toBe('Keep the comment under 2000 characters.')
-    expect(validateComment('x'.repeat(2000))).toBeNull()
   })
 })

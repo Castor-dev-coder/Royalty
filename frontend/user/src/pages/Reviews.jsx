@@ -1,10 +1,9 @@
-import { useCallback, useEffect, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
 import EmptyState from '../components/EmptyState.jsx'
 import Pagination from '../components/Pagination.jsx'
 import ReviewCard from '../components/ReviewCard.jsx'
 import ReviewRatingDistribution from '../components/ReviewRatingDistribution.jsx'
-import { useAuth } from '../context/useAuth.jsx'
 import { useRecoveryTick } from '../lib/useOutage.js'
 import { fetchReviewList } from '../lib/api.js'
 
@@ -31,8 +30,6 @@ function toCardReview(row) {
 }
 
 function Reviews() {
-  const navigate = useNavigate()
-  const { user, openAuth } = useAuth()
   // Refetches the page's data whenever an outage recovers.
   const recoveryTick = useRecoveryTick()
   const [page, setPage] = useState(1)
@@ -63,14 +60,6 @@ function Reviews() {
   }, [page, recoveryTick])
 
   const pageCount = Math.max(1, Math.ceil(total / PAGE_SIZE))
-
-  const handleShare = useCallback(() => {
-    if (user) {
-      navigate('/appointments')
-    } else {
-      openAuth('login', 'write a review')
-    }
-  }, [navigate, openAuth, user])
 
   return (
     <main className="min-h-[calc(100vh-76px)] bg-black">
@@ -107,18 +96,17 @@ function Reviews() {
 
           <div className="flex flex-col items-center justify-center rounded-[18px] border border-[var(--line)] bg-[var(--review-panel)] p-[22px_20px] text-center">
             <h2 className="m-0 text-[24px] font-semibold leading-none text-[var(--gold)]">
-              Share Your Experience
+              Visit the Studio
             </h2>
             <p className="mt-[12px] max-w-[320px] text-[14px] leading-[1.7] text-[#d9d3ca]">
-              We&apos;d love to hear from you! Leave a review and help us serve you better.
+              Online booking is closed. Browse the service menu, then visit us in Caloocan City.
             </p>
-            <button
-              className="btn-pill type-section-button mt-[18px] inline-flex min-h-[42px] cursor-pointer items-center justify-center rounded-full border border-[var(--gold)] bg-[var(--gold)] px-[1.2rem] py-[0.65rem] text-[#111] hover:bg-[var(--gold-bright)] hover:text-[#111]"
-              onClick={handleShare}
-              type="button"
+            <Link
+              className="btn-pill type-section-button mt-[18px] inline-flex min-h-[42px] items-center justify-center rounded-full border border-[var(--gold)] bg-[var(--gold)] px-[1.2rem] py-[0.65rem] text-[#111] no-underline hover:bg-[var(--gold-bright)] hover:text-[#111]"
+              to="/visit"
             >
-              Write a Review
-            </button>
+              Visit us now
+            </Link>
           </div>
         </div>
 

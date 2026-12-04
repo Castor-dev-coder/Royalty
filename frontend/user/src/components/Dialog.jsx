@@ -12,7 +12,7 @@ function focusableWithin(panel) {
 }
 
 // Shared modal shell: portal, backdrop, Escape, scroll lock, focus trap, and
-// focus restoration. Existing dialogs (auth, booking, lightbox, review form)
+// focus restoration. Auth, service detail, lightbox, and sign-out dialogs
 // render their own content inside this shell.
 function Dialog({
   labelledBy,

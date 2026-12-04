@@ -84,12 +84,12 @@ describe('401 handling', () => {
       if (calls.length === 1) return jsonResponse(401, { error: { code: 'UNAUTHORIZED' } })
       return jsonResponse(200, { data: { ok: true } })
     }))
-    const result = await apiFetch('/appointments/mine')
+    const result = await apiFetch('/customers/me')
     expect(result).toEqual({ ok: true })
     expect(calls.map((call) => call.url)).toEqual([
-      expect.stringContaining('/appointments/mine'),
+      expect.stringContaining('/customers/me'),
       expect.stringContaining('/auth/refresh'),
-      expect.stringContaining('/appointments/mine'),
+      expect.stringContaining('/customers/me'),
     ])
     const retried = calls[2].headers.Authorization ?? ''
     expect(retried).toContain('fresh-access')

@@ -1,6 +1,6 @@
 // Tracks how many modal dialogs are currently open so floating overlays
-// (toast notifications, the mobile booking button) can move out of the way
-// of dialog controls instead of covering them.
+// (floating page controls) can move out of the way of dialog controls
+// instead of covering them.
 
 let depth = 0
 const listeners = new Set()

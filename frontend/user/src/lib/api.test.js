@@ -8,7 +8,6 @@ import {
   ValidationError,
   apiFetch,
   clearSession,
-  fetchMatching,
   fetchTeam,
   getAccessToken,
   hasAuthHint,
@@ -99,7 +98,7 @@ describe('401 -> refresh once -> retry once', () => {
     })
     vi.stubGlobal('fetch', fetchMock)
 
-    await expect(apiFetch('/appointments/mine?page=1')).resolves.toEqual({ ok: true })
+    await expect(apiFetch('/profile')).resolves.toEqual({ ok: true })
     expect(fetchMock).toHaveBeenCalledTimes(3)
     // The retry carries the NEW access token.
     expect(calls[2].auth).toBe('Bearer access-2')
@@ -117,7 +116,7 @@ describe('401 -> refresh once -> retry once', () => {
     })
     vi.stubGlobal('fetch', fetchMock)
 
-    const error = await apiFetch('/appointments/mine').catch((e) => e)
+    const error = await apiFetch('/profile').catch((e) => e)
     expect(error).toBeInstanceOf(AuthError)
     const disposition = await sessionDispositionAfter401('CUSTOMER')
     expect(disposition).toBe('clear')
@@ -147,7 +146,7 @@ describe('401 -> refresh once -> retry once', () => {
     seedSession('CUSTOMER')
     vi.stubGlobal('fetch', vi.fn(async () => { throw new TypeError('failed to fetch') }))
 
-    const error = await apiFetch('/appointments/mine').catch((e) => e)
+    const error = await apiFetch('/profile').catch((e) => e)
     expect(error).toBeInstanceOf(NetworkError)
     await expect(sessionDispositionAfter401('CUSTOMER')).resolves.toBe('keep')
     expect(getAccessToken()).toBe('access-1')
@@ -162,7 +161,7 @@ describe('401 -> refresh once -> retry once', () => {
       return jsonResponse(401, { error: { code: 'UNAUTHORIZED', message: 'expired' } })
     }))
 
-    const error = await apiFetch('/appointments/mine').catch((e) => e)
+    const error = await apiFetch('/profile').catch((e) => e)
     expect(error).toBeInstanceOf(AuthError)
     await expect(sessionDispositionAfter401('CUSTOMER')).resolves.toBe('keep')
     expect(getAccessToken()).toBe('access-1')
@@ -186,34 +185,7 @@ describe('silent refresh', () => {
   })
 })
 
-describe('conditional GET (ETag / 304)', () => {
-  it('replays the last ETag as If-None-Match and resolves NOT_MODIFIED on 304', async () => {
-    const { NOT_MODIFIED } = await import('./api.js')
-    const calls = []
-    const fetchMock = vi.fn(async (input, init) => {
-      calls.push({ url: String(input), headers: init.headers || {} })
-      if (calls.length === 1) {
-        return new Response(JSON.stringify({ data: { appointments: [] } }), {
-          status: 200,
-          headers: { 'content-type': 'application/json', etag: '"v1"' },
-        })
-      }
-      return new Response(null, { status: 304, headers: { etag: '"v1"' } })
-    })
-    vi.stubGlobal('fetch', fetchMock)
-
-    const { fetchMyAppointments } = await import('./api.js')
-    const first = await fetchMyAppointments({ page: 1, limit: 20 })
-    expect(first).toEqual({ appointments: [] })
-    expect(calls[0].headers['If-None-Match']).toBeUndefined()
-
-    const second = await fetchMyAppointments({ page: 1, limit: 20 })
-    expect(calls[1].headers['If-None-Match']).toBe('"v1"')
-    expect(second).toBe(NOT_MODIFIED)
-  })
-})
-
-describe('team and matching endpoints', () => {
+describe('team endpoint', () => {
   it('fetchTeam calls the public roster endpoint', async () => {
     const fetchMock = vi.fn(async () => jsonResponse(200, { data: { staff: [] } }))
     vi.stubGlobal('fetch', fetchMock)
@@ -222,14 +194,4 @@ describe('team and matching endpoints', () => {
     expect(data).toEqual({ staff: [] })
   })
 
-  it('fetchMatching sends serviceIds, date and startTime', async () => {
-    const fetchMock = vi.fn(async () => jsonResponse(200, { data: { recommended: null, alternatives: [], reason: '', partial: true, covers: 0, needed: 1 } }))
-    vi.stubGlobal('fetch', fetchMock)
-    await fetchMatching({ serviceIds: ['s1', 's2'], date: '2026-11-02', startTime: '14:00' })
-    const url = new URL(String(fetchMock.mock.calls[0][0]))
-    expect(url.pathname).toBe('/matching')
-    expect(url.searchParams.get('serviceIds')).toBe('s1,s2')
-    expect(url.searchParams.get('date')).toBe('2026-11-02')
-    expect(url.searchParams.get('startTime')).toBe('14:00')
-  })
 })

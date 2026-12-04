@@ -5,7 +5,13 @@ import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/re
 vi.mock('../context/useAuth.jsx', () => ({
   useAuth: () => ({ user: null, openAuth: vi.fn() }),
 }))
-vi.mock('react-router-dom', () => ({ useNavigate: () => vi.fn() }))
+vi.mock('react-router-dom', () => ({
+  Link: ({ to, children, ...rest }) => (
+    <a href={to} {...rest}>
+      {children}
+    </a>
+  ),
+}))
 
 import Reviews from './Reviews.jsx'
 import { invalidatePublicCache } from '../lib/api.js'

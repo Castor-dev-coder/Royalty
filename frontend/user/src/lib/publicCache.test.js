@@ -7,7 +7,7 @@ import {
   clearSession,
   fetchReviewList,
   fetchServices,
-  submitReviewRequest,
+  invalidatePublicCache,
 } from './api.js'
 
 function jsonResponse(status, body = {}) {
@@ -68,14 +68,10 @@ describe('public catalogue cache', () => {
     expect(fetchMock).toHaveBeenCalledTimes(2)
   })
 
-  it('drops the gallery pages when a new review is posted', async () => {
+  it('drops the matching gallery page when the catalogue is invalidated', async () => {
     await fetchReviewList()
-    fetchMock.mockImplementation(async (url, init = {}) => {
-      if (init.method === 'POST') return jsonResponse(201, { data: { id: 'r1' } })
-      return jsonResponse(200, { data: { reviews: ['fresh-reviews'] } })
-    })
-    await submitReviewRequest({ comment: 'QA fixture review' })
+    invalidatePublicCache('/reviews')
     await fetchReviewList()
-    expect(fetchMock).toHaveBeenCalledTimes(3) // GET, POST, GET again
+    expect(fetchMock).toHaveBeenCalledTimes(2)
   })
 })

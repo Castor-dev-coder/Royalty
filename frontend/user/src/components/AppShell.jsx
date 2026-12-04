@@ -5,15 +5,14 @@ import OutageHost from './OutageHost.jsx'
 import ErrorBoundary from './ErrorBoundary.jsx'
 import Footer from './Footer.jsx'
 import Login from './Login.jsx'
-import MobileBookCTA from './MobileBookCTA.jsx'
 import Navbar from './Navbar.jsx'
 import Signin from './Signin.jsx'
 import { useAuth } from '../context/useAuth.jsx'
 import { useToast } from '../context/useToast.jsx'
 
-// Shared page chrome: sticky navbar, footer, auth dialogs, and the mobile
-// booking action. Routes render their own content through <Outlet /> so the
-// chrome stays mounted (and keeps working) across navigations and lazy loads.
+// Shared page chrome: sticky navbar, footer, auth dialogs. Routes render their
+// own content through <Outlet /> so the chrome stays mounted (and keeps
+// working) across navigations and lazy loads.
 function AppShell() {
   const { user, authView, authIntent, login, logout, openAuth, closeAuth, switchAuth } = useAuth()
   const { showToast } = useToast()
@@ -67,8 +66,7 @@ function AppShell() {
           <Outlet />
         </ErrorBoundary>
       </div>
-      <Footer onLoginClick={() => openAuth('login')} user={user} />
-      <MobileBookCTA />
+      <Footer user={user} />
       {authView === 'login' && (
         <Login intent={authIntent} onClose={closeAuth} onLogin={handleLogin} onSwitch={switchAuth} />
       )}
@@ -86,8 +84,8 @@ function AppShell() {
             Sign out?
           </h2>
           <p className="mx-auto mt-3 max-w-sm text-[0.85rem] leading-[1.6] text-[#bbb6ad]">
-            Are you sure you want to sign out? You&apos;ll need to sign in again to see your
-            appointments.
+            Are you sure you want to sign out? You&apos;ll need to sign in again to manage your
+            profile and settings.
           </p>
           <div className="mt-7 flex gap-3">
             <button

@@ -55,7 +55,7 @@ describe('OutageHost', () => {
   it('shows nothing for 401/403 answers (wrong-role still means "no access")', async () => {
     stubFetch({ api: () => jsonResponse(403, { error: { code: 'NO_ACCESS' } }), health: () => jsonResponse(200) })
     render(
-      <MemoryRouter initialEntries={['/appointments']}>
+      <MemoryRouter initialEntries={['/profile']}>
         <OutageHost />
       </MemoryRouter>,
     )
@@ -101,11 +101,11 @@ describe('OutageHost', () => {
   it('uses the full-page screen on a protected view even with content loaded', async () => {
     stubFetch({ api: () => jsonResponse(200, { data: {} }), health: () => jsonResponse(200) })
     render(
-      <MemoryRouter initialEntries={['/appointments']}>
+      <MemoryRouter initialEntries={['/profile']}>
         <OutageHost />
       </MemoryRouter>,
     )
-    await apiFetch('/appointments/mine')
+    await apiFetch('/customers/me')
     await reachOutage()
     await waitFor(() => expect(screen.getByText(/right back/i)).toBeTruthy())
   })

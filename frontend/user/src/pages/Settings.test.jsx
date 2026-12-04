@@ -49,6 +49,5 @@ describe('Settings page', () => {
     // Account rows link to the existing account screens.
     expect(screen.getByRole('link', { name: 'EDIT PROFILE' }).getAttribute('href')).toBe('/profile')
     expect(screen.getByRole('link', { name: 'CHANGE PASSWORD' }).getAttribute('href')).toBe('/change-password')
-    expect(screen.getByRole('link', { name: 'MY REVIEWS' }).getAttribute('href')).toBe('/my-reviews')
   })
 })

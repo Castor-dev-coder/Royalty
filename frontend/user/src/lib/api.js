@@ -61,23 +61,12 @@ export class ServerError extends ApiError {
   }
 }
 
-/**
- * Resolved value of a conditional GET whose If-None-Match matched (HTTP 304):
- * the caller keeps its current state untouched — no re-render, no flicker.
- */
-export const NOT_MODIFIED = Symbol.for('royalty.not-modified')
-
-// Last ETag seen per request path (query included), sent back as If-None-Match
-// on conditional GETs. In-memory only; nothing is written to storage.
-const etagByPath = new Map()
-
 // --- public catalogue cache (stale-while-revalidate, in memory) ----------
-// Services, the team roster, opening hours, and the public gallery are
-// account-independent: re-entering a view serves them from memory instead of
-// refetching, and past the fresh window the stale value is served once more
-// while a background revalidation runs. Account-scoped data (appointments,
-// payments, profile) never enters this cache — those use conditional GETs
-// only. Everything here is dropped on sign-out and account switch.
+// Services, the team roster, and the public gallery are account-independent:
+// re-entering a view serves them from memory instead of refetching, and past
+// the fresh window the stale value is served once more while a background
+// revalidation runs. Account-scoped data (profile) never enters this cache.
+// Everything here is dropped on sign-out and account switch.
 const PUBLIC_TTL_MS = 60_000
 const publicCache = new Map()
 
@@ -130,9 +119,8 @@ export function getAccessToken() {
 export function clearSession() {
   memoryUser = null
   memoryToken = null
-  // Account-switch hygiene: no ETag or cached catalogue value may survive
-  // into the next user's session.
-  etagByPath.clear()
+  // Account-switch hygiene: no cached catalogue value may survive into the
+  // next user's session.
   invalidatePublicCache()
   try {
     localStorage.removeItem(HINT_KEY)
@@ -249,7 +237,7 @@ async function performRefresh() {
   return true
 }
 
-export async function apiFetch(path, { method = 'GET', body, headers = {}, retryOn401 = true, conditional = false } = {}) {
+export async function apiFetch(path, { method = 'GET', body, headers = {}, retryOn401 = true } = {}) {
   const doFetch = () =>
     fetch(`${BASE}${path}`, {
       method,
@@ -257,19 +245,10 @@ export async function apiFetch(path, { method = 'GET', body, headers = {}, retry
       headers: {
         ...(body !== undefined ? { 'content-type': 'application/json' } : {}),
         ...(memoryToken ? { Authorization: `Bearer ${memoryToken}` } : {}),
-        ...(conditional && etagByPath.has(path) ? { 'If-None-Match': etagByPath.get(path) } : {}),
         ...headers,
       },
       body: body !== undefined ? JSON.stringify(body) : undefined,
     })
-
-  // Records the resource's ETag and answers a matched conditional GET with
-  // the NOT_MODIFIED sentinel (state on screen is still current).
-  const settle = (response) => {
-    const etag = response.headers?.get?.('etag')
-    if (etag) etagByPath.set(path, etag)
-    return response.status === 304 ? NOT_MODIFIED : undefined
-  }
 
   let response
   try {
@@ -299,8 +278,8 @@ export async function apiFetch(path, { method = 'GET', body, headers = {}, retry
     }
   }
 
-  const notModified = settle(response)
-  if (notModified !== undefined) return notModified
+  const notModified = response.status === 304
+  if (notModified) return null
   if (response.status === 204) return null
   let payload
   try {
@@ -367,209 +346,6 @@ export async function logoutRequest() {
   clearSession()
 }
 
-/** Role-agnostic authenticated endpoint (kept for probes). */
-export function fetchMe() {
-  return apiFetch('/api/me')
-}
-
-export function fetchMyAppointments({ page = 1, limit = 20 } = {}) {
-  // Conditional GET: the server sends an ETag and answers If-None-Match with
-  // 304 (NOT_MODIFIED) so polling can leave current state untouched.
-  return apiFetch(`/appointments/mine?page=${page}&limit=${limit}`, { conditional: true })
-}
-
-/**
- * Public opening hours (no auth): { businessHours: [...] }.
- * `fresh` bypasses and busts the catalogue cache — booking flows must always
- * see the live schedule (the pre-submit re-check re-reads it on purpose).
- */
-export function fetchBusinessHours({ fresh = false } = {}) {
-  if (fresh) {
-    invalidatePublicCache('/schedules/business-hours')
-    return apiFetch('/schedules/business-hours')
-  }
-  return fetchPublicCached('/schedules/business-hours')
-}
-
-export function cancelAppointmentRequest(appointmentId) {
-  return apiFetch(`/appointments/${appointmentId}/status`, { method: 'PATCH', body: { status: 'CANCELLED' } })
-}
-
-export function submitReviewRequest(body) {
-  return apiFetch('/reviews', { method: 'POST', body }).then((result) => {
-    // A new review changes the public gallery: drop its cached pages.
-    invalidatePublicCache('/reviews')
-    return result
-  })
-}
-
-/**
- * Upload ONE review photo as raw bytes (one file per request). The server
- * sniffs the magic bytes itself; `contentType` is the sniffed PNG/JPEG type.
- * XHR carries real upload progress (fetch cannot report request progress) and
- * mirrors apiFetch's refresh-once-on-401 behavior. Resolves to
- * `{ photo: { id, position, url } }`.
- */
-export function uploadReviewPhoto(reviewId, file, contentType, { onProgress } = {}) {
-  const send = () =>
-    new Promise((resolve, reject) => {
-      const request = new XMLHttpRequest()
-      request.open('POST', `${BASE}/reviews/${encodeURIComponent(reviewId)}/photos`, true)
-      request.withCredentials = true
-      request.setRequestHeader('Content-Type', contentType)
-      if (memoryToken) request.setRequestHeader('Authorization', `Bearer ${memoryToken}`)
-      if (onProgress && request.upload) {
-        request.upload.addEventListener('progress', (event) => {
-          const percent =
-            event.lengthComputable && event.total > 0 ? Math.round((event.loaded / event.total) * 100) : 0
-          onProgress(percent)
-        })
-      }
-      request.addEventListener('load', () => {
-        let payload = null
-        try {
-          payload = JSON.parse(request.responseText)
-        } catch {
-          /* non-JSON error body */
-        }
-        if (request.status >= 500) noteFailure()
-        else noteResponse()
-        if (request.status >= 200 && request.status < 300) {
-          resolve(payload && typeof payload === 'object' && 'data' in payload ? payload.data : payload)
-          return
-        }
-        reject(errorFromResponse(request.status, payload))
-      })
-      request.addEventListener('error', () => {
-        lastRefreshFailure = 'transient'
-        noteFailure()
-        reject(new NetworkError())
-      })
-      request.addEventListener('abort', () => {
-        reject(new NetworkError('The upload was cancelled. Try again.'))
-      })
-      request.send(file)
-    })
-
-  return send().catch(async (error) => {
-    if (error instanceof AuthError && error.status === 401) {
-      const refreshed = await tryRefresh()
-      if (refreshed) return send()
-    }
-    throw error
-  })
-}
-
-// --- payments (Maya checkout) ----------------------------------------------
-
-/**
- * Start one idempotent Maya payment attempt against a RESERVED booking:
- * server revalidates the booking, creates a 15-minute hold plus the payment
- * attempt (the attempt token is the idempotency key), and opens one Maya
- * sandbox checkout. Resolves to { payment: {..., checkoutUrl} }.
- */
-export function createMayaCheckout({ appointmentId, plan, attemptToken }) {
-  return apiFetch('/payments/maya/checkout', {
-    method: 'POST',
-    body: { appointmentId, plan, attemptToken },
-  })
-}
-
-/** Authoritative Maya payment state (server re-verifies against Maya). */
-export function fetchMayaStatus(paymentId) {
-  return apiFetch(`/payments/maya/${encodeURIComponent(paymentId)}/status`)
-}
-
-/**
- * The Maya redirect target: verifies the payment server-side and returns
- * { payment: {...}, outcome }. Public (the browser arrives here straight
- * from Maya); safe to call without a session.
- */
-export function fetchMayaReturn(paymentId, attemptToken) {
-  return apiFetch(
-    `/payments/maya/return?payment=${encodeURIComponent(paymentId)}&attempt=${encodeURIComponent(attemptToken)}`,
-    { retryOn401: false },
-  )
-}
-
-// --- payments (GCash) -------------------------------------------------------
-
-/** Public GCash payment settings (QR URL, receiver, down-payment policy). */
-export function fetchPaymentSettings() {
-  return apiFetch('/payments/settings')
-}
-
-/**
- * Server-calculated quote for one appointment: { appointmentId, totalAmount,
- * verifiedTotal, outstanding, options: [{ key: 'FULL'|'DOWN', amount }], settings }.
- * Every amount is the server's — the browser never computes money.
- */
-export function fetchPaymentQuote(appointmentId) {
-  return apiFetch(`/payments/quote/${encodeURIComponent(appointmentId)}`)
-}
-
-/** The signed-in customer's own payment transactions: { payments: [...] }. */
-export function fetchMyPayments() {
-  return apiFetch('/payments/mine')
-}
-
-/**
- * Submit an online GCash payment: the proof image goes as RAW BYTES in the
- * body (Content-Type is the sniffed PNG/JPEG type), the option and reference
- * number as query params. XHR carries real upload progress and mirrors
- * apiFetch's refresh-once-on-401 behavior. Resolves to { payment: {...} }.
- */
-export function submitOnlinePayment(appointmentId, { option, referenceNo, file, contentType, onProgress } = {}) {
-  const query = `option=${encodeURIComponent(option)}&referenceNo=${encodeURIComponent(referenceNo)}`
-  const send = () =>
-    new Promise((resolve, reject) => {
-      const request = new XMLHttpRequest()
-      request.open('POST', `${BASE}/payments/${encodeURIComponent(appointmentId)}/online?${query}`, true)
-      request.withCredentials = true
-      request.setRequestHeader('Content-Type', contentType)
-      if (memoryToken) request.setRequestHeader('Authorization', 'Bearer ' + memoryToken)
-      if (onProgress && request.upload) {
-        request.upload.addEventListener('progress', (event) => {
-          const percent =
-            event.lengthComputable && event.total > 0 ? Math.round((event.loaded / event.total) * 100) : 0
-          onProgress(percent)
-        })
-      }
-      request.addEventListener('load', () => {
-        let payload = null
-        try {
-          payload = JSON.parse(request.responseText)
-        } catch {
-          /* non-JSON error body */
-        }
-        if (request.status >= 500) noteFailure()
-        else noteResponse()
-        if (request.status >= 200 && request.status < 300) {
-          resolve(payload && typeof payload === 'object' && 'data' in payload ? payload.data : payload)
-          return
-        }
-        reject(errorFromResponse(request.status, payload))
-      })
-      request.addEventListener('error', () => {
-        lastRefreshFailure = 'transient'
-        noteFailure()
-        reject(new NetworkError())
-      })
-      request.addEventListener('abort', () => {
-        reject(new NetworkError('The upload was cancelled. Try again.'))
-      })
-      request.send(file)
-    })
-
-  return send().catch(async (error) => {
-    if (error instanceof AuthError && error.status === 401) {
-      const refreshed = await tryRefresh()
-      if (refreshed) return send()
-    }
-    throw error
-  })
-}
-
 export function fetchServices() {
   return fetchPublicCached('/services?limit=100')
 }
@@ -578,31 +354,9 @@ export function fetchReviewList({ page = 1, limit = 6 } = {}) {
   return fetchPublicCached(`/reviews?page=${page}&limit=${limit}`)
 }
 
-export function fetchEligibleStaff(serviceIds) {
-  return apiFetch(`/staff/eligible?serviceIds=${encodeURIComponent(serviceIds.join(','))}`)
-}
-
 /** Public team roster for the About page (no auth, never email/phone). */
 export function fetchTeam() {
   return fetchPublicCached('/staff/team')
-}
-
-/**
- * Best stylist for a specific slot (authenticated). Returns
- * { recommended, reason, alternatives, partial, covers, needed };
- * `recommended` is null when nobody covers every category.
- */
-export function fetchMatching({ serviceIds, date, startTime }) {
-  const params = new URLSearchParams({
-    serviceIds: serviceIds.join(','),
-    date,
-    startTime,
-  })
-  return apiFetch(`/matching?${params.toString()}`)
-}
-
-export function createAppointment(payload) {
-  return apiFetch('/appointments', { method: 'POST', body: payload })
 }
 
 export function fetchMyCustomer() {

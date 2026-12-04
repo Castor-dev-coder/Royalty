@@ -14,8 +14,6 @@ import { useCallback, useRef, useState } from 'react'
 //   - phone              Philippine mobile: 09XXXXXXXXX or +63XXXXXXXXX,
 //                        separators (space . ( ) -) allowed; max 30 chars
 //   - new password       8–100 characters
-//   - reference number   GCash reference, min 3 characters (payments.js)
-//   - review comment     up to 2000 characters
 
 export const EMAIL_MESSAGE = 'Enter a valid email address, such as name@example.com.'
 export const GMAIL_MESSAGE = 'Enter a Gmail address, such as name@gmail.com.'
@@ -25,7 +23,6 @@ export const PHONE_MESSAGE = 'Enter a Philippine mobile number, such as 09171234
 export const PASSWORD_LENGTH_MESSAGE = 'Use at least 8 characters.'
 export const PASSWORD_TOO_LONG_MESSAGE = 'Keep the password under 100 characters.'
 export const PASSWORDS_DIFFER_MESSAGE = 'Passwords do not match.'
-export const COMMENT_MESSAGE = (max) => `Keep the comment under ${max} characters.`
 
 // ---- name (port of isPersonName / personNameSchema) ----
 const PERSON_NAME_ALLOWED =
@@ -148,10 +145,6 @@ export function validatePasswordConfirm(value, password, { emptyMessage = 'Re-en
   if (!raw) return emptyMessage
   if (raw !== String(password ?? '')) return PASSWORDS_DIFFER_MESSAGE
   return null
-}
-
-export function validateComment(value, max = 2000) {
-  return String(value ?? '').length > max ? COMMENT_MESSAGE(max) : null
 }
 
 // ---- live wiring ----

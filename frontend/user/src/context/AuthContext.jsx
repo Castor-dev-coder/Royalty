@@ -25,8 +25,8 @@ function sessionUserFor(result) {
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null)
   const [authView, setAuthView] = useState(null)
-  // The action a signed-out visitor was attempting ("book your
-  // appointment", "write a review", ...): threaded into the auth dialogs
+  // The action a signed-out visitor was attempting ("view your account",
+  // "open your settings", ...): threaded into the auth dialogs
   // as their intent line so every gate reads "Sign in to [action]".
   const [authIntent, setAuthIntent] = useState(null)
   const [restoring, setRestoring] = useState(() => hasAuthHint())

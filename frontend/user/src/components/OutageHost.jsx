@@ -7,7 +7,7 @@ import { useOutageState } from '../lib/useOutage.js'
 
 // Routes whose views only make sense when their own data loads. When the API
 // is unreachable on one of these, the full-page screen replaces the view.
-const PROTECTED_PREFIXES = ['/appointments', '/profile', '/change-password', '/my-reviews']
+const PROTECTED_PREFIXES = ['/profile', '/change-password']
 
 /**
  * Decides how an outage is surfaced:

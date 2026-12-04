@@ -107,12 +107,6 @@ function Settings() {
               <SettingLink label="CHANGE PASSWORD" to="/change-password" />
             </SettingRow>
 
-            <SettingRow
-              description="Read, edit, or remove the reviews you have written."
-              title="My reviews"
-            >
-              <SettingLink label="MY REVIEWS" to="/my-reviews" />
-            </SettingRow>
           </div>
         )}
       </section>
