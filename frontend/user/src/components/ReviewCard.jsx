@@ -1,50 +1,6 @@
 import CustomerInitials from './CustomerInitials.jsx'
+import RatingStars from './RatingStars.jsx'
 import ReviewPhotos from './ReviewPhotos.jsx'
-
-function StarIcon({ filled = true }) {
-  return (
-    <svg className="size-3.75" viewBox="0 0 24 24" aria-hidden="true">
-      <path
-        d="M12 1.7 14.9 8.2 22 8.9 16.7 13.8 18.4 21 12 17.2 5.6 21 7.3 13.8 2 8.9 9.1 8.2 12 1.7Z"
-        fill={filled ? '#d4b45c' : '#403a34'}
-        stroke={filled ? '#d4b45c' : '#403a34'}
-        strokeWidth="0.7"
-      />
-    </svg>
-  )
-}
-
-function RatingStars({ value }) {
-  const fullStars = Math.floor(value)
-  const hasHalfStar = value - fullStars >= 0.5
-
-  return (
-    <div className="flex items-center gap-0.5" aria-label={`${value} out of 5 stars`}>
-      {Array.from({ length: 5 }, (_, index) => {
-        if (index < fullStars) return <StarIcon key={`star-${index}`} filled />
-        if (index === fullStars && hasHalfStar) {
-          return (
-            <svg className="size-3.75" viewBox="0 0 24 24" aria-hidden="true" key={`half-${index}`}>
-              <defs>
-                <linearGradient id={`half-star-${index}`}>
-                  <stop offset="50%" stopColor="#d4b45c" />
-                  <stop offset="50%" stopColor="#403a34" />
-                </linearGradient>
-              </defs>
-              <path
-                d="M12 1.7 14.9 8.2 22 8.9 16.7 13.8 18.4 21 12 17.2 5.6 21 7.3 13.8 2 8.9 9.1 8.2 12 1.7Z"
-                fill={`url(#half-star-${index})`}
-                stroke="#d4b45c"
-                strokeWidth="0.7"
-              />
-            </svg>
-          )
-        }
-        return <StarIcon key={`star-empty-${index}`} filled={false} />
-      })}
-    </div>
-  )
-}
 
 function ReviewCard({ name, date, rating, category, text, photos = [], reviewerName }) {
   return (

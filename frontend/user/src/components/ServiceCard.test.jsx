@@ -1,42 +1,53 @@
 // @vitest-environment jsdom
-import { afterEach, describe, expect, it } from 'vitest'
-import { cleanup, render } from '@testing-library/react'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import ServiceCard from './ServiceCard.jsx'
 
 afterEach(() => cleanup())
 
-function renderCard() {
-  const { container } = render(
+function renderCard(props = {}) {
+  const onOpen = vi.fn()
+  render(
     <ServiceCard
-      description="A long considered consultation followed by a precision cut."
+      category="Hair"
+      description="A considered consultation followed by a precision cut."
       duration="45 MIN"
       image="/images/x.jpg"
-      onBook={() => {}}
+      onOpen={onOpen}
       price="₱500"
+      rating={4.6}
+      reviewCount={12}
       title="Haircut Deluxe"
+      {...props}
     />,
   )
-  return {
-    card: container.querySelector('article'),
-    description: container.querySelector('.service-description'),
-  }
+  return { onOpen }
 }
 
-describe('ServiceCard description', () => {
-  it('keeps the card at a fixed height on phones so long text scrolls inside the description', () => {
-    const { card, description } = renderCard()
+describe('ServiceCard', () => {
+  it('renders the marketplace details as one accessible button', () => {
+    renderCard()
 
-    expect(card.className).toContain('max-[680px]:h-[400px]')
-    expect(description.className).toContain('overflow-y-auto')
-    expect(description.className).toContain('max-[680px]:flex-1')
-    expect(description.className).toContain('max-[680px]:min-h-0')
+    const card = screen.getByRole('button', { name: 'View details for Haircut Deluxe' })
+    expect(card.tagName).toBe('BUTTON')
+    expect(screen.getByText('Haircut Deluxe')).toBeTruthy()
+    expect(screen.getByText('₱500')).toBeTruthy()
+    expect(screen.getByText('45 MIN')).toBeTruthy()
+    expect(screen.getByText('4.6 · 12 reviews')).toBeTruthy()
+    expect(screen.getByLabelText('4.6 out of 5 stars')).toBeTruthy()
   })
 
-  it('keeps a scrollable description area on desktop', () => {
-    const { description } = renderCard()
+  it('opens the detail view when the card is activated', () => {
+    const { onOpen } = renderCard()
 
-    expect(description.className).toContain('h-[86px]')
-    expect(description.className).toContain('overflow-y-auto')
-    expect(description.getAttribute('tabindex')).toBe('0')
+    fireEvent.click(screen.getByRole('button', { name: 'View details for Haircut Deluxe' }))
+    expect(onOpen).toHaveBeenCalledTimes(1)
+  })
+
+  it('marks a service without reviews as new instead of inventing a rating', () => {
+    renderCard({ rating: 0, reviewCount: 0 })
+
+    expect(screen.getByText('New')).toBeTruthy()
+    expect(screen.queryByText(/0\.0/)).toBeNull()
   })
 })

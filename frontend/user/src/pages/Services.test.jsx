@@ -1,78 +1,101 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { cleanup, render, screen } from '@testing-library/react'
-import { fetchServices } from '../lib/api.js'
-
-vi.mock('../context/useAuth.jsx', () => ({
-  useAuth: () => ({ user: null, openAuth: vi.fn() }),
-}))
-
-vi.mock('react-router-dom', () => ({
-  useNavigate: () => vi.fn(),
-}))
+import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { MemoryRouter } from 'react-router-dom'
+import { fetchReviewList, fetchServices } from '../lib/api.js'
 
 vi.mock('../lib/useOutage.js', () => ({
   useRecoveryTick: () => 0,
 }))
 
-vi.mock('../lib/useAutoRefresh.js', () => ({
-  useAutoRefresh: () => {},
-}))
-
 vi.mock('../lib/api.js', () => ({
-  NOT_MODIFIED: Symbol.for('royalty.not-modified'),
-  fetchMyAppointments: vi.fn(() => Promise.resolve({ appointments: [] })),
+  fetchReviewList: vi.fn(() => Promise.resolve({ reviews: [], total: 0 })),
   fetchServices: vi.fn(() => new Promise(() => {})),
 }))
 
-vi.mock('../components/BookingFlow.jsx', () => ({ default: () => null }))
-vi.mock('../components/CategoryFilter.jsx', () => ({ default: () => null }))
-vi.mock('../components/EmptyState.jsx', () => ({ default: ({ title }) => <p>{title}</p> }))
-vi.mock('../components/SearchBar.jsx', () => ({ default: () => null }))
-vi.mock('../components/ServiceCard.jsx', () => ({ default: ({ title }) => <article>{title}</article> }))
+vi.mock('../components/ServiceDetailModal.jsx', () => ({
+  default: ({ service }) => <div data-testid="service-modal">{service.name}</div>,
+}))
 
 import Services from './Services.jsx'
 
-afterEach(() => cleanup())
-beforeEach(() => vi.clearAllMocks())
+const SERVICE = {
+  id: 's1',
+  name: 'Haircut Deluxe',
+  categoryName: 'Hair',
+  price: 500,
+  durationMinutes: 45,
+  description: 'A considered consultation followed by a precision cut.',
+}
 
-describe('Services loading state', () => {
-  it('centers each in-page loading placeholder within its grid track', () => {
-    const { container } = render(<Services />)
-    const loadingGrid = container.querySelector('[aria-live="polite"]')
-    const loadingGroup = loadingGrid.firstElementChild
-    const placeholders = [...loadingGroup.children]
+const REVIEW = {
+  id: 'r1',
+  overallRating: 5,
+  comment: 'Lovely finish.',
+  createdAt: '2026-11-01T09:00:00.000Z',
+  appointment: { services: [{ serviceId: 's1', serviceName: 'Haircut Deluxe' }] },
+}
 
-    expect(loadingGroup.className).toContain('col-span-full')
-    expect(loadingGroup.className).toContain('flex-wrap')
-    expect(loadingGroup.className).toContain('justify-center')
-    expect(placeholders).toHaveLength(3)
-    placeholders.forEach((placeholder) => {
-      expect(placeholder.className).toContain('w-[calc((100%-54px)/4)]')
-      expect(placeholder.className).toContain('max-[1120px]:w-[calc((100%-36px)/3)]')
-      expect(placeholder.className).toContain('max-[900px]:w-[calc((100%-18px)/2)]')
-      expect(placeholder.className).toContain('max-[680px]:w-[calc((100%-12px)/2)]')
-      expect(placeholder.className).toContain('max-[420px]:w-[calc((100%-10px)/2)]')
-    })
-  })
+function renderPage(entry = '/services') {
+  return render(
+    <MemoryRouter initialEntries={[entry]}>
+      <Services />
+    </MemoryRouter>,
+  )
+}
+
+beforeEach(() => {
+  vi.clearAllMocks()
+  vi.mocked(fetchReviewList).mockResolvedValue({ reviews: [], total: 0 })
 })
 
-describe('Services data states', () => {
-  it('renders the service cards once the catalogue loads', async () => {
-    vi.mocked(fetchServices).mockResolvedValueOnce({
-      services: [{ id: 's1', name: 'Haircut Deluxe', categoryName: 'Hair', price: 500, durationMinutes: 45, description: '' }],
-    })
-    render(<Services />)
+afterEach(() => cleanup())
+
+describe('Services catalogue', () => {
+  it('renders service cards with the aggregate review rating', async () => {
+    vi.mocked(fetchServices).mockResolvedValue({ services: [SERVICE] })
+    vi.mocked(fetchReviewList).mockResolvedValue({ reviews: [REVIEW], total: 1 })
+
+    renderPage()
 
     expect(await screen.findByText('Haircut Deluxe')).toBeTruthy()
-    expect(document.querySelector('.animate-pulse')).toBeNull()
+    expect(screen.getByText('5.0 · 1 review')).toBeTruthy()
+    expect(screen.getByText('₱500')).toBeTruthy()
+  })
+
+  it('opens the service detail modal from a card', async () => {
+    vi.mocked(fetchServices).mockResolvedValue({ services: [SERVICE] })
+
+    renderPage()
+    fireEvent.click(await screen.findByRole('button', { name: 'View details for Haircut Deluxe' }))
+
+    expect((await screen.findByTestId('service-modal')).textContent).toBe('Haircut Deluxe')
+  })
+
+  it('opens the modal directly from a shared service URL', async () => {
+    vi.mocked(fetchServices).mockResolvedValue({ services: [SERVICE] })
+
+    renderPage('/services?service=s1')
+
+    expect((await screen.findByTestId('service-modal')).textContent).toBe('Haircut Deluxe')
   })
 
   it('shows the empty state when the catalogue has no services', async () => {
-    vi.mocked(fetchServices).mockResolvedValueOnce({ services: [] })
-    render(<Services />)
+    vi.mocked(fetchServices).mockResolvedValue({ services: [] })
+
+    renderPage()
 
     expect(await screen.findByText('No services yet')).toBeTruthy()
-    expect(document.querySelector('.animate-pulse')).toBeNull()
+  })
+
+  it('shows a clear action when filters match nothing', async () => {
+    vi.mocked(fetchServices).mockResolvedValue({ services: [SERVICE] })
+
+    renderPage()
+    await screen.findByText('Haircut Deluxe')
+    fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'massage' } })
+
+    expect(await screen.findByText('No services match your search')).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Clear search' })).toBeTruthy()
   })
 })

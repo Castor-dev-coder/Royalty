@@ -10,25 +10,21 @@ function SkeletonImage({ className = '' }) {
   return <Skeleton className={`rounded-[4px] ${className}`} />
 }
 
-// Matches ServiceCard.jsx: image block, title/price row, body lines, action row.
+// Matches ServiceCard.jsx: square photo, two title lines, rating row, price.
 function ServiceCardSkeleton() {
   return (
     <article
       aria-hidden="true"
-      className="w-full max-w-[380px] justify-self-center overflow-hidden rounded-[6px] border border-[rgba(212,180,92,0.28)] bg-(--card) max-[680px]:grid max-[680px]:grid-cols-[minmax(105px,0.8fr)_minmax(0,1.2fr)]"
+      className="w-full overflow-hidden rounded-[14px] border border-[rgba(212,180,92,0.25)] bg-(--card)"
     >
-      <Skeleton className="aspect-[4/3] w-full rounded-none max-[680px]:aspect-auto max-[680px]:h-full max-[680px]:min-h-[210px]" />
-      <div className="flex min-h-[206px] flex-col gap-3 p-[19px_19px_17px]">
-        <div className="flex items-baseline justify-between gap-3">
-          <Skeleton className="h-4 w-2/5" />
-          <Skeleton className="h-3 w-12" />
-        </div>
-        <Skeleton className="h-3 w-full" />
-        <Skeleton className="h-3 w-5/6" />
-        <Skeleton className="h-3 w-2/3" />
-        <div className="mt-auto flex items-center justify-between gap-3 pt-3">
-          <Skeleton className="h-3 w-12" />
-          <Skeleton className="h-9 w-24 rounded-[2px]" />
+      <Skeleton className="aspect-square w-full rounded-none" />
+      <div className="flex flex-col gap-2 p-3 max-[680px]:p-2.5">
+        <Skeleton className="h-3.5 w-5/6" />
+        <Skeleton className="h-3.5 w-2/3" />
+        <Skeleton className="h-3 w-1/2" />
+        <div className="mt-auto flex items-end justify-between gap-2 pt-2">
+          <Skeleton className="h-6 w-16" />
+          <Skeleton className="h-3 w-10" />
         </div>
       </div>
     </article>

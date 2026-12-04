@@ -27,8 +27,8 @@ function ServicesPageSkeleton() {
           <Skeleton className="h-8 w-28 rounded-full" />
           <Skeleton className="h-8 w-20 rounded-full" />
         </div>
-        <div className="grid grid-cols-3 gap-[22px] max-[900px]:grid-cols-2 max-[680px]:grid-cols-1 max-[680px]:gap-[17px]">
-          {Array.from({ length: 6 }, (_, index) => (
+        <div className="grid grid-cols-4 gap-[14px] max-[1050px]:grid-cols-3 max-[840px]:grid-cols-2 max-[680px]:gap-2.5">
+          {Array.from({ length: 8 }, (_, index) => (
             <ServiceCardSkeleton key={index} />
           ))}
         </div>

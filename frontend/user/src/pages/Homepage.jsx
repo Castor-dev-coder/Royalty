@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import ClientsGallery from '../components/ClientsGallery.jsx'
 import EmptyState from '../components/EmptyState.jsx'
@@ -8,10 +8,10 @@ import ServiceCard from '../components/ServiceCard.jsx'
 import Reveal from '../components/Reveal.jsx'
 import SafeImage from '../components/SafeImage.jsx'
 import WaveDivider from '../components/WaveDivider.jsx'
-import { useAuth } from '../context/useAuth.jsx'
 import { useRecoveryTick } from '../lib/useOutage.js'
 import { fetchReviewList, fetchServices } from '../lib/api.js'
-import { categoryImage } from '../lib/categoryImage.js'
+import { indexReviewsByService, reviewSummaryForService } from '../lib/reviewSummary.js'
+import { servicePhotos } from '../lib/serviceGallery.js'
 
 // Brand assets (not data) — they live in /public/images.
 const HERO_IMAGE = '/images/hero.jpg'
@@ -58,26 +58,24 @@ function toCardReview(row) {
 }
 
 function Homepage() {
-  const { user, openAuth } = useAuth()
   // Refetches the page's data whenever an outage recovers.
   const recoveryTick = useRecoveryTick()
   const navigate = useNavigate()
   const [services, setServices] = useState([])
   const [servicesStatus, setServicesStatus] = useState('loading') // loading | ready | empty
   const [reviews, setReviews] = useState([])
+  const [reviewRows, setReviewRows] = useState([])
+  const reviewIndex = useMemo(() => indexReviewsByService(reviewRows), [reviewRows])
 
-  // Booking requires a signed-in customer: signed-out visitors get the login
-  // dialog (the app's established behavior), signed-in ones go straight to the
-  // services catalogue where booking actually works.
-  const handleBook = useCallback(
-    () => (user ? navigate('/services') : openAuth('login', 'book your appointment')),
-    [navigate, openAuth, user],
+  const openService = useCallback(
+    (service) => navigate(`/services?service=${encodeURIComponent(service.id)}`),
+    [navigate],
   )
 
   useEffect(() => {
     let stale = false
     // The catalogue is public (anonymous GET /services returns data), so
-    // signed-out visitors browse it too; only booking requires an account.
+    // signed-out visitors browse it too; account pages handle their own gate.
     fetchServices().then(
       (data) => {
         if (stale) return
@@ -99,10 +97,12 @@ function Homepage() {
 
   useEffect(() => {
     let stale = false
-    fetchReviewList({ page: 1, limit: 6 }).then(
+    fetchReviewList({ page: 1, limit: 100 }).then(
       (data) => {
         if (stale) return
-        setReviews((data?.reviews ?? []).map(toCardReview))
+        const rows = data?.reviews ?? []
+        setReviewRows(rows)
+        setReviews(rows.slice(0, 6).map(toCardReview))
       },
       () => {
         // ReviewsCarousel renders its own empty state.
@@ -167,14 +167,19 @@ function Homepage() {
               and beauty, made personal.
             </p>
             <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
-              <button
-                className="btn-pill type-hero-button inline-flex min-h-[46px] cursor-pointer items-center justify-center rounded-full border border-[#c9a45c] px-[1.4rem] py-[0.8rem] text-[#141008] shadow-[0_12px_34px_-12px_rgba(201,164,92,0.65)] transition-transform duration-200 hover:-translate-y-0.5"
-                onClick={handleBook}
+              <Link
+                className="btn-pill type-hero-button inline-flex min-h-[46px] items-center justify-center rounded-full border border-[#c9a45c] px-[1.4rem] py-[0.8rem] text-[#141008] no-underline shadow-[0_12px_34px_-12px_rgba(201,164,92,0.65)] transition-transform duration-200 hover:-translate-y-0.5"
                 style={{ background: 'linear-gradient(180deg,#eccb84,#c9a45c)' }}
-                type="button"
+                to="/visit"
               >
-                BOOK YOUR APPOINTMENT
-              </button>
+                VISIT US NOW
+              </Link>
+              <Link
+                className="type-hero-eyebrow text-[var(--muted)] underline-offset-4 transition-colors hover:text-[var(--gold)] hover:underline"
+                to="/services"
+              >
+                Browse services
+              </Link>
             </div>
             <div className="type-hero-eyebrow mt-[22px] text-[var(--muted)]">
               <StudioClock />
@@ -200,23 +205,29 @@ function Homepage() {
               From head to toe, we&apos;ve got you covered
             </p>
           </Reveal>
-          <Reveal className="grid grid-cols-3 gap-[22px] max-[900px]:grid-cols-2 max-[680px]:grid-cols-1 max-[680px]:gap-[17px]">
+          <Reveal className="grid grid-cols-3 gap-[22px] max-[900px]:grid-cols-2 max-[680px]:grid-cols-2 max-[680px]:gap-2.5">
             {servicesStatus === 'loading' &&
-              [0, 1, 2].map((row) => (
-                <div className="h-[380px] animate-pulse rounded-[16px] border border-[rgba(212,180,92,0.35)] bg-[var(--card)]" key={row} />
+              [0, 1, 2, 3, 4, 5].map((row) => (
+                <div className="aspect-[3/4] animate-pulse rounded-[16px] border border-[rgba(212,180,92,0.35)] bg-[var(--card)]" key={row} />
               ))}
             {servicesStatus === 'ready' &&
-              services.map((service) => (
-                <ServiceCard
-                  description={service.description ?? ''}
-                  duration={`${service.durationMinutes} MIN`}
-                  image={categoryImage(service.categoryName)}
-                  key={service.id}
-                  onBook={handleBook}
-                  price={formatPeso(service.price)}
-                  title={service.name}
-                />
-              ))}
+              services.map((service) => {
+                const summary = reviewSummaryForService(reviewIndex, service)
+                return (
+                  <ServiceCard
+                    category={service.categoryName}
+                    description={service.description ?? ''}
+                    duration={`${service.durationMinutes} MIN`}
+                    image={servicePhotos(service)[0]}
+                    key={service.id}
+                    onOpen={() => openService(service)}
+                    price={formatPeso(service.price)}
+                    rating={summary.average}
+                    reviewCount={summary.count}
+                    title={service.name}
+                  />
+                )
+              })}
             {servicesStatus === 'empty' && (
               <div className="col-span-full">
                 <EmptyState

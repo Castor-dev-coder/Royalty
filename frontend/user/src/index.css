@@ -440,7 +440,7 @@ html[data-theme='light'] [class*='text-[#f3f0e8'] {
   color: var(--text);
 }
 
-/* Auth and booking dialogs use intentionally dark utility classes in dark
+/* Auth dialogs use intentionally dark utility classes in dark
    mode. Give them warm light surfaces instead of letting pale text disappear
    against the page background. */
 html[data-theme='light'] [class*='bg-[radial-gradient'],
@@ -589,7 +589,7 @@ html[data-theme='light'] {
   --atmo-vignette: radial-gradient(130% 140% at 50% 38%, rgba(255, 252, 244, 0.5) 0%, rgba(255, 253, 248, 0.28) 55%, rgba(238, 232, 220, 0.45) 100%);
 }
 
-/* Toast viewport: bottom-right on desktop, above the mobile booking button
+/* Toast viewport: bottom-right on desktop
    on small screens, and moved to the top while a dialog is open so modal
    actions and controls stay unobstructed. */
 .toast-viewport {
@@ -864,48 +864,6 @@ html[data-theme='light'] .auth-link:hover {
   color: var(--gold);
 }
 
-/* Appointment status badges: semantic tints tuned per theme so the text
-   stays legible on the dark cards and the light-mode card surface. */
-.appt-status--confirmed {
-  border-color: #2f6b45;
-  color: #8fd6a8;
-}
-
-.appt-status--pending {
-  border-color: #6b5b2e;
-  color: #e0c07a;
-}
-
-.appt-status--completed {
-  border-color: #3a4a6b;
-  color: #9db8e8;
-}
-
-.appt-status--cancelled {
-  border-color: #6b3a3a;
-  color: #e09a9a;
-}
-
-html[data-theme='light'] .appt-status--confirmed {
-  border-color: #2f6b45;
-  color: #215c39;
-}
-
-html[data-theme='light'] .appt-status--pending {
-  border-color: #8a6f2e;
-  color: #6f5718;
-}
-
-html[data-theme='light'] .appt-status--completed {
-  border-color: #3a4a6b;
-  color: #2d3f63;
-}
-
-html[data-theme='light'] .appt-status--cancelled {
-  border-color: #8c4a4a;
-  color: #7a3535;
-}
-
 /* Wave accent behind the login/registration dialog: one flowing silk contour
    family shared with the page backdrop. Purely decorative (pseudo-element),
    never above the fields, and it cannot intercept clicks. */
@@ -941,93 +899,6 @@ html[data-theme='light'] .auth-panel::before {
   syntax: '<angle>';
   initial-value: 0deg;
   inherits: false;
-}
-
-/* --- Booking step swipe (in-modal horizontal transition) --- */
-
-/* The viewport clips the horizontal movement and sizes to the taller of the
-   two steps during a swipe, so the modal never shows gaps or spills. */
-.booking-step-viewport {
-  display: grid;
-  overflow: hidden;
-}
-
-.booking-step {
-  grid-area: 1 / 1;
-  min-width: 0;
-}
-
-@keyframes booking-slide-in-right {
-  from {
-    transform: translateX(100%);
-    opacity: 0;
-  }
-
-  to {
-    transform: translateX(0);
-    opacity: 1;
-  }
-}
-
-@keyframes booking-slide-in-left {
-  from {
-    transform: translateX(-100%);
-    opacity: 0;
-  }
-
-  to {
-    transform: translateX(0);
-    opacity: 1;
-  }
-}
-
-@keyframes booking-slide-out-left {
-  from {
-    transform: translateX(0);
-    opacity: 1;
-  }
-
-  to {
-    transform: translateX(-100%);
-    opacity: 0;
-  }
-}
-
-@keyframes booking-slide-out-right {
-  from {
-    transform: translateX(0);
-    opacity: 1;
-  }
-
-  to {
-    transform: translateX(100%);
-    opacity: 0;
-  }
-}
-
-.booking-step--in-right {
-  animation: booking-slide-in-right var(--booking-swipe-ms, 260ms) cubic-bezier(0.22, 0.61, 0.36, 1) both;
-}
-
-.booking-step--in-left {
-  animation: booking-slide-in-left var(--booking-swipe-ms, 260ms) cubic-bezier(0.22, 0.61, 0.36, 1) both;
-}
-
-.booking-step--out-left {
-  animation: booking-slide-out-left var(--booking-swipe-ms, 260ms) cubic-bezier(0.22, 0.61, 0.36, 1) both;
-}
-
-.booking-step--out-right {
-  animation: booking-slide-out-right var(--booking-swipe-ms, 260ms) cubic-bezier(0.22, 0.61, 0.36, 1) both;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .booking-step--in-right,
-  .booking-step--in-left,
-  .booking-step--out-left,
-  .booking-step--out-right {
-    animation: none;
-  }
 }
 
 .service-card {
@@ -1146,57 +1017,92 @@ html[data-theme='light'] .service-description::-webkit-scrollbar-thumb {
   color: var(--gold);
 }
 
-/* --- Welcome / next-appointment panel (signed-in Services page) --- */
+/* --- Marketplace service cards (Shopee/Lazada density) --- */
 
-.welcome-panel {
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-  border: 1px solid rgba(212, 180, 92, 0.55);
-  border-radius: 10px;
-  background:
-    linear-gradient(115deg, rgba(212, 180, 92, 0.09), rgba(212, 180, 92, 0) 42%),
-    linear-gradient(160deg, #16130e, #121009 55%, #16130e);
+.market-card {
+  border-radius: 14px;
 }
 
-/* One faint contour in the shared wave language — static, behind content,
-   non-interactive. */
-.welcome-panel::before {
-  content: '';
-  position: absolute;
-  z-index: -1;
-  inset: 0;
-  pointer-events: none;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='900' height='160' viewBox='0 0 900 160' preserveAspectRatio='none'%3E%3Cpath d='M0 118 C 180 78 340 148 520 112 S 800 62 900 104' fill='none' stroke='%23d4b45c' stroke-width='1' opacity='0.28'/%3E%3C/svg%3E");
-  background-size: 100% 100%;
-  background-repeat: no-repeat;
+.market-card:hover,
+.market-card:focus-visible {
+  transform: translateY(-4px);
+  border-color: rgba(229, 198, 108, 0.72);
+  box-shadow:
+    0 16px 34px rgba(0, 0, 0, 0.34),
+    0 8px 20px rgba(212, 180, 92, 0.12);
 }
 
-.welcome-gold {
-  color: var(--gold);
+.market-card:active {
+  transform: translateY(-1px);
 }
 
-html[data-theme='light'] .welcome-gold {
-  color: #6f5216;
+.market-card:focus-visible {
+  outline: 2px solid var(--gold-bright);
+  outline-offset: 3px;
 }
 
-html[data-theme='light'] .welcome-panel {
-  border-color: rgba(143, 108, 37, 0.45);
-  background:
-    linear-gradient(115deg, rgba(143, 108, 37, 0.08), rgba(143, 108, 37, 0) 42%),
-    linear-gradient(160deg, #fffdf8, #f6eeda 55%, #fffdf8);
+.market-card .service-description {
+  scrollbar-width: thin;
 }
 
-html[data-theme='light'] .welcome-panel::before {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='900' height='160' viewBox='0 0 900 160' preserveAspectRatio='none'%3E%3Cpath d='M0 118 C 180 78 340 148 520 112 S 800 62 900 104' fill='none' stroke='%238f6c25' stroke-width='1' opacity='0.24'/%3E%3C/svg%3E");
+@media (max-width: 680px) {
+  .market-card:hover,
+  .market-card:focus-visible,
+  .market-card:active {
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .market-card:hover,
+  .market-card:focus-visible,
+  .market-card:active {
+    transform: none;
+  }
+}
+
+/* --- Service detail modal (product-page layout) --- */
+
+.service-modal {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(212, 180, 92, 0.55) transparent;
+  background-image:
+    radial-gradient(120% 90% at 8% 0%, rgba(212, 180, 92, 0.08), transparent 48%),
+    linear-gradient(180deg, #13110e, #0d0c0a);
+}
+
+.service-modal::-webkit-scrollbar {
+  width: 8px;
+}
+
+.service-modal::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.service-modal::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  background: rgba(212, 180, 92, 0.45);
+}
+
+html[data-theme='light'] .service-modal {
+  background-image:
+    radial-gradient(120% 90% at 8% 0%, rgba(143, 108, 37, 0.08), transparent 48%),
+    linear-gradient(180deg, #fffdf8, #f5f1e9);
+}
+
+html[data-theme='light'] .service-modal [class*='bg-[#13110e]'],
+html[data-theme='light'] .service-modal [class*='bg-[#0b0a08]'],
+html[data-theme='light'] .service-modal [class*='bg-[#0c0b09]'],
+html[data-theme='light'] .service-modal [class*='bg-[#0d0c0a]'] {
+  background-color: var(--surface);
 }
 
 /* --- Accidental text-drag / selection fix (P3) --- */
 
 /* Interface furniture is not content: keep drag gestures from producing
    selection highlights or native image-drag ghosts on cards, labels, and
-   controls. Inputs, textareas, and readable content (review text, booking
-   summaries) keep normal selection because copying them is meaningful. */
+   controls. Inputs, textareas, and readable content (review text) keep
+   normal selection because copying them is meaningful. */
 img,
 svg {
   -webkit-user-drag: none;
@@ -1210,7 +1116,6 @@ header a,
 .btn-pill,
 .type-section-eyebrow,
 .type-caption,
-.appt-status,
 .service-card {
   user-select: none;
   -webkit-user-select: none;
@@ -1277,88 +1182,8 @@ html[data-theme='light'] .btn-pill[class~='bg-[var(--gold)]'] {
   opacity: 1;
 }
 
-/* --- Booking progress + gold wipe transitions (P5) --- */
-
-.booking-progress {
-  height: 4px;
-  border-radius: 999px;
-  overflow: hidden;
-  background: rgba(212, 180, 92, 0.18);
-}
-
-.booking-progress-fill {
-  height: 100%;
-  border-radius: inherit;
-  background: linear-gradient(90deg, var(--gold), var(--gold-bright));
-  transition: width 320ms ease;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .service-card::before,
-  .service-card::after {
-    animation: none !important;
-  }
-
-  .service-card:hover,
-  .service-card:focus-within {
-    transform: none;
-    border-color: var(--gold);
-    box-shadow: 0 14px 30px rgba(212, 180, 92, 0.18);
-  }
-
-  .btn-pill:hover:not(:disabled) {
-    transform: none;
-  }
-
-}
-
 html[data-theme='light'] .auth-helper:hover {
   color: var(--toast-warning);
-}
-
-/* Mobile floating booking action. */
-.mobile-book-cta {
-  position: fixed;
-  right: 16px;
-  bottom: calc(16px + env(safe-area-inset-bottom, 0px));
-  z-index: 30;
-  display: none;
-  align-items: center;
-  gap: 8px;
-  min-height: 48px;
-  padding: 0 18px;
-  border: 1px solid var(--gold);
-  border-radius: 999px;
-  background: var(--gold);
-  color: #111;
-  font-family: var(--font-sans);
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  text-decoration: none;
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.42);
-  transition: opacity 180ms ease, transform 180ms ease, background-color 180ms ease;
-}
-
-.mobile-book-cta:hover {
-  background: var(--gold-bright);
-}
-
-.mobile-book-cta:active {
-  transform: scale(0.97);
-}
-
-@media (max-width: 680px) {
-  .mobile-book-cta {
-    display: inline-flex;
-  }
-}
-
-.mobile-book-cta-hidden {
-  opacity: 0;
-  transform: translateY(12px);
-  pointer-events: none;
 }
 
 /* Gallery marquee: three continuously drifting rows built from the salon's

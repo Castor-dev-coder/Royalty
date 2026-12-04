@@ -1,0 +1,74 @@
+// Local service photography, capped at three photos per service. The
+// catalogue has one photo per category, so a service borrows the closest
+// category set and may add gallery shots that show the same kind of work.
+const BY_CATEGORY = {
+  'hair cutting': [
+    '/images/catalogue/service-hair-cutting.jpg',
+    '/images/gallery-barber-1.jpg',
+    '/images/gallery-barber-2.jpg',
+  ],
+  'hair coloring': [
+    '/images/catalogue/service-hair-coloring.jpg',
+    '/images/hair-coloring.png',
+    '/images/gallery-hair-5.jpg',
+  ],
+  hair: [
+    '/images/catalogue/service-hair-styling.jpg',
+    '/images/hair-treatment.jpg',
+    '/images/gallery-hair-1.jpg',
+  ],
+  nails: [
+    '/images/catalogue/service-nails.jpg',
+    '/images/gallery-beauty-5.jpg',
+    '/images/hero.jpg',
+  ],
+  beauty: [
+    '/images/gallery-beauty-5.jpg',
+    '/images/hero.jpg',
+    '/images/stylist-curling-hair.jpg',
+  ],
+}
+
+const BY_KEYWORD = [
+  {
+    pattern: /nail|manicure|pedicure|polish|gel/i,
+    photos: BY_CATEGORY.nails,
+  },
+  {
+    pattern: /colour|color|highlight|balayage|dye|tint/i,
+    photos: BY_CATEGORY['hair coloring'],
+  },
+  {
+    pattern: /cut|trim|fringe|barber|shave/i,
+    photos: BY_CATEGORY['hair cutting'],
+  },
+  {
+    pattern: /rebond|perm|treatment|keratin|blow|style|styling|curl|updo|bridal/i,
+    photos: BY_CATEGORY.hair,
+  },
+  {
+    pattern: /facial|brow|lash|makeup|wax|massage|spa/i,
+    photos: BY_CATEGORY.beauty,
+  },
+]
+
+const FALLBACK = ['/images/hero.jpg', '/images/stylist-curling-hair.jpg']
+
+export const MAX_SERVICE_PHOTOS = 3
+
+/**
+ * Returns up to three local photos for a service. Matching is category first,
+ * then service-name keywords, then a generic salon pair. Never returns more
+ * than MAX_SERVICE_PHOTOS and never duplicates a path.
+ */
+export function servicePhotos(service) {
+  const category = String(service?.categoryName ?? '').trim().toLowerCase()
+  const name = String(service?.name ?? '').trim()
+  const keywordMatch = BY_KEYWORD.find((entry) => entry.pattern.test(name))
+  const photos = BY_CATEGORY[category] ?? keywordMatch?.photos ?? FALLBACK
+  return [...new Set(photos)].slice(0, MAX_SERVICE_PHOTOS)
+}
+
+export function servicePhotoAlt(serviceName, index) {
+  return `${serviceName} service photo ${index + 1}`
+}
