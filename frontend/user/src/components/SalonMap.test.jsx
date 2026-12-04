@@ -15,6 +15,9 @@ describe('SalonMap', () => {
     expect(map.tagName.toLowerCase()).toBe('svg')
     expect(screen.getByText(/35 Rainbow Ave, Barangay 171, Caloocan, Metro Manila/i)).toBeTruthy()
     expect(screen.getByText(/Illustrated guide/i)).toBeTruthy()
+    expect(screen.getByText('RAINBOW AVE')).toBeTruthy()
+    expect(screen.getByText('MAKILING ST')).toBeTruthy()
+    expect(screen.queryByText('MABINI ST')).toBeNull()
 
     const directions = screen.getByRole('link', { name: /Open in Google Maps/i })
     expect(directions.getAttribute('target')).toBe('_blank')
