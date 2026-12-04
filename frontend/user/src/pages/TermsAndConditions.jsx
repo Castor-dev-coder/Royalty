@@ -22,12 +22,12 @@ function TermsAndConditions() {
         Terms &amp; Conditions
       </h1>
       <div className="my-[18px] h-0.5 w-12 bg-[var(--gold)]" />
-      <p className="text-sm text-[var(--muted)]">Last updated: November 2026</p>
+      <p className="text-sm text-[var(--muted)]">Last updated: December 2026</p>
 
       <LegalSection number="01" title="About these terms">
         <p>
-          These terms govern your use of the Royalty Hair &amp; Nails Studio website and
-          booking service. By creating an account or booking an appointment you agree to
+          These terms govern your use of the Royalty Hair &amp; Nails Studio website and the
+          information and services offered through it. By creating an account you agree to
           these terms and to our Privacy Policy.
         </p>
       </LegalSection>
@@ -36,55 +36,46 @@ function TermsAndConditions() {
         <p>
           You are responsible for keeping your login credentials confidential and for all
           activity that happens under your account. Please provide accurate contact details
-          — we use them to confirm and remind you about your appointments.
+          — we use them to manage your account and contact you about your visits.
         </p>
       </LegalSection>
 
-      <LegalSection number="03" title="Bookings and appointment holds">
+      <LegalSection number="03" title="Visits and appointments">
         <p>
-          When you submit a booking, the requested slot is <strong>reserved</strong> for you
-          while you complete payment. An online booking is only <strong>confirmed</strong>{" "}
-          once payment (or the required down payment) has been received and verified.
-        </p>
-        <p>
-          Reservation holds expire if payment is not completed within the stated hold
-          window, in which case the slot is released and may be booked by someone else.
+          Appointments are arranged directly with the studio by phone or in person. The
+          website does not take online bookings or online payments. Prices, availability,
+          and appointment details are confirmed by the salon team.
         </p>
       </LegalSection>
 
-      <LegalSection number="04" title="Prices and payments">
+      <LegalSection number="04" title="Prices">
         <p>
           All prices are in Philippine pesos (PHP) and include applicable taxes unless
-          stated otherwise. Online payments are processed by Maya; we do not see or store
-          your card or wallet credentials. Your booking is confirmed only after the payment
-          provider confirms the transaction.
-        </p>
-        <p>
-          Where a down payment option is offered, the remaining balance is due at the salon
-          before or at the time of your appointment.
+          stated otherwise. Payment for services is made at the studio. The website does not
+          process card or wallet payments.
         </p>
       </LegalSection>
 
       <LegalSection number="05" title="Cancellations and rescheduling">
         <p>
-          You may cancel or reschedule an upcoming appointment from your Appointments page.
-          Please give at least 24 hours' notice where possible so the slot can be offered to
-          other clients. Cancellation of bookings that are already paid may be subject to
-          review by salon staff.
+          To cancel or reschedule, please call the studio. Give at least 24 hours&apos; notice
+          where possible so the slot can be offered to other clients. Any payment already
+          made is handled by the salon team.
         </p>
       </LegalSection>
 
       <LegalSection number="06" title="No-shows">
         <p>
-          Repeated no-shows may limit future online booking privileges. Down payments for
-          missed appointments may be non-refundable at the salon's discretion.
+          Please let us know if you cannot make an appointment so the team can offer the slot
+          to another client. Repeated no-shows may affect future appointments at the
+          salon&apos;s discretion.
         </p>
       </LegalSection>
 
       <LegalSection number="07" title="Reviews and content">
         <p>
-          Reviews you submit should reflect genuine experiences. We may remove reviews that
-          contain abusive, false, or unrelated content. Service photos published with your
+          Reviews displayed on the site should reflect genuine experiences. We may remove
+          reviews that contain abusive, false, or unrelated content. Photos shared with a
           review may be displayed on the site.
         </p>
       </LegalSection>
@@ -100,8 +91,8 @@ function TermsAndConditions() {
       <LegalSection number="09" title="Changes to these terms">
         <p>
           We may update these terms from time to time. Material changes will be reflected on
-          this page with a new revision date. Continued use of the booking service after a
-          change means you accept the updated terms.
+          this page with a new revision date. Continued use of the website after a change
+          means you accept the updated terms.
         </p>
       </LegalSection>
 

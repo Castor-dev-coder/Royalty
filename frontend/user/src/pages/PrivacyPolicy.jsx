@@ -22,44 +22,43 @@ function PrivacyPolicy() {
         Privacy Policy
       </h1>
       <div className="my-[18px] h-0.5 w-12 bg-[var(--gold)]" />
-      <p className="text-sm text-[var(--muted)]">Last updated: November 2026</p>
+      <p className="text-sm text-[var(--muted)]">Last updated: December 2026</p>
 
       <LegalSection number="01" title="What we collect">
         <p>
           When you create an account we collect your name, email address, phone number, and
-          your password (stored only in encrypted form). When you book, we collect the
-          appointment details you choose: service, date, time, and preferred stylist.
+          your password (stored only in encrypted form). The website does not collect
+          appointment, card, or wallet details.
         </p>
       </LegalSection>
 
       <LegalSection number="02" title="How we use your information">
         <p>
-          We use your data to manage your bookings, send appointment confirmations and
-          reminders, process payments, show your appointment history, and support reviews
-          you choose to leave. We do not sell your personal data.
+          We use your data to manage your account, respond to enquiries, display public
+          reviews, keep the site secure, and understand which services visitors are
+          interested in. We do not sell your personal data.
         </p>
       </LegalSection>
 
       <LegalSection number="03" title="Payments">
         <p>
-          Online payments are handled by Maya. Card and wallet credentials go directly to
-          the payment provider — we receive only the transaction status and reference
-          numbers needed to reconcile your booking. Card or wallet credentials are never
-          stored on our systems.
+          The website does not process online payments. Payments for salon services are
+          handled in person at the studio, and card or wallet details are never entered on
+          this site.
         </p>
       </LegalSection>
 
       <LegalSection number="04" title="What salon staff can see">
         <p>
           Salon staff see the information needed to serve you: your name, contact details,
-          appointment history, and any notes tied to your bookings. Payment verification is
-          limited to authorised staff.
+          account status, and any reviews you have shared. Access is limited to authorised
+          staff.
         </p>
       </LegalSection>
 
       <LegalSection number="05" title="Retention">
         <p>
-          Account and booking records are kept while your account is active and for as long
+          Account and review records are kept while your account is active and for as long
           as needed for business and legal record-keeping. You may request deletion of your
           account and personal data, subject to records we are required to keep.
         </p>
