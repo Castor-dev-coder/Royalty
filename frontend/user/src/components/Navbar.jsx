@@ -35,13 +35,14 @@ const signedOutLinks = [
   { label: 'SERVICES', to: '/services' },
   { label: 'REVIEWS', to: '/reviews' },
   { label: 'ABOUT', to: '/about' },
+  { label: 'VISIT', to: '/visit' },
 ]
 
 const signedInLinks = [
   { label: 'SERVICES', to: '/services' },
-  { label: 'APPOINTMENTS', to: '/appointments' },
   { label: 'REVIEWS', to: '/reviews' },
   { label: 'ABOUT', to: '/about' },
+  { label: 'VISIT', to: '/visit' },
 ]
 
 const linkClass =
@@ -50,7 +51,6 @@ const linkClass =
 function Navbar({ onLoginClick, user, onLogout }) {
   const { pathname } = useLocation()
   const navigate = useNavigate()
-  const [activeHash, setActiveHash] = useState(window.location.hash)
   // Open state is scoped to the route it was opened on, so navigating (or
   // pressing Back) closes both menus without extra effects.
   const [menuOpenAt, setMenuOpenAt] = useState(null)
@@ -81,36 +81,11 @@ function Navbar({ onLoginClick, user, onLogout }) {
   }, [accountOpen])
 
   function handleRouteClick() {
-    setActiveHash('')
     setMenuOpenAt(null)
-  }
-
-  // Route links navigate normally (default <Link> behavior, including
-  // modified clicks and browser history). Section anchors scroll to their
-  // target on the homepage instead of following the dummy href.
-  function handleNavClick(event, item) {
-    if (event.defaultPrevented) return
-
-    if (!item.hash) {
-      handleRouteClick()
-      return
-    }
-
-    event.preventDefault()
-    setActiveHash(item.hash)
-    setMenuOpenAt(null)
-    const scroll = () => document.getElementById(item.hash)?.scrollIntoView({ behavior: 'auto' })
-    if (pathname !== '/') {
-      navigate('/')
-      window.setTimeout(scroll, 60)
-    } else {
-      scroll()
-    }
   }
 
   function isActive(item) {
-    if (item.to) return pathname === item.to && !activeHash
-    return pathname === '/' && activeHash === item.hash
+    return pathname === item.to
   }
 
   return (
@@ -160,41 +135,19 @@ function Navbar({ onLoginClick, user, onLogout }) {
           <ul className="m-0 flex list-none items-center gap-[clamp(1.2rem,3vw,2.6rem)] p-0 max-[900px]:items-stretch max-[900px]:flex-col max-[900px]:gap-1">
             {(user ? signedInLinks : signedOutLinks).map((item) => (
               <li key={item.label}>
-                {item.to ? (
-                  <Link
-                    to={item.to}
-                    aria-current={isActive(item) ? 'page' : undefined}
-                    className={linkClass}
-                    onClick={(event) => handleNavClick(event, item)}
-                  >
-                    {item.label}
-                  </Link>
-                ) : (
-                  <a
-                    href={`/${item.hash}`}
-                    aria-current={isActive(item) ? 'page' : undefined}
-                    className={linkClass}
-                    onClick={(event) => handleNavClick(event, item)}
-                  >
-                    {item.label}
-                  </a>
-                )}
+                <Link
+                  to={item.to}
+                  aria-current={isActive(item) ? 'page' : undefined}
+                  className={linkClass}
+                  onClick={handleRouteClick}
+                >
+                  {item.label}
+                </Link>
               </li>
             ))}
           </ul>
           {user ? (
             <div className="flex items-center gap-4 max-[900px]:w-full max-[900px]:justify-end">
-              <button
-                aria-label="Notifications"
-                className="grid size-9 place-items-center rounded-full text-(--text) transition-colors hover:text-(--gold)"
-                onClick={() => { setMenuOpenAt(null); navigate('/notifications') }}
-                type="button"
-              >
-                <svg aria-hidden="true" className="size-7 fill-none stroke-current [stroke-linecap:round] [stroke-linejoin:round] stroke-[1.7]" viewBox="0 0 24 24">
-                  <path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9Z" />
-                  <path d="M9.5 21h5" />
-                </svg>
-              </button>
               <ThemeToggle />
               <div className="relative" ref={accountRef}>
               <button
@@ -216,8 +169,6 @@ function Navbar({ onLoginClick, user, onLogout }) {
               <div className={`absolute top-full right-0 z-50 mt-2 min-w-37.5 rounded border border-(--line) bg-(--nav-popover) p-2 shadow-xl transition-[opacity,visibility] duration-[160ms] max-[900px]:right-0 ${accountOpen ? 'visible opacity-100' : 'invisible opacity-0'}`}>
                 <p className="m-2 truncate text-[12px] text-(--muted)">{user.email}</p>
                 <button type="button" onClick={() => { setAccountOpenAt(null); navigate('/profile') }} className="w-full rounded px-2.5 py-2 text-left text-[13px] text-(--text) hover:bg-[rgba(212,180,92,.12)]">Profile</button>
-                <button type="button" onClick={() => { setAccountOpenAt(null); navigate('/my-reviews') }} className="w-full rounded px-2.5 py-2 text-left text-[13px] text-(--text) hover:bg-[rgba(212,180,92,.12)]">My reviews</button>
-                <button type="button" onClick={() => { setAccountOpenAt(null); navigate('/notifications') }} className="w-full rounded px-2.5 py-2 text-left text-[13px] text-(--text) hover:bg-[rgba(212,180,92,.12)]">Notifications</button>
                 <button type="button" onClick={() => { setAccountOpenAt(null); navigate('/settings') }} className="w-full rounded px-2.5 py-2 text-left text-[13px] text-(--text) hover:bg-[rgba(212,180,92,.12)]">Settings</button>
                 <button type="button" onClick={() => { setAccountOpenAt(null); onLogout() }} className="w-full rounded px-2.5 py-2 text-left text-[13px] text-(--gold) hover:bg-[rgba(212,180,92,.12)]">Sign out</button>
               </div>

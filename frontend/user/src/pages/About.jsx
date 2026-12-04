@@ -3,6 +3,7 @@ import Reveal from '../components/Reveal.jsx'
 import SafeImage from '../components/SafeImage.jsx'
 import WaveDivider from '../components/WaveDivider.jsx'
 import { fetchTeam } from '../lib/api.js'
+import { contactTeamHref } from '../lib/salon.js'
 import './about-team.css'
 
 // Initials placeholder for team members without a photo.
@@ -20,7 +21,8 @@ function About() {
   const [teamStatus, setTeamStatus] = useState('loading') // loading | ready | empty
 
   // Public team roster (GET /staff/team, no auth). The card renders only the
-  // team-visible fields — never email or phone.
+  // team-visible fields — never personal email or phone. Contact buttons route
+  // an email draft through the studio front desk instead.
   useEffect(() => {
     let stale = false
     fetchTeam().then(
@@ -154,33 +156,50 @@ function About() {
                         )}
                         <span aria-hidden="true" className="team-card__rule" />
                         {member.bio && <p className="team-card__bio">{member.bio}</p>}
-                        {(specialties.length > 0 || coveredRoles.length > 0) && (
-                          <div className="team-card__meta">
-                            {coveredRoles.length > 0 && (
-                              <p className="team-card__covers">Covers {coveredRoles.join(' · ')}</p>
-                            )}
-                            {specialties.length > 0 && (
-                              <p className="team-card__tags">
-                                {specialties.map((specialty, index) => (
-                                  <span key={specialty}>
-                                    {index > 0 && (
-                                      <span className="team-card__tag-sep">
-                                        {' / '}
-                                      </span>
-                                    )}
-                                    {specialty}
-                                  </span>
-                                ))}
-                              </p>
-                            )}
-                          </div>
-                        )}
+                        <div className="team-card__meta">
+                          {coveredRoles.length > 0 && (
+                            <p className="team-card__covers">Covers {coveredRoles.join(' · ')}</p>
+                          )}
+                          {specialties.length > 0 && (
+                            <p className="team-card__tags">
+                              {specialties.map((specialty, index) => (
+                                <span key={specialty}>
+                                  {index > 0 && (
+                                    <span className="team-card__tag-sep">
+                                      {' / '}
+                                    </span>
+                                  )}
+                                  {specialty}
+                                </span>
+                              ))}
+                            </p>
+                          )}
+                          <a
+                            aria-label={`Email the studio about ${name}`}
+                            className="team-card__contact"
+                            href={contactTeamHref(name, member.position)}
+                            title="Opens an email draft to the studio front desk"
+                          >
+                            <svg aria-hidden="true" className="size-3.5 fill-none stroke-current [stroke-linecap:round] [stroke-linejoin:round] [stroke-width:1.6]" viewBox="0 0 24 24">
+                              <rect height="14" rx="1.5" width="18" x="3" y="5" />
+                              <path d="m4 7 8 6 8-6" />
+                            </svg>
+                            Contact {member.firstName?.trim() || 'the team'}
+                          </a>
+                        </div>
                       </div>
                     </article>
                   </li>
                 )
               })}
             </ul>
+          )}
+          {teamStatus === 'ready' && (
+            <p className="team-contact-note">
+              Messages open in your email app and go to our front desk. Mention who you would
+              like to reach and we will route it; personal contact details stay private.{' '}
+              <a href={contactTeamHref('the Royalty team')}>Email the front desk</a>.
+            </p>
           )}
           {teamStatus === 'empty' && (
             <p className="mx-auto mt-19 max-w-[calc(100%-128px)] text-center text-[clamp(15px,1.3vw,18px)] leading-[1.7] text-[#a7a198] max-[680px]:mt-9.5 max-[680px]:max-w-[calc(100%-36px)]" role="status">

@@ -34,7 +34,7 @@ afterEach(() => {
 })
 
 describe('About — Meet Our Team', () => {
-  it('renders members with initials placeholders and never shows contact details', async () => {
+  it('renders members with front-desk contact links but never personal details', async () => {
     stubTeam({
       data: {
         staff: [
@@ -75,6 +75,25 @@ describe('About — Meet Our Team', () => {
     expect(screen.queryByText(/@/)).toBeNull()
     expect(screen.queryByText(/917/)).toBeNull()
     expect(screen.getByAltText('Jo Cruz')).toBeTruthy()
+
+    const mariaContact = screen.getByRole('link', {
+      name: /Email the studio about Maria Santos/i,
+    })
+    const mariaHref = decodeURIComponent(mariaContact.getAttribute('href'))
+    expect(mariaHref).toContain('mailto:royaltysalon@gmail.com')
+    expect(mariaHref).toContain('Message for Maria Santos (Senior Stylist)')
+    expect(mariaHref).toContain("I'd like to get in touch with Maria Santos")
+
+    const joContact = screen.getByRole('link', {
+      name: /Email the studio about Jo Cruz/i,
+    })
+    expect(decodeURIComponent(joContact.getAttribute('href'))).toContain(
+      'Message for Jo Cruz',
+    )
+
+    const frontDesk = screen.getByRole('link', { name: 'Email the front desk' })
+    expect(frontDesk.getAttribute('href')).toContain('mailto:royaltysalon@gmail.com')
+    expect(screen.getByText(/personal contact details stay private/i)).toBeTruthy()
   })
 
   it('shows the empty state when the roster is empty', async () => {

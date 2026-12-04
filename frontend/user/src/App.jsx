@@ -16,16 +16,13 @@ import Homepage from './pages/Homepage.jsx'
 // Inner routes load as separate chunks; while a chunk arrives, a page-shaped
 // skeleton shows inside the shared chrome (navbar and footer stay mounted).
 const Services = lazy(() => import('./pages/Services.jsx'))
-const Appointments = lazy(() => import('./pages/Appointments.jsx'))
+const Visit = lazy(() => import('./pages/Visit.jsx'))
 const Profile = lazy(() => import('./pages/Profile.jsx'))
 const ChangePassword = lazy(() => import('./pages/ChangePassword.jsx'))
-const MyReviews = lazy(() => import('./pages/MyReviews.jsx'))
 const Reviews = lazy(() => import('./pages/Reviews.jsx'))
 const NotFound = lazy(() => import('./pages/NotFound.jsx'))
 const About = lazy(() => import('./pages/About.jsx'))
 const Settings = lazy(() => import('./pages/Settings.jsx'))
-const Notifications = lazy(() => import('./pages/Notifications.jsx'))
-const PaymentReturnPage = lazy(() => import('./pages/PaymentReturnPage.jsx'))
 const TermsAndConditions = lazy(() => import('./pages/TermsAndConditions.jsx'))
 const PrivacyPolicy = lazy(() => import('./pages/PrivacyPolicy.jsx'))
 
@@ -48,8 +45,8 @@ function App() {
                 path="/services"
               />
               <Route
-                element={lazily(<Appointments />, <ContentPageSkeleton />)}
-                path="/appointments"
+                element={lazily(<Visit />, <ContentPageSkeleton />)}
+                path="/visit"
               />
               <Route
                 element={lazily(<Profile />, <ContentPageSkeleton />)}
@@ -58,10 +55,6 @@ function App() {
               <Route
                 element={lazily(<ChangePassword />, <ContentPageSkeleton />)}
                 path="/change-password"
-              />
-              <Route
-                element={lazily(<MyReviews />, <ContentPageSkeleton />)}
-                path="/my-reviews"
               />
               <Route
                 element={lazily(<Reviews />, <ReviewsPageSkeleton />)}
@@ -74,14 +67,6 @@ function App() {
               <Route
                 element={lazily(<Settings />, <ContentPageSkeleton />)}
                 path="/settings"
-              />
-              <Route
-                element={lazily(<Notifications />, <ContentPageSkeleton />)}
-                path="/notifications"
-              />
-              <Route
-                element={lazily(<PaymentReturnPage />, <ContentPageSkeleton />)}
-                path="/payment/return"
               />
               <Route
                 element={lazily(<TermsAndConditions />, <ContentPageSkeleton />)}

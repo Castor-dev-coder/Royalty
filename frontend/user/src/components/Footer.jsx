@@ -1,24 +1,28 @@
 import BrandMark from './BrandMark.jsx'
 import { Link } from 'react-router-dom'
 import { useToast } from '../context/useToast.jsx'
-import { SALON_PHONE } from '../lib/salon.js'
+import { SALON_ADDRESS, SALON_EMAIL, SALON_PHONE } from '../lib/salon.js'
 
 const signedOutLinks = [
   { label: 'Home', to: '/' }, { label: 'Services', to: '/services' },
   { label: 'Reviews', to: '/reviews' },
   { label: 'About', to: '/about' },
+  { label: 'Visit us', to: '/visit' },
+  { label: 'Contact', to: '/visit#contact-team' },
 ]
 const signedInLinks = [
   { label: 'Services', to: '/services' },
-  { label: 'Appointments', to: '/appointments' },
   { label: 'Reviews', to: '/reviews' },
+  { label: 'About', to: '/about' },
+  { label: 'Visit us', to: '/visit' },
+  { label: 'Contact', to: '/visit#contact-team' },
 ]
 
 const contactDetails = [
   {
     label: 'EMAIL',
-    value: 'royaltysalon@gmail.com',
-    href: 'mailto:royaltysalon@gmail.com',
+    value: SALON_EMAIL.value,
+    href: SALON_EMAIL.href,
     icon: 'email',
     copyable: true,
   },
@@ -31,7 +35,7 @@ const contactDetails = [
   },
   {
     label: 'ADDRESS',
-    value: 'Caloocan City, Philippines',
+    value: SALON_ADDRESS.value,
     icon: 'location',
   },
 ]
@@ -62,8 +66,7 @@ function ContactIcon({ type }) {
   )
 }
 
- // eslint-disable-next-line no-unused-vars
- function Footer({ onLoginClick, user }) {
+function Footer({ user }) {
   const quickLinks = user ? signedInLinks : signedOutLinks
   const { showToast } = useToast()
 
@@ -97,7 +100,7 @@ function ContactIcon({ type }) {
     <footer className="site-footer border-t border-[rgba(212,180,92,0.18)] bg-[#080808] pt-13.75">
       <div className="mx-auto grid w-[min(100%-48px,1180px)] grid-cols-[minmax(0,1.35fr)_minmax(0,0.7fr)_minmax(0,1fr)] gap-[clamp(40px,8vw,120px)] pb-11 max-[680px]:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] max-[680px]:gap-x-6 max-[680px]:gap-y-9.5 max-[600px]:w-[min(100%-36px,1180px)]">
         <div className="max-[680px]:col-span-full">
-          <a className="flex items-center gap-2 text-(--text) no-underline" href="#home">
+          <Link className="flex items-center gap-2 text-(--text) no-underline" to="/">
             <BrandMark className="size-9.25" />
             <span className="flex flex-col leading-[1.15]">
               <strong className="type-brand-name text-(--gold)">
@@ -107,7 +110,7 @@ function ContactIcon({ type }) {
                 HAIR &amp; NAILS STUDIO
               </small>
             </span>
-          </a>
+          </Link>
           <p className="type-footer-tagline my-4.25 mb-2.5 text-(--gold)">
             Where Beauty Meets Royalty.
           </p>

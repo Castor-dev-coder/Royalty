@@ -171,6 +171,60 @@
   color: var(--gold);
 }
 
+/* Contact is routed through the front desk, so each card gets one clear
+   action without exposing personal email or phone details. */
+.team-card__contact {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 14px;
+  padding: 8px 12px;
+  border: 1px solid color-mix(in srgb, var(--gold) 45%, transparent);
+  border-radius: 999px;
+  font-family: var(--font-sans);
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  text-decoration: none;
+  color: var(--gold);
+  transition:
+    background-color 180ms ease,
+    border-color 180ms ease,
+    color 180ms ease;
+}
+
+.team-card__contact:hover {
+  border-color: var(--gold);
+  background: color-mix(in srgb, var(--gold) 12%, transparent);
+  color: var(--gold-bright);
+}
+
+.team-card__contact:focus-visible {
+  outline: 2px solid var(--gold-bright);
+  outline-offset: 3px;
+}
+
+.team-contact-note {
+  width: min(calc(100% - 36px), 760px);
+  margin: 26px auto 0;
+  font-family: var(--font-sans);
+  font-size: 12.5px;
+  line-height: 1.7;
+  text-align: center;
+  color: var(--muted);
+}
+
+.team-contact-note a {
+  color: var(--gold);
+  text-underline-offset: 3px;
+}
+
+.team-contact-note a:hover {
+  color: var(--gold-bright);
+}
+
 @media (max-width: 820px) {
   .team-grid {
     grid-template-columns: 1fr;
