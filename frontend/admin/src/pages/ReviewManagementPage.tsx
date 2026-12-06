@@ -36,6 +36,7 @@ interface ShopReview {
   rating: number;
   ratings: Ratings | null;
   comment: string | null;
+  customerName: string | null;
   createdAt: string;
   photos: Array<{ position: number; url: string }>;
   appointment: {
@@ -99,6 +100,7 @@ export function ReviewManagementPage() {
   const [loadError, setLoadError] = useState('');
 
   const [appointmentId, setAppointmentId] = useState('');
+  const [customerName, setCustomerName] = useState('');
   const [ratings, setRatings] = useState<Ratings>(EMPTY_RATINGS);
   const [comment, setComment] = useState('');
   const [pendingPhotos, setPendingPhotos] = useState<PendingPhoto[]>([]);
@@ -146,6 +148,15 @@ export function ReviewManagementPage() {
     [appointments, reviewedAppointmentIds],
   );
 
+  function handleAppointmentChange(nextAppointmentId: string) {
+    setAppointmentId(nextAppointmentId);
+    // Prefill the name from the booking's customer so the manager only has
+    // to correct it when the booking was made under a different name.
+    const selected = appointments.find((appointment) => appointment.id === nextAppointmentId);
+    const bookedName = (selected?.customerName ?? '').trim();
+    setCustomerName(bookedName && bookedName !== 'Customer' ? bookedName : '');
+  }
+
   async function handlePhotoFiles(files: FileList | null) {
     if (!files || files.length === 0) return;
     setPhotoError('');
@@ -184,6 +195,14 @@ export function ReviewManagementPage() {
         setError('Choose a completed appointment to review.');
         return;
       }
+      if (!customerName.trim()) {
+        setError('Enter the customer’s name for this review.');
+        return;
+      }
+      if (customerName.trim().length > 100) {
+        setError('Keep the customer name under 100 characters.');
+        return;
+      }
       const missing = RATING_FIELDS.find((field) => ratings[field.key] < 1 || ratings[field.key] > 5);
       if (missing) {
         setError(`Give the ${missing.label.toLowerCase()} rating (1 to 5 stars).`);
@@ -211,6 +230,7 @@ export function ReviewManagementPage() {
           body: JSON.stringify({
             appointmentId,
             ratings,
+            reviewerName: customerName.trim(),
             ...(comment.trim() ? { comment: comment.trim() } : {}),
           }),
         });
@@ -241,6 +261,7 @@ export function ReviewManagementPage() {
 
       setPendingPhotos([]);
       setAppointmentId('');
+      setCustomerName('');
       setRatings(EMPTY_RATINGS);
       setComment('');
       setCreatedReviewId(null);
@@ -276,7 +297,7 @@ export function ReviewManagementPage() {
                 className="modal-input"
                 value={appointmentId}
                 disabled={appointmentsLoading || busy || Boolean(createdReviewId)}
-                onChange={(event) => setAppointmentId(event.target.value)}
+                onChange={(event) => handleAppointmentChange(event.target.value)}
                 aria-label="Completed appointment to review"
               >
                 <option value="">{appointmentsLoading ? 'Loading completed appointments…' : 'Choose a completed appointment…'}</option>
@@ -290,6 +311,19 @@ export function ReviewManagementPage() {
             {!appointmentsLoading && eligibleAppointments.length === 0 && !createdReviewId && (
               <p className="form-hint">No completed appointment is waiting for a review. Completed appointments appear here once they have not been reviewed yet.</p>
             )}
+
+            <label className="field-label">CUSTOMER NAME
+              <input
+                className="modal-input"
+                value={customerName}
+                disabled={busy || Boolean(createdReviewId)}
+                onChange={(event) => setCustomerName(event.target.value)}
+                maxLength={100}
+                placeholder="Name shown on the public review"
+                aria-label="Customer name"
+              />
+            </label>
+            <small className="form-hint">This is the name visitors see on the review instead of a generic label. It pre-fills from the booking and can be corrected.</small>
 
             <div className="review-ratings-grid">
               {RATING_FIELDS.map((field) => (
@@ -387,7 +421,7 @@ export function ReviewManagementPage() {
                   <strong>
                     {review.appointment?.services?.map((service) => service.serviceName).filter(Boolean).join(', ') || 'Salon appointment'}
                   </strong>
-                  <span>{formatReviewDate(review.createdAt)}{review.appointment?.appointmentCode ? ` · ${review.appointment.appointmentCode}` : ''}</span>
+                  <span>{review.customerName || 'Verified customer'} · {formatReviewDate(review.createdAt)}{review.appointment?.appointmentCode ? ` · ${review.appointment.appointmentCode}` : ''}</span>
                 </div>
                 <div className="stars" aria-label={`Rated ${overall} stars`}>{'★★★★★'.slice(0, Math.round(overall))}</div>
                 {review.ratings && (
