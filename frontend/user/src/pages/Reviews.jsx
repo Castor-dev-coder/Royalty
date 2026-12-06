@@ -62,67 +62,85 @@ function Reviews() {
   const pageCount = Math.max(1, Math.ceil(total / PAGE_SIZE))
 
   return (
-    <main className="min-h-[calc(100vh-76px)] bg-black">
-      <h1 className="sr-only">Reviews</h1>
+    <main className="surface-paper reviews-page">
       <section
         aria-label="Customer reviews and ratings"
-        className="mx-auto w-[min(100%-48px,1180px)] py-[42px] pb-20 max-[600px]:w-[min(100%-36px,1180px)] max-[680px]:py-[30px] max-[680px]:pb-[58px]"
+        className="section-shell reviews-catalogue"
         id="reviews"
       >
-        <div className="grid gap-[16px] md:grid-cols-[1.2fr_0.8fr]">
-          {/* No aggregate-summary endpoint exists yet (FE gap), so the
-              summary and the distribution are aggregated from the review
-              rows actually loaded: real rows only, labelled with their
-              scope ("based on N loaded reviews") instead of pretending to
-              cover every review on the server. */}
-          <div className="flex flex-col items-center justify-center rounded-[18px] border border-[var(--line)] bg-[var(--review-panel)] p-[22px_20px] text-center">
-            <h2 className="m-0 text-[24px] font-semibold leading-none text-[var(--gold)]">
-              Rating summary
-            </h2>
-            <div className="mt-[14px] w-full max-w-[360px]">
-              <ReviewRatingDistribution reviews={rows} ratingCounts={ratingCounts} totalCount={total} />
-              {loading && rows.length === 0 && (
-                <p className="m-0 text-[14px] leading-[1.7] text-[#d9d3ca]" role="status">
-                  Loading rating details…
-                </p>
-              )}
-              {!loading && rows.length === 0 && (
-                <p className="m-0 text-[14px] leading-[1.7] text-[#d9d3ca]" role="status">
-                  No reviews have been shared yet.
-                </p>
-              )}
-            </div>
-          </div>
+        <nav aria-label="Breadcrumb" className="paper-breadcrumb">
+          <Link to="/">Home</Link>
+          <span aria-hidden="true">/</span>
+          <span>Reviews</span>
+        </nav>
 
-          <div className="flex flex-col items-center justify-center rounded-[18px] border border-[var(--line)] bg-[var(--review-panel)] p-[22px_20px] text-center">
-            <h2 className="m-0 text-[24px] font-semibold leading-none text-[var(--gold)]">
-              Visit the Studio
-            </h2>
-            <p className="mt-[12px] max-w-[320px] text-[14px] leading-[1.7] text-[#d9d3ca]">
-              Online booking is closed. Browse the service menu, then visit us in Caloocan City.
-            </p>
-            <Link
-              className="btn-pill type-section-button mt-[18px] inline-flex min-h-[42px] items-center justify-center rounded-full border border-[var(--gold)] bg-[var(--gold)] px-[1.2rem] py-[0.65rem] text-[#111] no-underline hover:bg-[var(--gold-bright)] hover:text-[#111]"
-              to="/visit"
-            >
-              Visit us now
-            </Link>
+        <header className="reviews-hero">
+          <div>
+            <p className="editorial-eyebrow">IN THEIR WORDS</p>
+            <h1 className="editorial-display reviews-hero__title">
+              What our clients
+              {' '}
+              <em>say.</em>
+            </h1>
           </div>
+          <p className="editorial-lede reviews-hero__lede">
+            Read what customers have shared about their visits, then explore
+            the menu or plan your own.
+          </p>
+        </header>
+
+        {/* No aggregate-summary endpoint exists yet (FE gap), so the summary
+            and distribution are aggregated from the review rows actually
+            loaded: real rows only, labelled with their scope ("based on N
+            loaded reviews") instead of pretending to cover every review. */}
+        <div className="reviews-overview">
+          <section aria-label="Rating summary" className="reviews-summary">
+            <p className="editorial-eyebrow">Rating summary</p>
+            <ReviewRatingDistribution
+              ratingCounts={ratingCounts}
+              reviews={rows}
+              totalCount={total}
+            />
+            {loading && rows.length === 0 && (
+              <p className="reviews-summary__status" role="status">
+                Loading rating details…
+              </p>
+            )}
+            {!loading && rows.length === 0 && (
+              <p className="reviews-summary__status" role="status">
+                No reviews have been shared yet.
+              </p>
+            )}
+          </section>
+
+          <aside className="reviews-visit">
+            <p className="editorial-eyebrow">Visit the studio</p>
+            <h2 className="editorial-h3">Visit us in Caloocan.</h2>
+            <p className="editorial-body">
+              Online booking is closed. Browse the service menu, then visit us
+              at the studio — we will help you choose the right service.
+            </p>
+            <Link className="btn-solid" to="/visit">
+              Plan your visit
+            </Link>
+          </aside>
         </div>
 
         {loading ? (
-          <div className="mt-[26px] grid gap-[18px] md:grid-cols-2 xl:grid-cols-3">
+          <div className="reviews-grid reviews-grid--loading" aria-hidden="true">
             {[0, 1, 2].map((row) => (
-              <div className="h-[260px] animate-pulse rounded-[18px] border border-[var(--line)] bg-[var(--review-panel)]" key={row} />
+              <div className="review-card-skeleton" key={row} />
             ))}
           </div>
         ) : rows.length > 0 ? (
           <>
-            <p aria-live="polite" className="m-0 mt-[26px] text-[13px] tracking-[0.14em] text-(--muted) uppercase">
-              Showing {(page - 1) * PAGE_SIZE + 1}–
-              {Math.min(page * PAGE_SIZE, total)} of {total} reviews
-            </p>
-            <div className="mt-[14px] grid gap-[18px] md:grid-cols-2 xl:grid-cols-3">
+            <div className="reviews-list__meta">
+              <p aria-live="polite">
+                Showing {(page - 1) * PAGE_SIZE + 1}–
+                {Math.min(page * PAGE_SIZE, total)} of {total} reviews
+              </p>
+            </div>
+            <div className="reviews-grid">
               {rows.map((review) => (
                 <ReviewCard
                   category={review.category}
@@ -146,7 +164,7 @@ function Reviews() {
             />
           </>
         ) : (
-          <div className="mt-[26px]">
+          <div className="reviews-empty">
             <EmptyState
               image="/images/empty-states/empty-reviews.svg"
               message="Once clients share their experiences, the reviews will appear here."
