@@ -6,7 +6,7 @@ import { useAuth } from '../context/useAuth.jsx'
 import { ApiError, AuthError, ValidationError } from '../lib/api.js'
 import { useFieldErrors, validateEmail, validateRequiredPassword } from '../lib/validation.js'
 
-function Login({ onClose, onSwitch, onLogin = () => {}, intent = null }) {
+function Login({ onClose, onLogin = () => {}, intent = null }) {
   const { signIn } = useAuth()
   const [showPassword, setShowPassword] = useState(false)
   const [message, setMessage] = useState('')
@@ -171,12 +171,6 @@ function Login({ onClose, onSwitch, onLogin = () => {}, intent = null }) {
           </button>
         </form>
         {message && <p className="auth-note mt-[13px] text-center text-[0.85rem] leading-[1.5]" role="status">{message}</p>}
-        <p className="mt-[19px] text-center text-[0.85rem] text-[#aaa7a0]">
-          Don&apos;t have an account?{' '}
-          <button className="auth-link cursor-pointer border-0 bg-transparent p-0 no-underline hover:underline" onClick={onSwitch} type="button">
-            Sign up
-          </button>
-        </p>
         <GoogleSignInButton
           onSignedIn={(nextUser) => {
             onLogin(nextUser)

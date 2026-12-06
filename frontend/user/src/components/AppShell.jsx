@@ -6,15 +6,14 @@ import ErrorBoundary from './ErrorBoundary.jsx'
 import Footer from './Footer.jsx'
 import Login from './Login.jsx'
 import Navbar from './Navbar.jsx'
-import Signin from './Signin.jsx'
 import { useAuth } from '../context/useAuth.jsx'
 import { useToast } from '../context/useToast.jsx'
 
-// Shared page chrome: sticky navbar, footer, auth dialogs. Routes render their
+// Shared page chrome: sticky navbar, footer, auth dialog. Routes render their
 // own content through <Outlet /> so the chrome stays mounted (and keeps
 // working) across navigations and lazy loads.
 function AppShell() {
-  const { user, authView, authIntent, login, logout, openAuth, closeAuth, switchAuth } = useAuth()
+  const { user, authView, authIntent, login, logout, openAuth, closeAuth } = useAuth()
   const { showToast } = useToast()
   const location = useLocation()
   const navigate = useNavigate()
@@ -22,18 +21,13 @@ function AppShell() {
   const handleLogin = useCallback(
     (nextUser) => {
       login(nextUser)
-      showToast(
-        'success',
-        authView === 'signin'
-          ? `Welcome, ${nextUser.name}. Your account is ready.`
-          : `Welcome back, ${nextUser.name}.`,
-      )
+      showToast('success', `Welcome back, ${nextUser.name}.`)
       // Every new sign-in lands on Services (password and Google alike).
       // Session restoration never passes through here, so refreshing the page
       // keeps the current route.
       navigate('/services')
     },
-    [authView, login, navigate, showToast],
+    [login, navigate, showToast],
   )
 
   // Signing out is destructive (drops the session), so it asks for
@@ -68,10 +62,7 @@ function AppShell() {
       </div>
       <Footer user={user} />
       {authView === 'login' && (
-        <Login intent={authIntent} onClose={closeAuth} onLogin={handleLogin} onSwitch={switchAuth} />
-      )}
-      {authView === 'signin' && (
-        <Signin intent={authIntent} onClose={closeAuth} onLogin={handleLogin} onSwitch={switchAuth} />
+        <Login intent={authIntent} onClose={closeAuth} onLogin={handleLogin} />
       )}
       {confirmingSignOut && (
         <Dialog

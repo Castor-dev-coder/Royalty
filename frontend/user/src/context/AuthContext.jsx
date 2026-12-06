@@ -9,7 +9,6 @@ import {
   lastRefreshOutcome,
   loginRequest,
   logoutRequest,
-  registerRequest,
   setSession,
   tryRefresh,
 } from '../lib/api.js'
@@ -59,14 +58,6 @@ export function AuthProvider({ children }) {
     return sessionUser
   }, [])
 
-  const signUp = useCallback(async (payload) => {
-    const result = await registerRequest(payload)
-    const sessionUser = sessionUserFor(result)
-    setSession({ user: sessionUser, accessToken: result.accessToken })
-    setUser(sessionUser)
-    return sessionUser
-  }, [])
-
   // Google Identity sign-in: same session shape as password login (in-memory
   // access token + httpOnly refresh cookie). Only CUSTOMER sessions come from
   // this endpoint.
@@ -78,8 +69,8 @@ export function AuthProvider({ children }) {
     return sessionUser
   }, [])
 
-  // Legacy setter kept for AppShell's post-login toast: signIn/signUp already
-  // stored the session, this only adopts the user object into state.
+  // Legacy setter kept for AppShell's post-login toast: signIn already stored
+  // the session, this only adopts the user object into state.
   const login = useCallback((nextUser) => {
     setUser(nextUser)
   }, [])
@@ -108,9 +99,6 @@ export function AuthProvider({ children }) {
     setAuthIntent(null)
     setAuthView(null)
   }, [])
-  const switchAuth = useCallback(() => {
-    setAuthView((view) => (view === 'login' ? 'signin' : 'login'))
-  }, [])
 
   const value = useMemo(
     () => ({
@@ -120,15 +108,13 @@ export function AuthProvider({ children }) {
       authIntent,
       signIn,
       signInWithGoogle,
-      signUp,
       login,
       logout,
       resolveAuthFailure,
       openAuth,
       closeAuth,
-      switchAuth,
     }),
-    [user, restoring, authView, authIntent, signIn, signInWithGoogle, signUp, login, logout, resolveAuthFailure, openAuth, closeAuth, switchAuth],
+    [user, restoring, authView, authIntent, signIn, signInWithGoogle, login, logout, resolveAuthFailure, openAuth, closeAuth],
   )
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>

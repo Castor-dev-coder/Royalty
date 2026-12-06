@@ -302,15 +302,6 @@ export function loginRequest(email, password, rememberMe = false) {
   })
 }
 
-export function registerRequest(payload) {
-  return apiFetch('/auth/register', {
-    method: 'POST',
-    body: payload,
-    headers: { 'X-Auth-Mode': 'cookie' },
-    retryOn401: false,
-  })
-}
-
 /**
  * Google Identity Services sign-in (customer app only): exchanges a Google ID
  * token for the same hybrid session as password login (httpOnly refresh cookie

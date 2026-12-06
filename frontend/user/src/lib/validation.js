@@ -8,7 +8,6 @@ import { useCallback, useRef, useState } from 'react'
 //
 // What each field takes:
 //   - login email        any valid address (loginSchema → emailSchema)
-//   - sign-up email      a Gmail address (registerSchema → gmailSchema)
 //   - personal name      letters (any script), spaces, hyphens, apostrophes,
 //                        periods, optional suffix ("Jr."); 2–100 chars
 //   - phone              Philippine mobile: 09XXXXXXXXX or +63XXXXXXXXX,
