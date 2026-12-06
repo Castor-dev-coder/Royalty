@@ -37,7 +37,7 @@ const SCHEDULE_LIMIT = 4;
 // The API caps `limit` at 100; larger values are rejected with 400.
 const PAGE_SIZE = 100;
 
-export function SidebarStatusPanel() {
+export function SidebarStatusPanel({ showPayments = true }: { showPayments?: boolean }) {
   const [status, setStatus] = useState<SidebarStatus | null>(null);
   const [today, setToday] = useState<TodayBooking[]>([]);
   const [todayTotal, setTodayTotal] = useState(0);
@@ -82,23 +82,27 @@ export function SidebarStatusPanel() {
       })
       .catch(() => undefined);
 
-    apiFetch(`${baseUrl}/payments?page=1&limit=${PAGE_SIZE}`, { headers, signal: controller.signal })
-      .then(async (response) => {
-        if (!response.ok) return;
-        const payload = await response.json();
-        const payments = payload?.data?.payments ?? [];
-        const total = Number(payload?.data?.total ?? payments.length);
-        setStatus((current) => ({
-          pendingAppointments: current?.pendingAppointments ?? 0,
-          unverifiedPayments: payments.filter((item: any) => item.status === 'UNVERIFIED').length,
-          appointmentTotalIsPartial: current?.appointmentTotalIsPartial ?? false,
-          paymentTotalIsPartial: total > payments.length,
-        }));
-      })
-      .catch(() => undefined);
+    // The payments endpoint is manager-and-above only, so a staff session
+    // never requests it and never shows a payment count it cannot act on.
+    if (showPayments) {
+      apiFetch(`${baseUrl}/payments?page=1&limit=${PAGE_SIZE}`, { headers, signal: controller.signal })
+        .then(async (response) => {
+          if (!response.ok) return;
+          const payload = await response.json();
+          const payments = payload?.data?.payments ?? [];
+          const total = Number(payload?.data?.total ?? payments.length);
+          setStatus((current) => ({
+            pendingAppointments: current?.pendingAppointments ?? 0,
+            unverifiedPayments: payments.filter((item: any) => item.status === 'UNVERIFIED').length,
+            appointmentTotalIsPartial: current?.appointmentTotalIsPartial ?? false,
+            paymentTotalIsPartial: total > payments.length,
+          }));
+        })
+        .catch(() => undefined);
+    }
 
     return () => controller.abort();
-  }, []);
+  }, [showPayments]);
 
   const hasAttention = status && (status.pendingAppointments > 0 || status.unverifiedPayments > 0);
   if (!status && today.length === 0) return null;

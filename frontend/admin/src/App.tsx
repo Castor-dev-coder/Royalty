@@ -62,13 +62,7 @@ import {
 import { useAppointmentsQuery, toAppointmentRow, type AppointmentRow } from './appointmentsQuery';
 import { currentManilaDateKey, currentManilaMonthKey, manilaDateKey, selectMonthBookings } from './dashboard-month';
 import { AttendancePanel } from './attendance/AttendancePanel';
-import { StaffShell } from './staff/StaffShell';
-import { StaffOverviewPanel } from './staff/StaffOverviewPanel';
-import { StaffAppointmentsPanel } from './staff/StaffAppointmentsPanel';
-import { StaffSchedulePanel } from './staff/StaffSchedulePanel';
-import { StaffServicesPanel } from './staff/StaffServicesPanel';
-import { StaffProfilePanel } from './staff/StaffProfilePanel';
-import { StaffCredentialsPanel, issueStaffPassword, type StaffCredentials } from './staff/StaffCredentialsPanel';
+import { StaffCredentialsPanel, issueStaffPassword, type StaffCredentials } from './components/StaffCredentialsPanel';
 
 type Review = {
   id: string;
@@ -144,6 +138,21 @@ const navSections = [
     ],
   },
 ];
+
+// Staff members work from the same back office as managers and the owner, but
+// they only see the operational areas they need. Management, accounts,
+// payments and the business dashboard stay out of their navigation.
+const staffNavSections = [
+  {
+    label: 'Operations',
+    items: [
+      { label: 'Appointments & Calendar', to: '/appointments', Icon: CalendarIcon },
+      { label: 'Attendance', to: '/attendance', Icon: AttendanceIcon },
+    ],
+  },
+];
+
+const STAFF_PATHS = new Set(['/appointments', '/attendance']);
 
 /**
  * The roles vocabulary the interface already offers for salon staff: the role
@@ -328,14 +337,9 @@ function App() {
             <Route path="attendance" element={<AttendancePanel />} />
             <Route path="appointments" element={<AppointmentPage />} />
             <Route path="payments" element={<PaymentPage />} />
-          </Route>
-          <Route path="/my" element={<StaffArea />}>
-            <Route index element={<StaffOverviewPanel />} />
-            <Route path="appointments" element={<StaffAppointmentsPanel />} />
-            <Route path="schedule" element={<StaffSchedulePanel />} />
-            <Route path="services" element={<StaffServicesPanel />} />
-            <Route path="attendance" element={<AttendancePanel />} />
-            <Route path="profile" element={<StaffProfilePanel />} />
+            {/* An unknown or bookmarked URL returns to the dashboard rather
+                than rendering an empty document. */}
+            <Route path="*" element={<Navigate to="/" replace />} />
           </Route>
         </Routes>
       </BrowserRouter>
@@ -346,25 +350,13 @@ function App() {
 /**
  * The administrator area.
  *
- * A staff session is sent to its own area rather than shown administrator
- * pages. The API enforces the same boundary, so hiding the pages here is a
- * convenience and not the control.
+ * Managers, the owner and staff all work from this shell. The navigation and
+ * the route guard below decide which areas a session sees; the API enforces
+ * the same boundary, so hiding a page here is a convenience and not the
+ * control.
  */
 function AdminArea() {
-  const session = currentSession(getAccessToken());
-  if (session?.role === 'STAFF') return <Navigate to="/my" replace />;
   return <Shell />;
-}
-
-/**
- * The staff area.
- *
- * A session that is not a staff member is sent to the administrator area.
- */
-function StaffArea() {
-  const session = currentSession(getAccessToken());
-  if (session && session.role !== 'STAFF') return <Navigate to="/" replace />;
-  return <StaffShell />;
 }
 
 function useReviewData() {
@@ -594,10 +586,20 @@ function useStaffData() {
   return [data, setData, status] as const;
 }
 
+/** A readable account label from the signed-in email ("studio.owner" -> "Studio Owner"). */
+function accountLabel(email?: string): string {
+  if (!email) return 'Signed in';
+  return email
+    .split('@')[0]
+    .replace(/[._-]+/g, ' ')
+    .trim()
+    .replace(/\b\w/g, (letter) => letter.toUpperCase());
+}
+
 function Shell() {
   const location = useLocation();
-  const [isAuthenticated, setIsAuthenticated] = useState(Boolean(getAccessToken()));
-  // A stored session (non-secret metadata) is the hint to silently restore the
+  const navigate = useNavigate();
+  const [isAuthenticated, setIsAuthenticated] = useState(Boolean(getAccessToken()));  // A stored session (non-secret metadata) is the hint to silently restore the
   // httpOnly-cookie session before showing the sign-in page — a valid session
   // must never flash the login screen on reload.
   const [restoring, setRestoring] = useState(() => Boolean(readAccountSession()));
@@ -654,6 +656,19 @@ function Shell() {
     return 'Business Dashboard';
   }, [location.pathname]);
 
+  const session = currentSession(getAccessToken());
+  const role = session?.role ?? null;
+  const isStaff = role === 'STAFF';
+  const sections = isStaff ? staffNavSections : navSections;
+
+  // A staff session only works from the operational pages. Typing a manager
+  // URL lands on appointments instead of rendering a page the session cannot
+  // use; the API still authorizes every request.
+  useEffect(() => {
+    if (!isAuthenticated || !isStaff) return;
+    if (!STAFF_PATHS.has(location.pathname)) navigate('/appointments', { replace: true });
+  }, [isAuthenticated, isStaff, location.pathname, navigate]);
+
   if (restoring) {
     return (
       <div className="login-page" role="status" aria-live="polite">
@@ -667,16 +682,7 @@ function Shell() {
   }
 
   if (!isAuthenticated) {
-    return <LoginPage sessionExpired={sessionExpired} onLogin={(role) => {
-      setIsAuthenticated(true);
-      // A staff member opens the staff dashboard; an administrator opens the
-      // business dashboard. The reload re-reads the stored session.
-      if (role === 'STAFF') {
-        window.location.assign('/my');
-        return;
-      }
-      window.location.reload();
-    }} />;
+    return <LoginPage sessionExpired={sessionExpired} onLogin={() => setIsAuthenticated(true)} />;
   }
 
   return (
@@ -701,7 +707,7 @@ function Shell() {
             <div className="brand-mark" aria-hidden="true"><img src="/images/Logo.jpg" alt="" /></div>
             <div>
               <h1>ROYALTY SALON</h1>
-              <p>ADMIN PANEL</p>
+              <p>Back Office</p>
             </div>
           </div>
           {/* Brand, navigation and status share the column; only this middle
@@ -709,7 +715,7 @@ function Shell() {
               control below is always on screen and never overlapped. */}
           <div className="sidebar-scroll">
             <nav className="nav" id="primary-navigation" aria-label="Main navigation">
-              {navSections.map((section) => (
+              {sections.map((section) => (
                 <div key={section.label}>
                   <p className="nav-section">{section.label}</p>
                   {section.items.map(({ label, to, Icon }) => (
@@ -721,11 +727,11 @@ function Shell() {
                 </div>
               ))}
             </nav>
-            <SidebarStatusPanel />
+            <SidebarStatusPanel showPayments={!isStaff} />
           </div>
           <SignOutControl
-            label="Signed in"
-            initials="SA"
+            label={accountLabel(session?.email)}
+            initials={(session?.email ?? 'SA').slice(0, 2).toUpperCase()}
             onSignOut={() => {
               // Server-side revocation first (clears the httpOnly refresh
               // cookie), then the local session state.
@@ -766,7 +772,7 @@ function Shell() {
           </section>
 
 
-          {(location.pathname === '/' || location.pathname === '/services') && (
+          {(location.pathname === '/' || location.pathname === '/services') && !isStaff && (
             <nav className="dashboard-tabs" aria-label="Dashboard sections">
               <NavLink to="/" end className={({ isActive }) => `dashboard-tab${isActive ? ' active' : ''}`}>Overview</NavLink>
               <NavLink to="/services" className={({ isActive }) => `dashboard-tab${isActive ? ' active' : ''}`}>Service Management</NavLink>
@@ -1903,7 +1909,7 @@ function StaffManagementPage() {
         {loadState === 'error' && <p className="form-error" role="alert">The staff directory could not be loaded. Check the backend connection and reload the page.</p>}
         {loadState === 'ready' && (
         <div className="table-scroll">
-          <table role="table" className="responsive-table">
+          <table role="table" className="responsive-table staff-table">
             <thead role="rowgroup">
               <tr role="row">
                 <th role="columnheader" scope="col">User / Email</th>
@@ -1951,7 +1957,7 @@ function StaffManagementPage() {
                         next: row.accountStatus === 'Active' ? 'DEACTIVATED' : 'ACTIVE',
                       })}
                     >
-                      {row.accountStatus === 'Active' ? 'Deactivate access' : 'Restore access'}
+                      {row.accountStatus === 'Active' ? 'Deactivate' : 'Restore'}
                     </button>
                   </td>
                 </tr>
@@ -3286,10 +3292,10 @@ function PaymentPage() {
     <div className="payment-layout">
       <section className="payment-content">
         <div className="payment-stats">
-          <div className="payment-stat"><span className="status-badge warning">Needs action</span><strong>{initialLoading ? '…' : pendingPayments.length}</strong><small>Pending payments</small></div>
-          <div className="payment-stat"><span className="status-badge success">Settled</span><strong>{initialLoading ? '…' : confirmedToday.length}</strong><small>Confirmed today</small></div>
-          <div className="payment-stat"><span className="status-badge neutral">Review</span><strong>{initialLoading ? '…' : payments.filter((payment) => payment.status === 'REJECTED').length}</strong><small>Rejected</small></div>
-          <div className="payment-stat"><span className="status-badge warning">Revenue</span><strong>{initialLoading ? '…' : `₱${confirmedRevenue.toLocaleString()}`}</strong><small>Revenue confirmed</small></div>
+          <div className="payment-stat warning"><span>Needs action</span><strong>{initialLoading ? '…' : pendingPayments.length}</strong><small>Pending payments</small></div>
+          <div className="payment-stat success"><span>Settled</span><strong>{initialLoading ? '…' : confirmedToday.length}</strong><small>Confirmed today</small></div>
+          <div className="payment-stat neutral"><span>Review</span><strong>{initialLoading ? '…' : payments.filter((payment) => payment.status === 'REJECTED').length}</strong><small>Rejected</small></div>
+          <div className="payment-stat revenue"><span>Revenue</span><strong>{initialLoading ? '…' : `₱${confirmedRevenue.toLocaleString()}`}</strong><small>Revenue confirmed</small></div>
         </div>
 
         <section className="panel payment-table-panel">
