@@ -34,7 +34,7 @@ import type {
 } from '@prisma/orm-postgres/contract/types';
 
 export type StorageHash =
-  StorageHashBase<'8647299e69f5dc4feae7652244dfa4ffa4251af1fc50dd3237764be4668401a5'>;
+  StorageHashBase<'dd7cc65afaedd614c250be11a053264a7b74d9e1450a9c2a9917cd8163514a2e'>;
 export type ExecutionHash = ExecutionHashBase<string>;
 export type ProfileHash =
   ProfileHashBase<'3916f444a8a17ad749191acf9e08dad97d1a327b88c2f1d45d12f240296aa8b2'>;
@@ -312,40 +312,6 @@ export type FieldOutputTypes = {
       readonly phone: Varchar<30> | null;
       readonly updatedAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
     };
-    readonly ExternalPost: {
-      readonly authorId: CodecTypes['pg/int4@1']['output'];
-      readonly content: CodecTypes['pg/text@1']['output'] | null;
-      readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
-      readonly id: CodecTypes['pg/int4@1']['output'];
-      readonly title: CodecTypes['pg/text@1']['output'];
-      readonly updatedAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
-    };
-    readonly ExternalPosts: {
-      readonly caption: CodecTypes['pg/text@1']['output'] | null;
-      readonly createdAt: CodecTypes['pg/timestamp-temporal@1']['output'] | null;
-      readonly fileSizeBytes: CodecTypes['pg/int4@1']['output'] | null;
-      readonly id: CodecTypes['pg/int4@1']['output'];
-      readonly imageUrl: Varchar<500>;
-      readonly userId: CodecTypes['pg/int4@1']['output'];
-    };
-    readonly ExternalUser: {
-      readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
-      readonly email: CodecTypes['pg/text@1']['output'];
-      readonly id: CodecTypes['pg/int4@1']['output'];
-      readonly name: CodecTypes['pg/text@1']['output'] | null;
-      readonly updatedAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
-      readonly username: CodecTypes['pg/text@1']['output'] | null;
-    };
-    readonly ExternalUsers: {
-      readonly createdAt: CodecTypes['pg/timestamp-temporal@1']['output'] | null;
-      readonly email: Varchar<255>;
-      readonly id: CodecTypes['pg/int4@1']['output'];
-      readonly isVerified: CodecTypes['pg/bool@1']['output'] | null;
-      readonly passwordHash: Varchar<255>;
-      readonly username: Varchar<30>;
-      readonly verificationExpires: CodecTypes['pg/timestamp-temporal@1']['output'] | null;
-      readonly verificationToken: Varchar<255> | null;
-    };
     readonly Payment: {
       readonly amount: Numeric<10, 2>;
       readonly appointmentId: CodecTypes['pg/uuid@1']['output'];
@@ -547,40 +513,6 @@ export type FieldInputTypes = {
       readonly lastName: CodecTypes['sql/varchar@1']['input'];
       readonly phone: CodecTypes['sql/varchar@1']['input'] | null;
       readonly updatedAt: CodecTypes['pg/timestamptz-temporal@1']['input'];
-    };
-    readonly ExternalPost: {
-      readonly authorId: CodecTypes['pg/int4@1']['input'];
-      readonly content: CodecTypes['pg/text@1']['input'] | null;
-      readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['input'];
-      readonly id: CodecTypes['pg/int4@1']['input'];
-      readonly title: CodecTypes['pg/text@1']['input'];
-      readonly updatedAt: CodecTypes['pg/timestamptz-temporal@1']['input'];
-    };
-    readonly ExternalPosts: {
-      readonly caption: CodecTypes['pg/text@1']['input'] | null;
-      readonly createdAt: CodecTypes['pg/timestamp-temporal@1']['input'] | null;
-      readonly fileSizeBytes: CodecTypes['pg/int4@1']['input'] | null;
-      readonly id: CodecTypes['pg/int4@1']['input'];
-      readonly imageUrl: CodecTypes['sql/varchar@1']['input'];
-      readonly userId: CodecTypes['pg/int4@1']['input'];
-    };
-    readonly ExternalUser: {
-      readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['input'];
-      readonly email: CodecTypes['pg/text@1']['input'];
-      readonly id: CodecTypes['pg/int4@1']['input'];
-      readonly name: CodecTypes['pg/text@1']['input'] | null;
-      readonly updatedAt: CodecTypes['pg/timestamptz-temporal@1']['input'];
-      readonly username: CodecTypes['pg/text@1']['input'] | null;
-    };
-    readonly ExternalUsers: {
-      readonly createdAt: CodecTypes['pg/timestamp-temporal@1']['input'] | null;
-      readonly email: CodecTypes['sql/varchar@1']['input'];
-      readonly id: CodecTypes['pg/int4@1']['input'];
-      readonly isVerified: CodecTypes['pg/bool@1']['input'] | null;
-      readonly passwordHash: CodecTypes['sql/varchar@1']['input'];
-      readonly username: CodecTypes['sql/varchar@1']['input'];
-      readonly verificationExpires: CodecTypes['pg/timestamp-temporal@1']['input'] | null;
-      readonly verificationToken: CodecTypes['sql/varchar@1']['input'] | null;
     };
     readonly Payment: {
       readonly amount: CodecTypes['pg/numeric@1']['input'];
@@ -816,22 +748,6 @@ export type StorageColumnTypes = {
       readonly verified_at: CodecTypes['pg/timestamptz-temporal@1']['output'] | null;
       readonly verified_by: CodecTypes['pg/uuid@1']['output'] | null;
     };
-    readonly post: {
-      readonly authorId: CodecTypes['pg/int4@1']['output'];
-      readonly content: CodecTypes['pg/text@1']['output'] | null;
-      readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
-      readonly id: CodecTypes['pg/int4@1']['output'];
-      readonly title: CodecTypes['pg/text@1']['output'];
-      readonly updatedAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
-    };
-    readonly posts: {
-      readonly caption: CodecTypes['pg/text@1']['output'] | null;
-      readonly created_at: CodecTypes['pg/timestamp-temporal@1']['output'] | null;
-      readonly file_size_bytes: CodecTypes['pg/int4@1']['output'] | null;
-      readonly id: CodecTypes['pg/int4@1']['output'];
-      readonly image_url: Varchar<500>;
-      readonly user_id: CodecTypes['pg/int4@1']['output'];
-    };
     readonly review_photos: {
       readonly created_at: CodecTypes['pg/timestamptz-temporal@1']['output'];
       readonly hidden: CodecTypes['pg/bool@1']['output'];
@@ -935,24 +851,6 @@ export type StorageColumnTypes = {
       readonly service_id: CodecTypes['pg/uuid@1']['output'];
       readonly staff_id: CodecTypes['pg/uuid@1']['output'];
     };
-    readonly user: {
-      readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
-      readonly email: CodecTypes['pg/text@1']['output'];
-      readonly id: CodecTypes['pg/int4@1']['output'];
-      readonly name: CodecTypes['pg/text@1']['output'] | null;
-      readonly updatedAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
-      readonly username: CodecTypes['pg/text@1']['output'] | null;
-    };
-    readonly users: {
-      readonly created_at: CodecTypes['pg/timestamp-temporal@1']['output'] | null;
-      readonly email: Varchar<255>;
-      readonly id: CodecTypes['pg/int4@1']['output'];
-      readonly is_verified: CodecTypes['pg/bool@1']['output'] | null;
-      readonly password_hash: Varchar<255>;
-      readonly username: Varchar<30>;
-      readonly verification_expires: CodecTypes['pg/timestamp-temporal@1']['output'] | null;
-      readonly verification_token: Varchar<255> | null;
-    };
   };
 };
 export type StorageColumnInputTypes = {
@@ -1051,22 +949,6 @@ export type StorageColumnInputTypes = {
       readonly updated_at: CodecTypes['pg/timestamptz-temporal@1']['input'];
       readonly verified_at: CodecTypes['pg/timestamptz-temporal@1']['input'] | null;
       readonly verified_by: CodecTypes['pg/uuid@1']['input'] | null;
-    };
-    readonly post: {
-      readonly authorId: CodecTypes['pg/int4@1']['input'];
-      readonly content: CodecTypes['pg/text@1']['input'] | null;
-      readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['input'];
-      readonly id: CodecTypes['pg/int4@1']['input'];
-      readonly title: CodecTypes['pg/text@1']['input'];
-      readonly updatedAt: CodecTypes['pg/timestamptz-temporal@1']['input'];
-    };
-    readonly posts: {
-      readonly caption: CodecTypes['pg/text@1']['input'] | null;
-      readonly created_at: CodecTypes['pg/timestamp-temporal@1']['input'] | null;
-      readonly file_size_bytes: CodecTypes['pg/int4@1']['input'] | null;
-      readonly id: CodecTypes['pg/int4@1']['input'];
-      readonly image_url: CodecTypes['sql/varchar@1']['input'];
-      readonly user_id: CodecTypes['pg/int4@1']['input'];
     };
     readonly review_photos: {
       readonly created_at: CodecTypes['pg/timestamptz-temporal@1']['input'];
@@ -1171,24 +1053,6 @@ export type StorageColumnInputTypes = {
       readonly service_id: CodecTypes['pg/uuid@1']['input'];
       readonly staff_id: CodecTypes['pg/uuid@1']['input'];
     };
-    readonly user: {
-      readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['input'];
-      readonly email: CodecTypes['pg/text@1']['input'];
-      readonly id: CodecTypes['pg/int4@1']['input'];
-      readonly name: CodecTypes['pg/text@1']['input'] | null;
-      readonly updatedAt: CodecTypes['pg/timestamptz-temporal@1']['input'];
-      readonly username: CodecTypes['pg/text@1']['input'] | null;
-    };
-    readonly users: {
-      readonly created_at: CodecTypes['pg/timestamp-temporal@1']['input'] | null;
-      readonly email: CodecTypes['sql/varchar@1']['input'];
-      readonly id: CodecTypes['pg/int4@1']['input'];
-      readonly is_verified: CodecTypes['pg/bool@1']['input'] | null;
-      readonly password_hash: CodecTypes['sql/varchar@1']['input'];
-      readonly username: CodecTypes['sql/varchar@1']['input'];
-      readonly verification_expires: CodecTypes['pg/timestamp-temporal@1']['input'] | null;
-      readonly verification_token: CodecTypes['sql/varchar@1']['input'] | null;
-    };
   };
 };
 
@@ -1288,48 +1152,6 @@ export namespace Models {
     appointments: public_Appointment[];
     reviews: public_Review[];
     readonly [RelationKeys]?: 'account' | 'appointments' | 'reviews';
-  };
-  export type public_ExternalPost = {
-    authorId: CodecTypes['pg/int4@1']['output'];
-    content: CodecTypes['pg/text@1']['output'] | null;
-    createdAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
-    id: CodecTypes['pg/int4@1']['output'];
-    title: CodecTypes['pg/text@1']['output'];
-    updatedAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
-    author: public_ExternalUser;
-    readonly [RelationKeys]?: 'author';
-  };
-  export type public_ExternalPosts = {
-    caption: CodecTypes['pg/text@1']['output'] | null;
-    createdAt: CodecTypes['pg/timestamp-temporal@1']['output'] | null;
-    fileSizeBytes: CodecTypes['pg/int4@1']['output'] | null;
-    id: CodecTypes['pg/int4@1']['output'];
-    imageUrl: Varchar<500>;
-    userId: CodecTypes['pg/int4@1']['output'];
-    user: public_ExternalUsers;
-    readonly [RelationKeys]?: 'user';
-  };
-  export type public_ExternalUser = {
-    createdAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
-    email: CodecTypes['pg/text@1']['output'];
-    id: CodecTypes['pg/int4@1']['output'];
-    name: CodecTypes['pg/text@1']['output'] | null;
-    updatedAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
-    username: CodecTypes['pg/text@1']['output'] | null;
-    posts: public_ExternalPost[];
-    readonly [RelationKeys]?: 'posts';
-  };
-  export type public_ExternalUsers = {
-    createdAt: CodecTypes['pg/timestamp-temporal@1']['output'] | null;
-    email: Varchar<255>;
-    id: CodecTypes['pg/int4@1']['output'];
-    isVerified: CodecTypes['pg/bool@1']['output'] | null;
-    passwordHash: Varchar<255>;
-    username: Varchar<30>;
-    verificationExpires: CodecTypes['pg/timestamp-temporal@1']['output'] | null;
-    verificationToken: Varchar<255> | null;
-    posts: public_ExternalPosts[];
-    readonly [RelationKeys]?: 'posts';
   };
   export type public_Payment = {
     amount: Numeric<10, 2>;
@@ -1526,10 +1348,6 @@ export declare const models: {
     AuditLog: Models.public_AuditLog;
     BusinessHour: Models.public_BusinessHour;
     Customer: Models.public_Customer;
-    ExternalPost: Models.public_ExternalPost;
-    ExternalPosts: Models.public_ExternalPosts;
-    ExternalUser: Models.public_ExternalUser;
-    ExternalUsers: Models.public_ExternalUsers;
     Payment: Models.public_Payment;
     PaymentSetting: Models.public_PaymentSetting;
     Review: Models.public_Review;
@@ -2414,128 +2232,6 @@ type ContractBase = Omit<
                     readonly columns: readonly ['id'];
                   };
                   readonly name: 'fk_payment_recorder';
-                },
-              ];
-            };
-            readonly post: {
-              columns: {
-                readonly authorId: {
-                  readonly nativeType: 'int4';
-                  readonly codecId: 'pg/int4@1';
-                  readonly nullable: false;
-                };
-                readonly content: {
-                  readonly nativeType: 'text';
-                  readonly codecId: 'pg/text@1';
-                  readonly nullable: true;
-                };
-                readonly createdAt: {
-                  readonly nativeType: 'timestamptz';
-                  readonly codecId: 'pg/timestamptz-temporal@1';
-                  readonly nullable: false;
-                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
-                };
-                readonly id: {
-                  readonly nativeType: 'int4';
-                  readonly codecId: 'pg/int4@1';
-                  readonly nullable: false;
-                  readonly default: {
-                    readonly kind: 'function';
-                    readonly expression: 'autoincrement()';
-                  };
-                };
-                readonly title: {
-                  readonly nativeType: 'text';
-                  readonly codecId: 'pg/text@1';
-                  readonly nullable: false;
-                };
-                readonly updatedAt: {
-                  readonly nativeType: 'timestamptz';
-                  readonly codecId: 'pg/timestamptz-temporal@1';
-                  readonly nullable: false;
-                };
-              };
-              primaryKey: { readonly columns: readonly ['id']; readonly name: 'post_pkey' };
-              uniques: readonly [];
-              indexes: readonly [
-                {
-                  readonly name: 'post_authorId_idx_e47547ed';
-                  readonly prefix: 'post_authorId_idx';
-                  readonly columns: readonly ['authorId'];
-                  readonly unique: false;
-                },
-              ];
-              foreignKeys: readonly [
-                {
-                  readonly source: {
-                    readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: 'post';
-                    readonly columns: readonly ['authorId'];
-                  };
-                  readonly target: {
-                    readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: 'user';
-                    readonly columns: readonly ['id'];
-                  };
-                  readonly name: 'post_authorId_fkey';
-                },
-              ];
-            };
-            readonly posts: {
-              columns: {
-                readonly caption: {
-                  readonly nativeType: 'text';
-                  readonly codecId: 'pg/text@1';
-                  readonly nullable: true;
-                };
-                readonly created_at: {
-                  readonly nativeType: 'timestamp';
-                  readonly codecId: 'pg/timestamp-temporal@1';
-                  readonly nullable: true;
-                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
-                };
-                readonly file_size_bytes: {
-                  readonly nativeType: 'int4';
-                  readonly codecId: 'pg/int4@1';
-                  readonly nullable: true;
-                };
-                readonly id: {
-                  readonly nativeType: 'int4';
-                  readonly codecId: 'pg/int4@1';
-                  readonly nullable: false;
-                  readonly default: {
-                    readonly kind: 'function';
-                    readonly expression: 'autoincrement()';
-                  };
-                };
-                readonly image_url: {
-                  readonly nativeType: 'character varying';
-                  readonly codecId: 'sql/varchar@1';
-                  readonly nullable: false;
-                  readonly typeParams: { readonly length: 500 };
-                };
-                readonly user_id: {
-                  readonly nativeType: 'int4';
-                  readonly codecId: 'pg/int4@1';
-                  readonly nullable: false;
-                };
-              };
-              primaryKey: { readonly columns: readonly ['id']; readonly name: 'posts_pkey' };
-              uniques: readonly [];
-              indexes: readonly [];
-              foreignKeys: readonly [
-                {
-                  readonly source: {
-                    readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: 'posts';
-                    readonly columns: readonly ['user_id'];
-                  };
-                  readonly target: {
-                    readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: 'users';
-                    readonly columns: readonly ['id'];
-                  };
-                  readonly name: 'posts_user_id_fkey';
                 },
               ];
             };
@@ -3469,115 +3165,6 @@ type ContractBase = Omit<
                 },
               ];
             };
-            readonly user: {
-              columns: {
-                readonly createdAt: {
-                  readonly nativeType: 'timestamptz';
-                  readonly codecId: 'pg/timestamptz-temporal@1';
-                  readonly nullable: false;
-                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
-                };
-                readonly email: {
-                  readonly nativeType: 'text';
-                  readonly codecId: 'pg/text@1';
-                  readonly nullable: false;
-                };
-                readonly id: {
-                  readonly nativeType: 'int4';
-                  readonly codecId: 'pg/int4@1';
-                  readonly nullable: false;
-                  readonly default: {
-                    readonly kind: 'function';
-                    readonly expression: 'autoincrement()';
-                  };
-                };
-                readonly name: {
-                  readonly nativeType: 'text';
-                  readonly codecId: 'pg/text@1';
-                  readonly nullable: true;
-                };
-                readonly updatedAt: {
-                  readonly nativeType: 'timestamptz';
-                  readonly codecId: 'pg/timestamptz-temporal@1';
-                  readonly nullable: false;
-                };
-                readonly username: {
-                  readonly nativeType: 'text';
-                  readonly codecId: 'pg/text@1';
-                  readonly nullable: true;
-                };
-              };
-              primaryKey: { readonly columns: readonly ['id']; readonly name: 'user_pkey' };
-              uniques: readonly [
-                { readonly columns: readonly ['email']; readonly name: 'user_email_key' },
-              ];
-              indexes: readonly [];
-              foreignKeys: readonly [];
-            };
-            readonly users: {
-              columns: {
-                readonly created_at: {
-                  readonly nativeType: 'timestamp';
-                  readonly codecId: 'pg/timestamp-temporal@1';
-                  readonly nullable: true;
-                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
-                };
-                readonly email: {
-                  readonly nativeType: 'character varying';
-                  readonly codecId: 'sql/varchar@1';
-                  readonly nullable: false;
-                  readonly typeParams: { readonly length: 255 };
-                };
-                readonly id: {
-                  readonly nativeType: 'int4';
-                  readonly codecId: 'pg/int4@1';
-                  readonly nullable: false;
-                  readonly default: {
-                    readonly kind: 'function';
-                    readonly expression: 'autoincrement()';
-                  };
-                };
-                readonly is_verified: {
-                  readonly nativeType: 'bool';
-                  readonly codecId: 'pg/bool@1';
-                  readonly nullable: true;
-                  readonly default: {
-                    readonly kind: 'literal';
-                    readonly value: DefaultLiteralValue<'pg/bool@1', false>;
-                  };
-                };
-                readonly password_hash: {
-                  readonly nativeType: 'character varying';
-                  readonly codecId: 'sql/varchar@1';
-                  readonly nullable: false;
-                  readonly typeParams: { readonly length: 255 };
-                };
-                readonly username: {
-                  readonly nativeType: 'character varying';
-                  readonly codecId: 'sql/varchar@1';
-                  readonly nullable: false;
-                  readonly typeParams: { readonly length: 30 };
-                };
-                readonly verification_expires: {
-                  readonly nativeType: 'timestamp';
-                  readonly codecId: 'pg/timestamp-temporal@1';
-                  readonly nullable: true;
-                };
-                readonly verification_token: {
-                  readonly nativeType: 'character varying';
-                  readonly codecId: 'sql/varchar@1';
-                  readonly nullable: true;
-                  readonly typeParams: { readonly length: 255 };
-                };
-              };
-              primaryKey: { readonly columns: readonly ['id']; readonly name: 'users_pkey' };
-              uniques: readonly [
-                { readonly columns: readonly ['email']; readonly name: 'users_email_key' },
-                { readonly columns: readonly ['username']; readonly name: 'users_username_key' },
-              ];
-              indexes: readonly [];
-              foreignKeys: readonly [];
-            };
           };
           readonly valueSet: {
             readonly AccountRole: {
@@ -3669,8 +3256,6 @@ type ContractBase = Omit<
       readonly model: 'PaymentSetting';
     };
     readonly payments: { readonly namespace: 'public' & NamespaceId; readonly model: 'Payment' };
-    readonly post: { readonly namespace: 'public' & NamespaceId; readonly model: 'ExternalPost' };
-    readonly posts: { readonly namespace: 'public' & NamespaceId; readonly model: 'ExternalPosts' };
     readonly review_photos: {
       readonly namespace: 'public' & NamespaceId;
       readonly model: 'ReviewPhoto';
@@ -3706,8 +3291,6 @@ type ContractBase = Omit<
       readonly namespace: 'public' & NamespaceId;
       readonly model: 'StaffService';
     };
-    readonly user: { readonly namespace: 'public' & NamespaceId; readonly model: 'ExternalUser' };
-    readonly users: { readonly namespace: 'public' & NamespaceId; readonly model: 'ExternalUsers' };
   };
   readonly domain: {
     readonly namespaces: {
@@ -4347,271 +3930,6 @@ type ContractBase = Omit<
                 readonly lastName: { readonly column: 'last_name' };
                 readonly phone: { readonly column: 'phone' };
                 readonly updatedAt: { readonly column: 'updated_at' };
-              };
-            };
-          };
-          readonly ExternalPost: {
-            readonly fields: {
-              readonly authorId: {
-                readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
-              };
-              readonly content: {
-                readonly nullable: true;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
-              };
-              readonly createdAt: {
-                readonly nullable: false;
-                readonly type: {
-                  readonly kind: 'scalar';
-                  readonly codecId: 'pg/timestamptz-temporal@1';
-                };
-              };
-              readonly id: {
-                readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
-              };
-              readonly title: {
-                readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
-              };
-              readonly updatedAt: {
-                readonly nullable: false;
-                readonly type: {
-                  readonly kind: 'scalar';
-                  readonly codecId: 'pg/timestamptz-temporal@1';
-                };
-              };
-            };
-            readonly relations: {
-              readonly author: {
-                readonly to: {
-                  readonly namespace: 'public' & NamespaceId;
-                  readonly model: 'ExternalUser';
-                };
-                readonly cardinality: 'N:1';
-                readonly nullable: false;
-                readonly on: {
-                  readonly localFields: readonly ['authorId'];
-                  readonly targetFields: readonly ['id'];
-                };
-              };
-            };
-            readonly storage: {
-              readonly table: 'post';
-              readonly namespaceId: 'public';
-              readonly fields: {
-                readonly authorId: { readonly column: 'authorId' };
-                readonly content: { readonly column: 'content' };
-                readonly createdAt: { readonly column: 'createdAt' };
-                readonly id: { readonly column: 'id' };
-                readonly title: { readonly column: 'title' };
-                readonly updatedAt: { readonly column: 'updatedAt' };
-              };
-            };
-          };
-          readonly ExternalPosts: {
-            readonly fields: {
-              readonly caption: {
-                readonly nullable: true;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
-              };
-              readonly createdAt: {
-                readonly nullable: true;
-                readonly type: {
-                  readonly kind: 'scalar';
-                  readonly codecId: 'pg/timestamp-temporal@1';
-                };
-              };
-              readonly fileSizeBytes: {
-                readonly nullable: true;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
-              };
-              readonly id: {
-                readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
-              };
-              readonly imageUrl: {
-                readonly nullable: false;
-                readonly type: {
-                  readonly kind: 'scalar';
-                  readonly codecId: 'sql/varchar@1';
-                  readonly typeParams: { readonly length: 500 };
-                };
-              };
-              readonly userId: {
-                readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
-              };
-            };
-            readonly relations: {
-              readonly user: {
-                readonly to: {
-                  readonly namespace: 'public' & NamespaceId;
-                  readonly model: 'ExternalUsers';
-                };
-                readonly cardinality: 'N:1';
-                readonly nullable: false;
-                readonly on: {
-                  readonly localFields: readonly ['userId'];
-                  readonly targetFields: readonly ['id'];
-                };
-              };
-            };
-            readonly storage: {
-              readonly table: 'posts';
-              readonly namespaceId: 'public';
-              readonly fields: {
-                readonly caption: { readonly column: 'caption' };
-                readonly createdAt: { readonly column: 'created_at' };
-                readonly fileSizeBytes: { readonly column: 'file_size_bytes' };
-                readonly id: { readonly column: 'id' };
-                readonly imageUrl: { readonly column: 'image_url' };
-                readonly userId: { readonly column: 'user_id' };
-              };
-            };
-          };
-          readonly ExternalUser: {
-            readonly fields: {
-              readonly createdAt: {
-                readonly nullable: false;
-                readonly type: {
-                  readonly kind: 'scalar';
-                  readonly codecId: 'pg/timestamptz-temporal@1';
-                };
-              };
-              readonly email: {
-                readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
-              };
-              readonly id: {
-                readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
-              };
-              readonly name: {
-                readonly nullable: true;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
-              };
-              readonly updatedAt: {
-                readonly nullable: false;
-                readonly type: {
-                  readonly kind: 'scalar';
-                  readonly codecId: 'pg/timestamptz-temporal@1';
-                };
-              };
-              readonly username: {
-                readonly nullable: true;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
-              };
-            };
-            readonly relations: {
-              readonly posts: {
-                readonly to: {
-                  readonly namespace: 'public' & NamespaceId;
-                  readonly model: 'ExternalPost';
-                };
-                readonly cardinality: '1:N';
-                readonly on: {
-                  readonly localFields: readonly ['id'];
-                  readonly targetFields: readonly ['authorId'];
-                };
-              };
-            };
-            readonly storage: {
-              readonly table: 'user';
-              readonly namespaceId: 'public';
-              readonly fields: {
-                readonly createdAt: { readonly column: 'createdAt' };
-                readonly email: { readonly column: 'email' };
-                readonly id: { readonly column: 'id' };
-                readonly name: { readonly column: 'name' };
-                readonly updatedAt: { readonly column: 'updatedAt' };
-                readonly username: { readonly column: 'username' };
-              };
-            };
-          };
-          readonly ExternalUsers: {
-            readonly fields: {
-              readonly createdAt: {
-                readonly nullable: true;
-                readonly type: {
-                  readonly kind: 'scalar';
-                  readonly codecId: 'pg/timestamp-temporal@1';
-                };
-              };
-              readonly email: {
-                readonly nullable: false;
-                readonly type: {
-                  readonly kind: 'scalar';
-                  readonly codecId: 'sql/varchar@1';
-                  readonly typeParams: { readonly length: 255 };
-                };
-              };
-              readonly id: {
-                readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
-              };
-              readonly isVerified: {
-                readonly nullable: true;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/bool@1' };
-              };
-              readonly passwordHash: {
-                readonly nullable: false;
-                readonly type: {
-                  readonly kind: 'scalar';
-                  readonly codecId: 'sql/varchar@1';
-                  readonly typeParams: { readonly length: 255 };
-                };
-              };
-              readonly username: {
-                readonly nullable: false;
-                readonly type: {
-                  readonly kind: 'scalar';
-                  readonly codecId: 'sql/varchar@1';
-                  readonly typeParams: { readonly length: 30 };
-                };
-              };
-              readonly verificationExpires: {
-                readonly nullable: true;
-                readonly type: {
-                  readonly kind: 'scalar';
-                  readonly codecId: 'pg/timestamp-temporal@1';
-                };
-              };
-              readonly verificationToken: {
-                readonly nullable: true;
-                readonly type: {
-                  readonly kind: 'scalar';
-                  readonly codecId: 'sql/varchar@1';
-                  readonly typeParams: { readonly length: 255 };
-                };
-              };
-            };
-            readonly relations: {
-              readonly posts: {
-                readonly to: {
-                  readonly namespace: 'public' & NamespaceId;
-                  readonly model: 'ExternalPosts';
-                };
-                readonly cardinality: '1:N';
-                readonly on: {
-                  readonly localFields: readonly ['id'];
-                  readonly targetFields: readonly ['userId'];
-                };
-              };
-            };
-            readonly storage: {
-              readonly table: 'users';
-              readonly namespaceId: 'public';
-              readonly fields: {
-                readonly createdAt: { readonly column: 'created_at' };
-                readonly email: { readonly column: 'email' };
-                readonly id: { readonly column: 'id' };
-                readonly isVerified: { readonly column: 'is_verified' };
-                readonly passwordHash: { readonly column: 'password_hash' };
-                readonly username: { readonly column: 'username' };
-                readonly verificationExpires: { readonly column: 'verification_expires' };
-                readonly verificationToken: { readonly column: 'verification_token' };
               };
             };
           };

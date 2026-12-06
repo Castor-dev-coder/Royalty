@@ -188,9 +188,13 @@ export class ServiceService {
       ? await db.orm.public.Service.where({ isActive: true }).orderBy((s) => s.name.asc()).all()
       : await db.orm.public.Service.orderBy((s) => s.name.asc()).all();
 
+    // One categories fetch for the whole list instead of a query per service.
+    const categories = await db.orm.public.ServiceCategory.all();
+    const categoryById = new Map(categories.map((category) => [String(category.id), category]));
+
     const result: ServiceInfo[] = [];
     for (const service of services) {
-      const category = await db.orm.public.ServiceCategory.where({ id: service.categoryId }).first();
+      const category = categoryById.get(String(service.categoryId));
       if (requestingRole === 'CUSTOMER' && !category?.isActive) continue;
       const categoryName = category ? category.name : 'Unknown';
       result.push(this.mapServiceWithCategory(service, categoryName));

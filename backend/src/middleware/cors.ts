@@ -15,7 +15,9 @@ export function allowedOrigins(): string[] {
   if (raw === undefined || raw.trim() === '') return DEFAULT_ORIGINS;
   return raw
     .split(',')
-    .map((origin) => origin.trim())
+    // Browsers send Origin without a trailing slash; tolerate env values
+    // written with one (e.g. copied from a dashboard URL).
+    .map((origin) => origin.trim().replace(/\/+$/, ''))
     .filter((origin) => origin !== '');
 }
 

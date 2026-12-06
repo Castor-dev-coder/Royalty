@@ -373,19 +373,72 @@ export class AppointmentsService {
     const query = db.orm.public.Appointment.orderBy((appointment) => appointment.appointmentDate.desc());
     const appointmentsRaw = await query.offset(skip).limit(limit).all();
     const appointments = await collect(appointmentsRaw as Iterable<AppointmentRecord> | AsyncIterable<AppointmentRecord>);
+    // Batch the enrichment: one IN query each for the page's service links,
+    // customers, and staff instead of two-plus queries per appointment.
+    const appointmentIds = appointments.map((appointment) => String(appointment.id));
+    const customerIds = [...new Set(appointments.map((appointment) => String(appointment.customerId)))];
+    const staffIds = [...new Set(appointments.flatMap((appointment) => {
+      const staffId = staffIdOf(appointment);
+      return staffId ? [String(staffId)] : [];
+    }))];
+    type BatchQuery<Row> = {
+      where: (filter: (m: Record<string, unknown>) => unknown) => {
+        all: () => Promise<Row[]>
+      }
+    }
+    const [links, customers, staffRecords] = await Promise.all([
+      appointmentIds.length > 0
+        ? (db.orm.public.AppointmentService as unknown as BatchQuery<{
+            id: string
+            appointmentId: string
+            serviceId: string
+            serviceName: string
+            price: unknown
+            durationMinutes: number
+          }>)
+            .where((link) => (link['appointmentId'] as unknown as { in: (values: readonly string[]) => unknown }).in(appointmentIds))
+            .all()
+        : Promise.resolve([]),
+      customerIds.length > 0
+        ? (db.orm.public.Customer as unknown as BatchQuery<{
+            id: string
+            firstName: string
+            lastName: string
+            phone: string | null
+          }>)
+            .where((customer) => (customer['id'] as unknown as { in: (values: readonly string[]) => unknown }).in(customerIds))
+            .all()
+        : Promise.resolve([]),
+      staffIds.length > 0
+        ? (db.orm.public.Staff as unknown as BatchQuery<{
+            id: string
+            firstName: string
+            lastName: string
+          }>)
+            .where((staff) => (staff['id'] as unknown as { in: (values: readonly string[]) => unknown }).in(staffIds))
+            .all()
+        : Promise.resolve([]),
+    ]);
+    const linksByAppointment = new Map<string, typeof links>();
+    for (const link of links) {
+      const key = String(link.appointmentId);
+      if (!linksByAppointment.has(key)) linksByAppointment.set(key, []);
+      linksByAppointment.get(key)?.push(link);
+    }
+    const customerById = new Map(customers.map((customer) => [String(customer.id), customer]));
+    const staffById = new Map(staffRecords.map((staff) => [String(staff.id), staff]));
     return {
       // The admin calendar reads the customer and the assigned stylist by
       // name (appointmentsQuery.toAppointmentRow), so every row is enriched
       // exactly like the customer-facing lists: the stylist chosen in the
       // booking modal must be visible on the admin side.
-      appointments: await mapWithConcurrency(appointments, 3, async (appointment) => {
-        const [mapped, customer, staffRecord] = await Promise.all([
-          this.mapAppointment(toApplicationAppointment(appointment)),
-          db.orm.public.Customer.where({ id: appointment.customerId }).first(),
-          appointment.staffId
-            ? db.orm.public.Staff.where({ id: appointment.staffId }).first()
-            : Promise.resolve(null),
-        ]);
+      appointments: appointments.map((appointment) => {
+        const mapped = this.mapAppointmentFromServices(
+          toApplicationAppointment(appointment),
+          linksByAppointment.get(String(appointment.id)) ?? [],
+        );
+        const customer = customerById.get(String(appointment.customerId));
+        const staffRecord = staffIdOf(appointment) ? staffById.get(String(staffIdOf(appointment))) : null;
         return {
           ...mapped,
           customer: customer
@@ -851,6 +904,30 @@ export class AppointmentsService {
     updatedAt: Date;
   }): Promise<AppointmentInfo> {
     const services = await db.orm.public.AppointmentService.where({ appointmentId: appointment.id }).all();
+    return this.mapAppointmentFromServices(appointment, services);
+  }
+
+  private static mapAppointmentFromServices(
+    appointment: {
+      id: string;
+      appointmentCode: string;
+      customerId: string;
+      appointmentDate: Date;
+      startTime: Date | string;
+      endTime: Date | string;
+      totalAmount: unknown;
+      status: AppointmentStatus;
+      createdAt: Date;
+      updatedAt: Date;
+    },
+    services: Array<{
+      id: string;
+      serviceId: string;
+      serviceName: string;
+      price: unknown;
+      durationMinutes: number;
+    }>,
+  ): AppointmentInfo {
     return {
       id: appointment.id,
       appointmentCode: appointment.appointmentCode,

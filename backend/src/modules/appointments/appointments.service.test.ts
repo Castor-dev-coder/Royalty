@@ -190,9 +190,11 @@ test('the admin list carries the customer and the assigned stylist', async (cont
   }));
   const customerWhere = mock.method(db.orm.public.Customer, 'where', () => ({
     first: async () => ({ id: 'customer-1', firstName: 'Cathy', lastName: 'Customer', phone: '09171234567' }),
+    all: async () => [{ id: 'customer-1', firstName: 'Cathy', lastName: 'Customer', phone: '09171234567' }],
   }));
   const staffWhere = mock.method(db.orm.public.Staff, 'where', () => ({
     first: async () => ({ id: 'staff-1', firstName: 'Andrea', lastName: 'Cruz' }),
+    all: async () => [{ id: 'staff-1', firstName: 'Andrea', lastName: 'Cruz' }],
   }));
 
   context.after(() => {

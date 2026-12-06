@@ -340,63 +340,6 @@ namespace public {
     @@map("payment_settings")
   }
 
-  model ExternalUser {
-    @@control(external)
-    id        Int         @id(map: "user_pkey") @default(autoincrement())
-    createdAt Timestamptz @default(now())
-    email     String      @unique(map: "user_email_key")
-    name      String?
-    updatedAt Timestamptz
-    username  String?
-    posts     ExternalPost[]
-
-    @@map("user")
-  }
-
-  model ExternalPost {
-    @@control(external)
-    id        Int         @id(map: "post_pkey") @default(autoincrement())
-    authorId  Int
-    content   String?
-    createdAt Timestamptz @default(now())
-    title     String
-    updatedAt Timestamptz
-    author    ExternalUser        @relation(fields: [authorId], references: [id], map: "post_authorId_fkey")
-
-    @@index([authorId], name: "post_authorId_idx")
-    @@map("post")
-  }
-
-  model ExternalUsers {
-    @@control(external)
-    id                  Int           @id(map: "users_pkey") @default(autoincrement())
-    username            VarChar(30)   @unique(map: "users_username_key")
-    email               VarChar(255)  @unique(map: "users_email_key")
-    passwordHash        VarChar(255)  @map("password_hash")
-    isVerified          Boolean?      @default(false) @map("is_verified")
-    verificationToken   VarChar(255)? @map("verification_token")
-    verificationExpires Timestamp?    @map("verification_expires")
-    createdAt           Timestamp?    @default(now()) @map("created_at")
-    posts               ExternalPosts[]
-
-    @@rls
-    @@map("users")
-  }
-
-  model ExternalPosts {
-    @@control(external)
-    id            Int          @id(map: "posts_pkey") @default(autoincrement())
-    userId        Int          @map("user_id")
-    imageUrl      VarChar(500) @map("image_url")
-    caption       String?
-    fileSizeBytes Int?         @map("file_size_bytes")
-    createdAt     Timestamp?   @default(now()) @map("created_at")
-    user          ExternalUsers        @relation(fields: [userId], references: [id], onDelete: Cascade, map: "posts_user_id_fkey", index: false)
-
-    @@rls
-    @@map("posts")
-  }
-
   model Review {
     id            Uuid         @id(map: "reviews_pkey") @default(sql`gen_random_uuid()`)
     appointmentId Uuid         @unique(map: "reviews_appointment_id_key") @map("appointment_id")
