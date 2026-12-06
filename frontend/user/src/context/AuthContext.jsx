@@ -2,32 +2,21 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { AuthContext } from './auth-context.js'
 import {
   clearSession,
-  displayNameFor,
   getSessionUser,
-  googleAuthRequest,
   hasAuthHint,
   lastRefreshOutcome,
-  loginRequest,
   logoutRequest,
-  setSession,
   tryRefresh,
 } from '../lib/api.js'
-
-function sessionUserFor(result) {
-  return { id: result.id, email: result.email, role: result.role, name: displayNameFor(result.email) }
-}
 
 // Hybrid auth: the access token lives in memory only (see lib/api.js) and the
 // refresh token is an httpOnly cookie. On load, a non-secret hint flag turns
 // on silent restoration so returning users see a loading state — never a
 // signed-out flash — while anonymous visitors skip the refresh entirely.
+// Sign-in itself is not offered right now (online booking is unreleased);
+// existing sessions still restore and can use account pages / sign out.
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null)
-  const [authView, setAuthView] = useState(null)
-  // The action a signed-out visitor was attempting ("view your account",
-  // "open your settings", ...): threaded into the auth dialogs
-  // as their intent line so every gate reads "Sign in to [action]".
-  const [authIntent, setAuthIntent] = useState(null)
   const [restoring, setRestoring] = useState(() => hasAuthHint())
 
   // Silent restore: exchange the httpOnly refresh cookie for an access token.
@@ -50,27 +39,8 @@ export function AuthProvider({ children }) {
     }
   }, [])
 
-  const signIn = useCallback(async (email, password, rememberMe = false) => {
-    const result = await loginRequest(email, password, rememberMe)
-    const sessionUser = sessionUserFor(result)
-    setSession({ user: sessionUser, accessToken: result.accessToken })
-    setUser(sessionUser)
-    return sessionUser
-  }, [])
-
-  // Google Identity sign-in: same session shape as password login (in-memory
-  // access token + httpOnly refresh cookie). Only CUSTOMER sessions come from
-  // this endpoint.
-  const signInWithGoogle = useCallback(async (idToken) => {
-    const result = await googleAuthRequest(idToken)
-    const sessionUser = sessionUserFor(result)
-    setSession({ user: sessionUser, accessToken: result.accessToken })
-    setUser(sessionUser)
-    return sessionUser
-  }, [])
-
-  // Legacy setter kept for AppShell's post-login toast: signIn already stored
-  // the session, this only adopts the user object into state.
+  // Adopts a refreshed user object into state (e.g. after a profile edit
+  // saved a new name); the session itself is stored by lib/api.js.
   const login = useCallback((nextUser) => {
     setUser(nextUser)
   }, [])
@@ -78,43 +48,26 @@ export function AuthProvider({ children }) {
   const logout = useCallback(async () => {
     await logoutRequest() // clears the httpOnly cookie and the in-memory session
     setUser(null)
-    setAuthView(null)
   }, [])
 
-  // FE-01 outcomes: 'clear' drops the session and opens sign-in; 'keep' does
-  // nothing (the caller shows its own no-access or error state).
+  // FE-01 outcomes: 'clear' drops the (invalid) session; 'keep' does nothing
+  // (the caller shows its own no-access or error state).
   const resolveAuthFailure = useCallback(async (disposition) => {
     if (disposition === 'clear') {
       clearSession()
       setUser(null)
-      setAuthView('login')
     }
-  }, [])
-
-  const openAuth = useCallback((view, intent = null) => {
-    setAuthIntent(intent)
-    setAuthView(view)
-  }, [])
-  const closeAuth = useCallback(() => {
-    setAuthIntent(null)
-    setAuthView(null)
   }, [])
 
   const value = useMemo(
     () => ({
       user,
       restoring,
-      authView,
-      authIntent,
-      signIn,
-      signInWithGoogle,
       login,
       logout,
       resolveAuthFailure,
-      openAuth,
-      closeAuth,
     }),
-    [user, restoring, authView, authIntent, signIn, signInWithGoogle, login, logout, resolveAuthFailure, openAuth, closeAuth],
+    [user, restoring, login, logout, resolveAuthFailure],
   )
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>

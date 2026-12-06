@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import BrandMark from './BrandMark.jsx'
+import Dialog from './Dialog.jsx'
 
 import { useTheme } from '../context/useTheme.jsx'
+import { SALON_ADDRESS } from '../lib/salon.js'
 
 function ThemeToggle() {
   const { theme, toggleTheme } = useTheme()
@@ -42,13 +44,16 @@ const secondaryLinks = [
   { label: 'Visit', to: '/visit' },
 ]
 
-function Navbar({ onLoginClick, user, onLogout }) {
+function Navbar({ user, onLogout }) {
   const { pathname } = useLocation()
   const navigate = useNavigate()
   // Open state is scoped to the route it was opened on, so navigating (or
   // pressing Back) closes both menus without extra effects.
   const [menuOpenAt, setMenuOpenAt] = useState(null)
   const [accountOpenAt, setAccountOpenAt] = useState(null)
+  // Online booking is not released yet: the nav call-to-action explains that
+  // instead of opening a sign-in dialog nobody needs for a display site.
+  const [bookingSoonOpen, setBookingSoonOpen] = useState(false)
   const menuOpen = menuOpenAt === pathname
   const accountOpen = accountOpenAt === pathname
   const accountRef = useRef(null)
@@ -105,7 +110,7 @@ function Navbar({ onLoginClick, user, onLogout }) {
         <div className="announcement-bar__inner">
           <span>No online booking — browse the menu, then visit the studio</span>
           <Link onClick={handleRouteClick} to="/visit">
-            35 Rainbow Ave, Caloocan
+            {SALON_ADDRESS.short}
           </Link>
         </div>
       </div>
@@ -196,13 +201,14 @@ function Navbar({ onLoginClick, user, onLogout }) {
             ) : (
               <button
                 className="nav-login"
+                aria-label="Online booking coming soon"
                 onClick={() => {
                   setMenuOpenAt(null)
-                  onLoginClick()
+                  setBookingSoonOpen(true)
                 }}
                 type="button"
               >
-                Log in
+                Booking soon
               </button>
             )}
           </div>
@@ -252,18 +258,53 @@ function Navbar({ onLoginClick, user, onLogout }) {
             ) : (
               <button
                 className="nav-login"
+                aria-label="Online booking coming soon"
                 onClick={() => {
                   setMenuOpenAt(null)
-                  onLoginClick()
+                  setBookingSoonOpen(true)
                 }}
                 type="button"
               >
-                Log in
+                Booking soon
               </button>
             )}
           </div>
         </div>
       </header>
+
+      {bookingSoonOpen && (
+        <Dialog
+          backdropClassName="bg-[rgba(0,0,0,0.78)] p-6 backdrop-blur-[5px] max-[680px]:p-3"
+          labelledBy="booking-soon-title"
+          onClose={() => setBookingSoonOpen(false)}
+          panelClassName="confirm-dialog-panel relative w-[min(100%,430px)] min-w-0 rounded-[9px] px-8 py-9 text-center"
+        >
+          <p className="type-section-eyebrow confirm-dialog-panel__eyebrow m-0">COMING SOON</p>
+          <h2 className="confirm-dialog-panel__title m-0 mt-3 font-(--serif) text-2xl" id="booking-soon-title">
+            Online booking is coming soon
+          </h2>
+          <p className="confirm-dialog-panel__copy mx-auto mt-3 max-w-sm text-[0.85rem] leading-[1.6]">
+            Booking isn&apos;t live just yet. In the meantime, browse the service
+            menu or visit the studio — the front desk can help with availability.
+          </p>
+          <div className="mt-7 flex flex-wrap gap-3">
+            <Link
+              className="btn-pill inline-flex min-h-[44px] min-w-[140px] flex-1 items-center justify-center rounded-full border border-[rgba(212,180,92,0.45)] px-5 text-[0.88rem] font-bold tracking-[0.12em] whitespace-nowrap text-[#d5cdbf] uppercase transition-[background-color] duration-[180ms] hover:bg-[rgba(212,180,92,0.12)]"
+              onClick={() => setBookingSoonOpen(false)}
+              to="/visit"
+            >
+              Visit us
+            </Link>
+            <Link
+              className="btn-pill inline-flex min-h-[44px] min-w-[140px] flex-1 items-center justify-center rounded-full border border-[var(--gold)] bg-[var(--gold)] px-5 text-[0.88rem] font-bold tracking-[0.12em] whitespace-nowrap text-[#111] uppercase transition-[background-color] duration-[180ms] hover:bg-[var(--gold-bright)]"
+              onClick={() => setBookingSoonOpen(false)}
+              to="/services"
+            >
+              Browse services
+            </Link>
+          </div>
+        </Dialog>
+      )}
     </>
   )
 }

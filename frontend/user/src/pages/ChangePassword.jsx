@@ -1,6 +1,6 @@
 import { useCallback, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import SignInPanel from '../components/SignInPanel.jsx'
+import BookingSoonPanel from '../components/BookingSoonPanel.jsx'
 import { useAuth } from '../context/useAuth.jsx'
 import {
   useFieldErrors,
@@ -47,7 +47,7 @@ function ChangePassword() {
     event.currentTarget.reset()
   }, [submitErrors])
 
-  if (!user) return <SignInPanel standalone action="change your password" />
+  if (!user) return <BookingSoonPanel standalone action="change your password" />
 
   const fields = [
     ['current', 'Current Password'],

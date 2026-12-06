@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import SignInPanel from '../components/SignInPanel.jsx'
+import BookingSoonPanel from '../components/BookingSoonPanel.jsx'
 import { useAuth } from '../context/useAuth.jsx'
 import { useTheme } from '../context/useTheme.jsx'
 
@@ -61,7 +61,7 @@ function Settings() {
           </div>
         )}
 
-        {!restoring && !user && <SignInPanel action="open your settings" />}
+        {!restoring && !user && <BookingSoonPanel action="open your settings" />}
 
         {!restoring && user && (
           <div className="flex flex-col gap-3">

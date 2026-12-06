@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import CustomerInitials from '../components/CustomerInitials.jsx'
-import SignInPanel from '../components/SignInPanel.jsx'
+import BookingSoonPanel from '../components/BookingSoonPanel.jsx'
 import { useAuth } from '../context/useAuth.jsx'
 import {
   useFieldErrors,
@@ -96,7 +96,7 @@ function Profile() {
     )
   }
 
-  if (!user) return <SignInPanel standalone action="view your account" />
+  if (!user) return <BookingSoonPanel standalone action="view your account" />
 
   return (
     <>

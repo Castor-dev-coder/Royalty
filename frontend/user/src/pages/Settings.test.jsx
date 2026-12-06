@@ -26,11 +26,11 @@ afterEach(() => {
 })
 
 describe('Settings page', () => {
-  it('shows the sign-in prompt when signed out', () => {
-    mockAuth.current = { user: null, restoring: false, openAuth: vi.fn() }
+  it('shows the coming-soon panel when signed out', () => {
+    mockAuth.current = { user: null, restoring: false }
     render(<Settings />)
     expect(
-      screen.getByRole('heading', { name: 'Sign in to open your settings' }),
+      screen.getByRole('heading', { name: 'Online booking is coming soon' }),
     ).toBeTruthy()
   })
 
