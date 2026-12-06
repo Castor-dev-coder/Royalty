@@ -3,7 +3,7 @@ import { authenticate, requireRole } from '../middleware/auth.js';
 import { validateQuery, validateRequest } from '../middleware/validator.js';
 import { publicCacheMiddleware } from '../utils/http.js';
 import { rateLimit } from '../middleware/rateLimit.js';
-import { createReviewController, listReviewsController } from '../modules/reviews/reviews.controller.js';
+import { createReviewController, deleteReviewController, listReviewsController } from '../modules/reviews/reviews.controller.js';
 import { setReviewPhotoHiddenController, uploadReviewPhotoController } from '../modules/reviews/photos.controller.js';
 import { createReviewSchema, reviewListQuerySchema, setReviewPhotoHiddenSchema } from '../modules/reviews/reviews.schemas.js';
 
@@ -28,3 +28,5 @@ reviewsRouter.patch(
   setReviewPhotoHiddenController,
 );
 reviewsRouter.post('/', authenticate, requireRole('CUSTOMER', 'ADMIN', 'MANAGER'), validateRequest(createReviewSchema), createReviewController);
+// Admin-side cleanup: remove a review with its ratings and photo files.
+reviewsRouter.delete('/:id', authenticate, requireRole('ADMIN', 'MANAGER'), deleteReviewController);

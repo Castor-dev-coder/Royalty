@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { getStaffController, getMyStaffController, listStaffController, createStaffController, updateOwnStaffController, updateStaffController, listEligibleStaffController } from '../modules/staff/staff.controller.js';
+import { getStaffController, getMyStaffController, listStaffController, createStaffController, updateOwnStaffController, updateStaffController, deleteStaffController, listEligibleStaffController } from '../modules/staff/staff.controller.js';
 import { authenticate, requireRole } from '../middleware/auth.js';
 import { validateQuery, validateRequest } from '../middleware/validator.js';
 import { createStaffSchema, eligibleStaffQuerySchema, updateOwnStaffProfileSchema, updateStaffDetailsSchema } from '../modules/staff/staff.schemas.js';
@@ -46,3 +46,7 @@ staffRouter.patch('/me', validateRequest(updateOwnStaffProfileSchema), updateOwn
 // schema stripped firstName/lastName/phone even though the controller and the
 // service both write them, so those edits were silently discarded.
 staffRouter.patch('/:id', requireRole('ADMIN', 'MANAGER'), validateRequest(updateStaffDetailsSchema), updateStaffController);
+
+// DELETE /staff/:id - Remove a staff profile (the linked account is kept;
+// refused while appointments or attendance reference the profile).
+staffRouter.delete('/:id', requireRole('ADMIN', 'MANAGER'), deleteStaffController);

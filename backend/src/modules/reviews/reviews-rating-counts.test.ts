@@ -37,6 +37,9 @@ function install(context: { after: (fn: () => void) => void }, starTotals: Recor
     first: async () => ({ id: 'staff-1', firstName: 'Sam', lastName: 'Stylist', primaryRole: 'Stylist' }),
   }));
   spy(db.orm.public.ReviewRating, 'where', () => ({ all: () => [] }));
+  spy(db.orm.public.Customer, 'where', () => ({
+    first: async () => ({ id: 'cust-1', firstName: 'Test', lastName: 'Customer' }),
+  }));
   spy(ReviewPhotosService, 'visiblePhotos', async () => []);
 }
 

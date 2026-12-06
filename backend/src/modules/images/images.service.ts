@@ -159,3 +159,44 @@ export async function setServiceImage(serviceId: string, input: Buffer): Promise
   await db.orm.public.Service.where({ id: serviceId }).update({ imageUrl: pgVarchar<500>(imageUrl) })
   return { imageUrl }
 }
+
+/**
+ * DELETE /services/:id — remove a whole service (ADMIN/MANAGER, enforced at
+ * the route) with its gallery files. Refused with 409 while existing
+ * appointments or staff assignments reference the service; deactivate it
+ * instead in that case.
+ */
+export async function deleteService(
+  serviceId: string,
+  storage: Pick<ServicePhotoStorage, 'deleteObject'> = defaultStorage as unknown as ServicePhotoStorage,
+): Promise<{ deleted: true }> {
+  const service = await db.orm.public.Service.where({ id: serviceId }).first();
+  if (!service) throw new NotFoundError('Service not found');
+
+  const [appointmentsForService, staffForService] = await Promise.all([
+    db.orm.public.AppointmentService.where({ serviceId }).all(),
+    db.orm.public.StaffService.where({ serviceId }).all(),
+  ]);
+  if (appointmentsForService.length > 0 || staffForService.length > 0) {
+    throw new ConflictError('This service is used by existing appointments or staff assignments and cannot be deleted. Deactivate it instead.');
+  }
+
+  const photoRows = await db.orm.public.ServicePhoto.where({ serviceId }).all();
+  const storagePaths = new Set<string>();
+  for (const row of photoRows) {
+    const path = String((row as Record<string, unknown>).storagePath ?? '');
+    if (path) storagePaths.add(path);
+  }
+  const legacyUrl = (service as { imageUrl?: string | null }).imageUrl;
+  if (legacyUrl) {
+    const legacyPath = defaultStorage.objectPathFromUrl(legacyUrl);
+    if (legacyPath) storagePaths.add(legacyPath);
+  }
+
+  // Gallery rows cascade with the service; objects are deleted afterwards.
+  await db.orm.public.Service.where({ id: serviceId }).delete();
+  for (const path of storagePaths) {
+    await storage.deleteObject(path);
+  }
+  return { deleted: true };
+}

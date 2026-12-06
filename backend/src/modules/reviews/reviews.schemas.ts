@@ -14,6 +14,10 @@ export const createReviewSchema = z
     appointmentId: z.string().uuid(),
     ratings: categoryRatingsSchema,
     comment: z.string().max(2000).optional(),
+    // Shop-side reviews only: the name the administrator/manager types for
+    // the customer. Customer-filed reviews ignore it (their profile name is
+    // displayed instead).
+    reviewerName: z.string().trim().min(1).max(100).optional(),
   })
   .strict();
 

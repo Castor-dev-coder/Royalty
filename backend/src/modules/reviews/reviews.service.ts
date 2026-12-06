@@ -1,5 +1,6 @@
 import { db } from '../../prisma/db.js';
-import { staffIdOf } from '../../prisma/contract-compat.js';
+import { pgVarchar, staffIdOf } from '../../prisma/contract-compat.js';
+import { deleteObject as defaultStorageDelete } from '../images/storage.js';
 import { BadRequestError, ConflictError, ForbiddenError, NotFoundError } from '../../errors/index.js';
 import { fromPrismaDateString, fromPrismaTime } from '../../utils/date-time.js';
 import { mapWithConcurrency } from '../../utils/concurrency.js';
@@ -19,6 +20,7 @@ interface ReviewRecord {
   appointmentId: string;
   rating: number;
   comment: string | null;
+  reviewerName?: string | null;
   createdAt: Date;
 }
 
@@ -30,6 +32,11 @@ export interface ReviewInfo {
   /** Four category ratings, or null for grandfathered reviews (overall-only). */
   ratings: CategoryRatings | null;
   comment: string | null;
+  /**
+   * Display name for the review: the name a manager/administrator typed for
+   * a shop-side review, else the customer profile name, else null.
+   */
+  customerName: string | null;
   /** Visible photos only: { position, url }. Hidden photos never appear. */
   photos: Array<{ position: number; url: string }>;
   createdAt: Date;
@@ -108,6 +115,11 @@ export class ReviewsService {
         const created = await tx.orm.public.Review.create({
           appointmentId: appointment.id,
           customerId: String(appointment.customerId),
+          // Only shop-side reviews carry a typed name; customer-filed
+          // reviews display their profile name at read time.
+          reviewerName: isShopReview && input.reviewerName?.trim()
+            ? pgVarchar<100>(input.reviewerName.trim())
+            : null,
           // DEPRECATED (G-07): legacy overall kept for compatibility with the
           // non-null reviews.rating column — Math.round of the four-rating average.
           rating: legacyOverallRating(input.ratings),
@@ -159,23 +171,49 @@ export class ReviewsService {
     return { reviews, total, ratingCounts };
   }
 
+  /**
+   * DELETE /reviews/:id — ADMIN/MANAGER remove a review with its ratings
+   * and its photo files. Photo and rating rows cascade from the review row;
+   * the stored objects are deleted after the row goes.
+   */
+  static async destroy(
+    reviewId: string,
+    deleteObject: (path: string) => Promise<void> = defaultStorageDelete,
+  ): Promise<void> {
+    const review = await db.orm.public.Review.where({ id: reviewId }).first();
+    if (!review) throw new NotFoundError('Review not found');
+    const photos = await db.orm.public.ReviewPhoto.where({ reviewId }).all();
+    await db.orm.public.ReviewPhoto.where({ reviewId }).delete();
+    await db.orm.public.Review.where({ id: reviewId }).delete();
+    for (const photo of photos) {
+      const storagePath = String((photo as Record<string, unknown>).storagePath ?? '');
+      if (storagePath) await deleteObject(storagePath);
+    }
+  }
+
   private static async mapReview(review: {
     id: string;
     appointmentId: string;
     rating: number;
     comment: string | null;
+    reviewerName?: string | null;
     createdAt: Date;
   }): Promise<ReviewInfo> {
     const appointment = await db.orm.public.Appointment.where({ id: review.appointmentId }).first();
     if (!appointment) throw new NotFoundError('Review appointment not found');
     const appointmentStaffId = staffIdOf(appointment);
-    const [serviceRows, staff, ratingRows] = await Promise.all([
+    const [serviceRows, staff, ratingRows, customer] = await Promise.all([
       db.orm.public.AppointmentService.where({ appointmentId: appointment.id }).all(),
       appointmentStaffId ? db.orm.public.Staff.where({ id: appointmentStaffId }).first() : Promise.resolve(null),
       db.orm.public.ReviewRating.where({ reviewId: review.id }).all(),
+      db.orm.public.Customer.where({ id: appointment.customerId }).first(),
     ]);
     const ratings = categoryRatingsFromRows(ratingRows.map((row) => ({ category: row.category, rating: row.rating })));
     const photos = await ReviewPhotosService.visiblePhotos(String(review.id));
+    const profileName = customer
+      ? `${customer.firstName ?? ''} ${customer.lastName ?? ''}`.trim()
+      : '';
+    const customerName = (review.reviewerName ?? '').trim() || profileName || null;
 
     return {
       id: review.id,
@@ -183,6 +221,7 @@ export class ReviewsService {
       overallRating: ratings ? computeOverallRating(ratings) : review.rating,
       ratings,
       comment: review.comment,
+      customerName,
       photos,
       createdAt: review.createdAt,
       appointment: {

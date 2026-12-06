@@ -106,17 +106,28 @@ export async function updateOwnStaffController(req: AuthenticatedRequest, res: R
 export async function updateStaffController(req: AuthenticatedRequest, res: Response, next: NextFunction): Promise<void> {
   try {
     const id = String(req.params.id);
-    const { firstName, lastName, phone, primaryRole, employmentType, workStatus } = (req as Request & {
+    const { firstName, lastName, phone, primaryRole, employmentType, workStatus, position, bio, coveredRoles, showOnTeam, specialties } = (req as Request & {
       validatedData: UpdateStaffDetailsRequest;
     }).validatedData;
 
     const staff = await StaffService.updateEmployment(
       id,
-      { firstName, lastName, phone, primaryRole, employmentType, workStatus },
+      { firstName, lastName, phone, primaryRole, employmentType, workStatus, position, bio, coveredRoles, showOnTeam, specialties },
       req.user!.userId
     );
 
     res.json({ data: staff });
+  } catch (error) {
+    next(error);
+  }
+}
+
+// DELETE /staff/:id - Remove a staff profile (admin/manager only; the
+// linked account is kept)
+export async function deleteStaffController(req: AuthenticatedRequest, res: Response, next: NextFunction): Promise<void> {
+  try {
+    await StaffService.delete(String(req.params.id), req.user!.userId);
+    res.json({ data: { deleted: true } });
   } catch (error) {
     next(error);
   }

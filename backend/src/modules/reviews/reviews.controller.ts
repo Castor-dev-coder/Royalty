@@ -13,6 +13,15 @@ export async function createReviewController(req: AuthenticatedRequest, res: Res
   }
 }
 
+export async function deleteReviewController(req: Request, res: Response, next: NextFunction): Promise<void> {
+  try {
+    await ReviewsService.destroy(String(req.params.id));
+    res.status(200).json({ data: { deleted: true } });
+  } catch (error) {
+    next(error);
+  }
+}
+
 export async function listReviewsController(req: Request, res: Response, next: NextFunction): Promise<void> {
   try {
     const query = (req as Request & { validatedQuery: ReviewListQuery }).validatedQuery;

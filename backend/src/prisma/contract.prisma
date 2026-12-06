@@ -350,6 +350,10 @@ namespace public {
     // review_ratings; the overall value is computed in read queries.
     rating        SmallInt
     comment       String?
+    // Display name recorded by the shop for shop-side reviews (ADMIN/MANAGER
+    // typing the customer's name in the back office). Null for customer-filed
+    // reviews, which display the customer profile name instead.
+    reviewerName  VarChar(100)? @map("reviewer_name")
     createdAt     Timestamptz  @default(now()) @map("created_at")
     updatedAt     Timestamptz  @default(now()) @map("updated_at")
     appointment   Appointment @relation(fields: [appointmentId], references: [id], onDelete: Restrict, map: "fk_review_appointment")

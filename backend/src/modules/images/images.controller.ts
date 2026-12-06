@@ -1,6 +1,6 @@
 // Upload endpoints for staff photos and service images (ADMIN/MANAGER).
 import type { NextFunction, Request, Response } from 'express'
-import { ImageRejectedError, addServicePhoto, listServicePhotos, removeServicePhoto, setServiceImage, setStaffPhoto } from './images.service.js'
+import { ImageRejectedError, addServicePhoto, deleteService, listServicePhotos, removeServicePhoto, setServiceImage, setStaffPhoto } from './images.service.js'
 
 function respond(error: unknown, res: Response, next: NextFunction): void {
   if (error instanceof ImageRejectedError) {
@@ -47,6 +47,16 @@ export async function uploadServicePhotoController(req: Request, res: Response, 
   try {
     const photo = await addServicePhoto(String(req.params.id), bodyBuffer(req))
     res.status(201).json({ data: { photo } })
+  } catch (error) {
+    respond(error, res, next)
+  }
+}
+
+/** DELETE /services/:id — remove a whole service and its gallery files. */
+export async function deleteServiceController(req: Request, res: Response, next: NextFunction): Promise<void> {
+  try {
+    const result = await deleteService(String(req.params.id))
+    res.status(200).json({ data: result })
   } catch (error) {
     respond(error, res, next)
   }

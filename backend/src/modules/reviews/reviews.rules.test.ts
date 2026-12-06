@@ -71,6 +71,22 @@ test('precedence: status is checked before duplicates', () => {
 
 const RATINGS = { service: 4, products: 4, staff: 5, timeManagement: 5 };
 
+test('create body accepts an optional shop-typed reviewerName', () => {
+  const parsed = createReviewSchema.safeParse({
+    appointmentId: APPOINTMENT_ID,
+    ratings: RATINGS,
+    reviewerName: '  Maria Santos  ',
+  });
+  assert.equal(parsed.success, true);
+  if (parsed.success) assert.equal(parsed.data.reviewerName, 'Maria Santos');
+  const tooLong = createReviewSchema.safeParse({
+    appointmentId: APPOINTMENT_ID,
+    ratings: RATINGS,
+    reviewerName: 'x'.repeat(101),
+  });
+  assert.equal(tooLong.success, false);
+});
+
 test('create body is strict: four category ratings required, unknown keys rejected', () => {
   const valid = createReviewSchema.safeParse({
     appointmentId: APPOINTMENT_ID,

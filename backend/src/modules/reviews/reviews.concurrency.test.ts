@@ -67,6 +67,11 @@ function makeHarness(rowCount = 6) {
         first: async () => trackAsync({ id: 'staff-1', firstName: 'Sam', lastName: 'Stylist', primaryRole: 'Stylist' }),
       }));
       spy(db.orm.public.ReviewRating, 'where', () => ({ all: () => trackSync([]) }));
+      // Untracked on purpose: the pool-safety budget counts the tracked
+      // per-row queries; the customer-name lookup rides the same Promise.all.
+      spy(db.orm.public.Customer, 'where', () => ({
+        first: async () => ({ id: 'cust-1', firstName: 'Test', lastName: 'Customer' }),
+      }));
       spy(ReviewPhotosService, 'visiblePhotos', async () => trackAsync([]));
       context.after(() => { for (const undo of restore) undo(); });
     },

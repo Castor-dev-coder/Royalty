@@ -4,6 +4,7 @@ import { NotFoundError, ForbiddenError, ConflictError, BadRequestError, Validati
 import { generateAuditLog } from '../../utils/audit.js';
 import { FIRST_NAME_IMMUTABLE_MESSAGE } from '../../utils/validation.js';
 import { isStaffEligibleForServices } from './staff.rules.js';
+import { deleteObject, objectPathFromUrl } from '../images/storage.js';
 
 export interface EligibleStaffInfo {
   id: string;
@@ -391,6 +392,37 @@ export class StaffService {
       createdAt: staff.createdAt,
       updatedAt: staff.updatedAt,
     };
+  }
+
+  /**
+   * Remove a staff profile (ADMIN/MANAGER). The linked account is kept.
+   * Refused with 409 while appointments or attendance records reference the
+   * profile; hide the profile (showOnTeam/workStatus) instead in that case.
+   * Schedules, specialties, and service assignments cascade with the row.
+   */
+  static async delete(staffId: string, requestingUserId: string): Promise<void> {
+    const requester = await db.orm.public.Account.where({ id: requestingUserId }).first();
+    if (!requester || (requester.role !== 'ADMIN' && requester.role !== 'MANAGER')) {
+      throw new ForbiddenError('Only administrators can delete staff profiles');
+    }
+
+    const staff = await db.orm.public.Staff.where({ id: staffId }).first();
+    if (!staff) {
+      throw new NotFoundError('Staff member not found');
+    }
+
+    const [appointmentsForStaff, attendanceForStaff] = await Promise.all([
+      db.orm.public.Appointment.where({ staffId }).all(),
+      db.orm.public.StaffAttendance.where({ staffId }).all(),
+    ]);
+    if (appointmentsForStaff.length > 0 || attendanceForStaff.length > 0) {
+      throw new ConflictError('This staff profile is used by existing appointments or attendance records and cannot be deleted. Hide it from the team page instead.');
+    }
+
+    const photoUrl = (staff as { photoUrl?: string | null }).photoUrl;
+    const photoPath = photoUrl ? objectPathFromUrl(photoUrl) : null;
+    await db.orm.public.Staff.where({ id: staffId }).delete();
+    if (photoPath) await deleteObject(photoPath);
   }
 
   /**

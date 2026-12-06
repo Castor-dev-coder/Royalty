@@ -19,7 +19,7 @@ import {
 } from '../modules/services/service.controller.js';
 import express from 'express';
 import { rateLimit } from '../middleware/rateLimit.js';
-import { listServicePhotosController, removeServicePhotoController, uploadServiceImageController, uploadServicePhotoController } from '../modules/images/images.controller.js';
+import { deleteServiceController, listServicePhotosController, removeServicePhotoController, uploadServiceImageController, uploadServicePhotoController } from '../modules/images/images.controller.js';
 import {
   createServiceCategorySchema,
   updateServiceCategorySchema,
@@ -56,6 +56,7 @@ servicesRouter.patch('/categories/:id', requireRole('ADMIN', 'MANAGER'), validat
 
 servicesRouter.post('/', requireRole('ADMIN', 'MANAGER'), validateRequest(createServiceSchema), createServiceController);
 servicesRouter.patch('/:id', requireRole('ADMIN', 'MANAGER'), validateRequest(updateServiceSchema), updateServiceController);
+servicesRouter.delete('/:id', requireRole('ADMIN', 'MANAGER'), deleteServiceController);
 
 // POST /services/:id/image - replace the service image (ADMIN/MANAGER,
 // rate-limited, raw image body; magic bytes are checked server-side.)

@@ -1463,6 +1463,16 @@
                   "kind": "scalar"
                 }
               },
+              "reviewerName": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sql/varchar@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "length": 100
+                  }
+                }
+              },
               "updatedAt": {
                 "nullable": false,
                 "type": {
@@ -1554,6 +1564,9 @@
                 },
                 "rating": {
                   "column": "rating"
+                },
+                "reviewerName": {
+                  "column": "reviewer_name"
                 },
                 "updatedAt": {
                   "column": "updated_at"
@@ -4598,6 +4611,14 @@
                   "nativeType": "int2",
                   "nullable": false
                 },
+                "reviewer_name": {
+                  "codecId": "sql/varchar@1",
+                  "nativeType": "character varying",
+                  "nullable": true,
+                  "typeParams": {
+                    "length": 100
+                  }
+                },
                 "updated_at": {
                   "codecId": "pg/timestamptz-temporal@1",
                   "default": {
@@ -5816,7 +5837,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "e95115496f02f6aa097a770e36bb8cc4641aad1134daa2e6f41da301a67b4a72"
+    "storageHash": "87f18abe8a2cb207a64f3bc845efc40a161c93d5b581a1ec3f02054c24ecd966"
   },
   "capabilities": {
     "postgres": {

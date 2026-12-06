@@ -1,0 +1,44 @@
+[
+  {
+    "id": "column.public.reviews.reviewer_name",
+    "label": "Add column \"reviewer_name\" to \"reviews\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "reviewer_name",
+        "table": "reviews"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"reviewer_name\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "reviews",
+          "reviewer_name"
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"reviewer_name\"",
+        "sql": "ALTER TABLE \"public\".\"reviews\" ADD COLUMN \"reviewer_name\" character varying(100)"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"reviewer_name\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "reviews",
+          "reviewer_name"
+        ]
+      }
+    ]
+  }
+]
