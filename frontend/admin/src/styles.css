@@ -289,6 +289,9 @@ html, body, #root {
   width: 100%;
   min-height: 100%;
   background: var(--surface-app);
+  /* No rubber-band/pull-refresh drag past the ends of the page: the canvas
+     behind the document stays the app surface instead of a blank drag. */
+  overscroll-behavior: none;
 }
 body {
   min-height: 100vh;
@@ -434,7 +437,7 @@ small { font-size: var(--text-2xs); line-height: var(--leading-snug); }
   background: var(--accent);
 }
 
-.content-panel { flex: 1; min-width: 0; height: 100vh; height: 100dvh; overflow-y: auto; background: var(--surface-app); padding: var(--space-5) var(--space-6) var(--space-7); }
+.content-panel { flex: 1; min-width: 0; height: 100vh; height: 100dvh; overflow-y: auto; overscroll-behavior: contain; background: var(--surface-app); padding: var(--space-5) var(--space-6) var(--space-7); }
 .page-header { display: flex; justify-content: space-between; align-items: flex-start; gap: var(--space-4); padding: var(--space-5) 0 var(--space-4); border-bottom: 1px solid var(--border); }
 .page-header h2 { margin: 0; font-family: var(--font-display); font-size: clamp(1.9rem, 2.6vw, 2.5rem); font-weight: 600; letter-spacing: 0.005em; color: var(--text-primary);
   line-height: 1.05;}
@@ -561,7 +564,12 @@ small { font-size: var(--text-2xs); line-height: var(--leading-snug); }
 .customer-rating-row strong { font-size: 1.8rem; letter-spacing: 0; color: var(--text-primary); }
 .customer-rating-row small { color: var(--text-muted); font-size: var(--text-2xs); }
 .rating-pill { display: inline-flex; align-items: center; justify-content: center; min-width: 42px; height: 28px; border-radius: var(--radius-pill); background: var(--accent-soft); color: var(--accent-text); font-weight: 700; }
-.review-list { display: grid; gap: 14px; }
+/* The reviews column scrolls internally so the row height follows the
+   shorter service panel instead of the full review list — otherwise the
+   service panel stretches to match and leaves a dead zone under its rows. */
+.review-panel { display: flex; flex-direction: column; max-height: 430px; min-height: 0; overflow: hidden; }
+.lower-panel { align-items: start; }
+.review-list { display: grid; gap: 14px; flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding-right: 4px; scrollbar-width: thin; scrollbar-color: var(--accent-soft-border) transparent; }
 .review-item { padding-top: 12px; border-top: 1px solid var(--border-subtle); }
 .review-head { display: flex; justify-content: space-between; gap: 8px; align-items: center; margin-bottom: 4px; }
 .review-head strong { font-size: 0.86rem; color: var(--text-primary); }
@@ -1903,8 +1911,10 @@ textarea.modal-input { line-height: 1.55; }
   font-size: var(--text-sm);
   line-height: var(--leading-snug);
   padding: var(--space-3);}
-  .signout-wrap { display: block; width: auto; max-width: 100%; align-self: flex-end; margin: 12px; margin-top: auto; }
-  .signout-wrap .sidebar-profile { display: flex; width: auto; max-width: 100%; margin: 0; padding: 10px 12px; flex-shrink: 0; }
+  /* Span the drawer like the nav above it: right-aligned to content width
+     it floated at the corner, out of line with every row above. */
+  .signout-wrap { display: block; width: auto; max-width: 100%; align-self: stretch; margin: 12px; margin-top: auto; }
+  .signout-wrap .sidebar-profile { display: flex; width: 100%; max-width: 100%; margin: 0; padding: 10px 12px; flex-shrink: 0; }
   .content-panel { padding: 72px var(--space-6) var(--space-7); }
 }
 

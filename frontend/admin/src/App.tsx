@@ -798,6 +798,33 @@ function BusinessDashboardPage() {
     { message: string; reviewId?: string; photo?: ReviewPhoto } | null
   >(null);
 
+  // The reviews column is height-matched to the services panel beside it and
+  // scrolls its own list, instead of stretching the row and leaving a dead
+  // zone under the service rows. Below the two-column breakpoint the match
+  // is cleared so the stacked panel keeps its natural height.
+  const servicePanelRef = useRef<HTMLElement | null>(null);
+  const reviewPanelRef = useRef<HTMLElement | null>(null);
+  useEffect(() => {
+    const servicePanel = servicePanelRef.current;
+    const reviewPanel = reviewPanelRef.current;
+    if (!servicePanel || !reviewPanel) return undefined;
+    const matchHeight = () => {
+      if (window.matchMedia('(max-width: 620px)').matches) {
+        reviewPanel.style.height = '';
+      } else {
+        reviewPanel.style.height = `${servicePanel.offsetHeight}px`;
+      }
+    };
+    matchHeight();
+    const observer = new ResizeObserver(matchHeight);
+    observer.observe(servicePanel);
+    window.addEventListener('resize', matchHeight);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener('resize', matchHeight);
+    };
+  }, []);
+
   /**
    * Hide or unhide one review photo and report the API-confirmed outcome.
    * A hidden photo leaves the review's list, so the notice offers the way
@@ -950,7 +977,7 @@ function BusinessDashboardPage() {
       </div>
 
       <div className="two-col-panel lower-panel">
-        <section className="panel service-panel">
+        <section className="panel service-panel" ref={servicePanelRef}>
           <div className="panel-header compact">
             <h3>Most Frequently Booked Services</h3>
             <span>This month</span>
@@ -967,7 +994,7 @@ function BusinessDashboardPage() {
           </div>
         </section>
 
-        <section className="panel review-panel">
+        <section className="panel review-panel" ref={reviewPanelRef}>
           <div className="panel-header compact">
             <h3>Reviews &amp; Ratings</h3>
             <span className="rating-pill">{averageRating}</span>
@@ -976,7 +1003,7 @@ function BusinessDashboardPage() {
             <strong>{averageRating}</strong>
             <small>Based on {reviewData.length} recent reviews</small>
           </div>
-          <div className="review-list">
+          <div className="review-list" role="region" aria-label="Recent reviews" tabIndex={0}>
             {reviewData.map((review) => (
               <div key={review.id} className="review-item">
                 <div className="review-head">
