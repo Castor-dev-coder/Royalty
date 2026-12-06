@@ -44,7 +44,8 @@ interface ShopReview {
     appointmentCode: string;
     appointmentDate: string;
     services: Array<{ serviceName: string }>;
-  };
+  } | null;
+  service: { id: string; name: string } | null;
 }
 
 interface PendingPhoto {
@@ -99,7 +100,10 @@ export function ReviewManagementPage() {
   const [reviewsLoading, setReviewsLoading] = useState(true);
   const [loadError, setLoadError] = useState('');
 
+  const [targetType, setTargetType] = useState<'appointment' | 'service'>('appointment');
   const [appointmentId, setAppointmentId] = useState('');
+  const [serviceId, setServiceId] = useState('');
+  const [serviceOptions, setServiceOptions] = useState<Array<{ id: string; name: string; categoryName?: string; isActive?: boolean }>>([]);
   const [customerName, setCustomerName] = useState('');
   const [ratings, setRatings] = useState<Ratings>(EMPTY_RATINGS);
   const [comment, setComment] = useState('');
@@ -134,6 +138,17 @@ export function ReviewManagementPage() {
 
   useEffect(() => {
     void loadReviews();
+    // Active services for service-targeted reviews.
+    const token = getAccessToken();
+    if (token) {
+      void apiFetch(`${baseUrl}/services`, { headers: authHeader(token) })
+        .then((res) => (res.ok ? res.json() : null))
+        .then((payload) => {
+          const rows = Array.isArray(payload?.data?.services) ? payload.data.services : [];
+          setServiceOptions(rows.filter((s: { isActive?: boolean }) => s.isActive !== false));
+        })
+        .catch(() => setServiceOptions([]));
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -191,8 +206,12 @@ export function ReviewManagementPage() {
     event.preventDefault();
     setError('');
     if (!createdReviewId) {
-      if (!appointmentId) {
+      if (targetType === 'appointment' && !appointmentId) {
         setError('Choose a completed appointment to review.');
+        return;
+      }
+      if (targetType === 'service' && !serviceId) {
+        setError('Choose a service to review.');
         return;
       }
       if (!customerName.trim()) {
@@ -228,7 +247,7 @@ export function ReviewManagementPage() {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', ...authHeader(token) },
           body: JSON.stringify({
-            appointmentId,
+            ...(targetType === 'service' ? { serviceId } : { appointmentId }),
             ratings,
             reviewerName: customerName.trim(),
             ...(comment.trim() ? { comment: comment.trim() } : {}),
@@ -261,6 +280,7 @@ export function ReviewManagementPage() {
 
       setPendingPhotos([]);
       setAppointmentId('');
+      setServiceId('');
       setCustomerName('');
       setRatings(EMPTY_RATINGS);
       setComment('');
@@ -286,30 +306,75 @@ export function ReviewManagementPage() {
       <section className="panel review-management">
         <div className="panel-header compact">
           <h3>Create a shop review</h3>
-          <span>Completed appointments</span>
+          <span>{targetType === 'service' ? 'Direct for a service' : 'Completed appointments'}</span>
         </div>
         {!canReview ? (
           <p className="empty-list">Only administrators and managers can create shop reviews. Sign in with a manager or administrator account to record one.</p>
         ) : (
           <form onSubmit={submit} noValidate>
-            <label className="field-label">APPOINTMENT
-              <select
-                className="modal-input"
-                value={appointmentId}
-                disabled={appointmentsLoading || busy || Boolean(createdReviewId)}
-                onChange={(event) => handleAppointmentChange(event.target.value)}
-                aria-label="Completed appointment to review"
-              >
-                <option value="">{appointmentsLoading ? 'Loading completed appointments…' : 'Choose a completed appointment…'}</option>
-                {eligibleAppointments.map((appointment) => (
-                  <option key={appointment.id} value={appointment.id}>
-                    {appointment.code} — {appointment.customerName ?? 'Customer'} — {appointment.serviceNames} — {appointment.appointmentDate}
-                  </option>
-                ))}
-              </select>
-            </label>
-            {!appointmentsLoading && eligibleAppointments.length === 0 && !createdReviewId && (
-              <p className="form-hint">No completed appointment is waiting for a review. Completed appointments appear here once they have not been reviewed yet.</p>
+            <fieldset className="review-target-toggle">
+              <legend className="field-label">REVIEW FOR</legend>
+              <div className="review-target-options">
+                <label>
+                  <input
+                    type="radio"
+                    name="review-target"
+                    checked={targetType === 'appointment'}
+                    disabled={busy || Boolean(createdReviewId)}
+                    onChange={() => setTargetType('appointment')}
+                  /> Completed appointment
+                </label>
+                <label>
+                  <input
+                    type="radio"
+                    name="review-target"
+                    checked={targetType === 'service'}
+                    disabled={busy || Boolean(createdReviewId)}
+                    onChange={() => setTargetType('service')}
+                  /> Service (no appointment needed)
+                </label>
+              </div>
+            </fieldset>
+
+            {targetType === 'appointment' ? (
+              <>
+                <label className="field-label">APPOINTMENT
+                  <select
+                    className="modal-input"
+                    value={appointmentId}
+                    disabled={appointmentsLoading || busy || Boolean(createdReviewId)}
+                    onChange={(event) => handleAppointmentChange(event.target.value)}
+                    aria-label="Completed appointment to review"
+                  >
+                    <option value="">{appointmentsLoading ? 'Loading completed appointments…' : 'Choose a completed appointment…'}</option>
+                    {eligibleAppointments.map((appointment) => (
+                      <option key={appointment.id} value={appointment.id}>
+                        {appointment.code} — {appointment.customerName ?? 'Customer'} — {appointment.serviceNames} — {appointment.appointmentDate}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                {!appointmentsLoading && eligibleAppointments.length === 0 && !createdReviewId && (
+                  <p className="form-hint">No completed appointment is waiting for a review. Switch to a service review if there is no booking to attach this review to.</p>
+                )}
+              </>
+            ) : (
+              <label className="field-label">SERVICE
+                <select
+                  className="modal-input"
+                  value={serviceId}
+                  disabled={busy || Boolean(createdReviewId)}
+                  onChange={(event) => setServiceId(event.target.value)}
+                  aria-label="Service to review"
+                >
+                  <option value="">Choose a service…</option>
+                  {serviceOptions.map((service) => (
+                    <option key={service.id} value={service.id}>
+                      {service.name}{service.categoryName ? ` — ${service.categoryName}` : ''}
+                    </option>
+                  ))}
+                </select>
+              </label>
             )}
 
             <label className="field-label">CUSTOMER NAME
@@ -323,7 +388,7 @@ export function ReviewManagementPage() {
                 aria-label="Customer name"
               />
             </label>
-            <small className="form-hint">This is the name visitors see on the review instead of a generic label. It pre-fills from the booking and can be corrected.</small>
+            <small className="form-hint">This is the name visitors see on the review instead of a generic label. For appointment reviews it pre-fills from the booking and can be corrected.</small>
 
             <div className="review-ratings-grid">
               {RATING_FIELDS.map((field) => (
@@ -419,7 +484,7 @@ export function ReviewManagementPage() {
               <article key={review.id} className="shop-review-item">
                 <div className="review-head">
                   <strong>
-                    {review.appointment?.services?.map((service) => service.serviceName).filter(Boolean).join(', ') || 'Salon appointment'}
+                    {review.service?.name || review.appointment?.services?.map((service) => service.serviceName).filter(Boolean).join(', ') || 'Salon appointment'}
                   </strong>
                   <span>{review.customerName || 'Verified customer'} · {formatReviewDate(review.createdAt)}{review.appointment?.appointmentCode ? ` · ${review.appointment.appointmentCode}` : ''}</span>
                 </div>
