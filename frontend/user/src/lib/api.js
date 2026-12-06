@@ -5,7 +5,10 @@
 
 import { noteFailure, noteResponse } from './outage.js'
 
-const BASE = (import.meta.env.VITE_API_URL || 'http://localhost:3000').replace(/\/+$/, '')
+// Dev defaults to the local backend; production builds use same-origin
+// relative calls so the Vercel /api rewrite (frontend/vercel.json) routes
+// them to the deployed API and the CSP `connect-src 'self'` allows it.
+const BASE = (import.meta.env.VITE_API_URL || (import.meta.env.PROD ? '' : 'http://localhost:3000')).replace(/\/+$/, '')
 const HINT_KEY = 'royalty-auth-hint'
 
 let memoryToken = null

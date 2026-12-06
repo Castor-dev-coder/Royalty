@@ -12,8 +12,9 @@
 // anything the user is typing stay exactly as they are.
 
 // Keep in step with api.js (duplicated on purpose: this module must not
-// import the request layer it feeds back into).
-const BASE = (import.meta.env.VITE_API_URL || 'http://localhost:3000').replace(/\/+$/, '')
+// import the request layer it feeds back into). Production builds use
+// same-origin relative calls (see api.js).
+const BASE = (import.meta.env.VITE_API_URL || (import.meta.env.PROD ? '' : 'http://localhost:3000')).replace(/\/+$/, '')
 const HEALTH_PATH = '/health'
 const HEALTH_TIMEOUT_MS = 5000
 
