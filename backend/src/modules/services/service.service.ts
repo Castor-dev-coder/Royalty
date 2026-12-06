@@ -2,6 +2,9 @@ import { db } from '../../prisma/db.js';
 import { NotFoundError, ForbiddenError, ConflictError, BadRequestError } from '../../errors/index.js';
 import { generateAuditLog } from '../../utils/audit.js';
 import { pgNumeric, pgVarchar } from '../../prisma/contract-compat.js';
+import { groupServicePhotos, listServicePhotos, type ServicePhotoInfo } from '../images/images.service.js';
+
+export type { ServicePhotoInfo };
 
 // Decimal serialization for JSON responses
 function serializeDecimal(value: unknown): number {
@@ -30,6 +33,10 @@ export interface ServiceInfo {
   categoryName: string;
   name: string;
   description: string | null;
+  /** Legacy primary image URL (mirrors the first uploaded photo). */
+  imageUrl: string | null;
+  /** Uploaded gallery photos (at most ten), lowest position first. */
+  images: ServicePhotoInfo[];
   price: number;
   durationMinutes: number;
   isActive: boolean;
@@ -175,7 +182,7 @@ export class ServiceService {
     }
     const categoryName = category ? category.name : 'Unknown';
 
-    return this.mapServiceWithCategory(service, categoryName);
+    return this.mapServiceWithCategory(service, categoryName, await listServicePhotos(service.id));
   }
 
   /** List all services with category info */
@@ -188,16 +195,18 @@ export class ServiceService {
       ? await db.orm.public.Service.where({ isActive: true }).orderBy((s) => s.name.asc()).all()
       : await db.orm.public.Service.orderBy((s) => s.name.asc()).all();
 
-    // One categories fetch for the whole list instead of a query per service.
+    // One categories fetch for the whole list instead of a query per service,
+    // and one batched fetch for every service's uploaded photos.
     const categories = await db.orm.public.ServiceCategory.all();
     const categoryById = new Map(categories.map((category) => [String(category.id), category]));
+    const photosByServiceId = await this.loadPhotosByServiceId();
 
     const result: ServiceInfo[] = [];
     for (const service of services) {
       const category = categoryById.get(String(service.categoryId));
       if (requestingRole === 'CUSTOMER' && !category?.isActive) continue;
       const categoryName = category ? category.name : 'Unknown';
-      result.push(this.mapServiceWithCategory(service, categoryName));
+      result.push(this.mapServiceWithCategory(service, categoryName, photosByServiceId.get(String(service.id)) ?? []));
     }
 
     return result;
@@ -364,7 +373,7 @@ export class ServiceService {
       },
     });
 
-    return this.mapServiceWithCategory(updated, categoryName);
+    return this.mapServiceWithCategory(updated, categoryName, await listServicePhotos(updated.id));
   }
 
   // ============================================================
@@ -451,11 +460,12 @@ export class ServiceService {
       if (category) categoryNameById.set(categoryId, String(category.name));
     });
 
+    const photosByServiceId = await this.loadPhotosByServiceId();
     const result: ServiceInfo[] = [];
     for (const assignment of assignments) {
       const service = serviceById.get(String(assignment.serviceId));
       if (service) {
-        result.push(this.mapServiceWithCategory(service, categoryNameById.get(String(service.categoryId)) ?? 'Unknown'));
+        result.push(this.mapServiceWithCategory(service, categoryNameById.get(String(service.categoryId)) ?? 'Unknown', photosByServiceId.get(String(service.id)) ?? []));
       }
     }
 
@@ -572,19 +582,30 @@ export class ServiceService {
     };
   }
 
+  /** Every uploaded service photo in one fetch, grouped by service. */
+  private static async loadPhotosByServiceId(): Promise<Map<string, ServicePhotoInfo[]>> {
+    const model = (db.orm.public as unknown as Record<string, unknown>).ServicePhoto as
+      | { all: () => Promise<Array<Record<string, unknown>>> }
+      | undefined;
+    if (!model || typeof model.all !== 'function') return new Map();
+    return groupServicePhotos(await model.all());
+  }
+
   private static mapServiceWithCategory(
     service: {
       id: string;
       categoryId: string;
       name: string;
       description: string | null;
+      imageUrl?: string | null;
       price: unknown;
       durationMinutes: number;
       isActive: boolean;
       createdAt: Date;
       updatedAt: Date;
     },
-    categoryName: string
+    categoryName: string,
+    images: ServicePhotoInfo[] = []
   ): ServiceInfo {
     return {
       id: service.id,
@@ -592,6 +613,8 @@ export class ServiceService {
       categoryName,
       name: service.name,
       description: service.description,
+      imageUrl: service.imageUrl ?? images[0]?.url ?? null,
+      images,
       price: serializeDecimal(service.price),
       durationMinutes: service.durationMinutes,
       isActive: service.isActive,
@@ -606,18 +629,22 @@ export class ServiceService {
       categoryId: string;
       name: string;
       description: string | null;
+      imageUrl?: string | null;
       price: unknown;
       durationMinutes: number;
       isActive: boolean;
       createdAt: Date;
       updatedAt: Date;
-    }
+    },
+    images: ServicePhotoInfo[] = []
   ): Omit<ServiceInfo, 'categoryName'> {
     return {
       id: service.id,
       categoryId: service.categoryId,
       name: service.name,
       description: service.description,
+      imageUrl: service.imageUrl ?? images[0]?.url ?? null,
+      images,
       price: serializeDecimal(service.price),
       durationMinutes: service.durationMinutes,
       isActive: service.isActive,

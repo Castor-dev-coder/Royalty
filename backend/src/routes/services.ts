@@ -19,7 +19,7 @@ import {
 } from '../modules/services/service.controller.js';
 import express from 'express';
 import { rateLimit } from '../middleware/rateLimit.js';
-import { uploadServiceImageController } from '../modules/images/images.controller.js';
+import { listServicePhotosController, removeServicePhotoController, uploadServiceImageController, uploadServicePhotoController } from '../modules/images/images.controller.js';
 import {
   createServiceCategorySchema,
   updateServiceCategorySchema,
@@ -38,6 +38,8 @@ servicesRouter.get('/categories', varyOnAuthorization, optionalAuthenticate, pub
 servicesRouter.get('/categories/:id', varyOnAuthorization, optionalAuthenticate, publicCacheMiddleware, getCategoryController);
 servicesRouter.get('/', varyOnAuthorization, optionalAuthenticate, publicCacheMiddleware, listServicesController);
 servicesRouter.get('/:id', varyOnAuthorization, optionalAuthenticate, publicCacheMiddleware, getServiceController);
+// A service's uploaded photo gallery (also rides along on service payloads).
+servicesRouter.get('/:id/images', varyOnAuthorization, optionalAuthenticate, publicCacheMiddleware, listServicePhotosController);
 
 servicesRouter.use(authenticate);
 
@@ -56,9 +58,15 @@ servicesRouter.post('/', requireRole('ADMIN', 'MANAGER'), validateRequest(create
 servicesRouter.patch('/:id', requireRole('ADMIN', 'MANAGER'), validateRequest(updateServiceSchema), updateServiceController);
 
 // POST /services/:id/image - replace the service image (ADMIN/MANAGER,
-// rate-limited, raw PNG/JPG body; magic bytes are checked server-side).
+// rate-limited, raw image body; magic bytes are checked server-side.)
 servicesRouter.post('/:id/image', requireRole('ADMIN', 'MANAGER'), rateLimit({ max: 10 }),
-  express.raw({ type: ['image/png', 'image/jpeg'], limit: '10mb' }), uploadServiceImageController);
+  express.raw({ type: () => true, limit: '10mb' }), uploadServiceImageController);
+
+// Service photo writes: up to ten uploaded photos per service. Writes are
+// ADMIN/MANAGER only and go through the shared compression pipeline.
+servicesRouter.post('/:id/images', requireRole('ADMIN', 'MANAGER'), rateLimit({ max: 30, windowMs: 60 * 1000 }),
+  express.raw({ type: () => true, limit: '10mb' }), uploadServicePhotoController);
+servicesRouter.delete('/:id/images/:photoId', requireRole('ADMIN', 'MANAGER'), removeServicePhotoController);
 
 // ============================================================
 // Staff-Service Assignments

@@ -59,7 +59,7 @@ before(async () => {
     public: new Proxy({}, {
       get: (_target, prop: string) =>
         prop === 'Service' ? { where: fakeWhere('Service'), orderBy: () => ({ all: () => SERVICES }) }
-          : prop === 'ServiceCategory' ? { where: fakeWhere('ServiceCategory') }
+          : prop === 'ServiceCategory' ? { where: fakeWhere('ServiceCategory'), all: async () => [CATEGORY] }
             : fakeWhere('Service'),
     }),
   };

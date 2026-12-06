@@ -207,6 +207,7 @@ namespace public {
     updatedAt           Timestamptz           @default(now()) @map("updated_at")
     appointmentServices AppointmentService[]
     staffServices       StaffService[]
+    servicePhotos       ServicePhoto[]
     category            ServiceCategory     @relation(fields: [categoryId], references: [id], onDelete: Restrict, map: "fk_service_category")
 
     @@index([isActive], map: "idx_services_active")
@@ -375,7 +376,7 @@ namespace public {
     review      Review    @relation(fields: [reviewId], references: [id], onDelete: Cascade, map: "fk_review_photo_review")
 
     @@unique([reviewId, position], map: "review_photos_review_position_key")
-    @@check(expression: "((\"position\" >= 1) AND (\"position\" <= 3))", map: "review_photo_position_range")
+    @@check(expression: "((\"position\" >= 1) AND (\"position\" <= 5))", map: "review_photo_position_range")
     @@rls
     @@map("review_photos")
   }
@@ -512,11 +513,21 @@ namespace public {
     @@map("staff_attendance")
   }
 
+  // Up to ten uploaded photos per service, ordered by position. The legacy
+  // single services.image_url column mirrors position 1 for older readers.
+  model ServicePhoto {
+    id          Uuid      @id(map: "service_photos_pkey") @default(sql`gen_random_uuid()`)
+    serviceId   Uuid      @map("service_id")
+    position    SmallInt
+    storagePath VarChar(500) @map("storage_path")
+    url         VarChar(500)
+    createdAt   Timestamptz @default(now()) @map("created_at")
+    service     Service   @relation(fields: [serviceId], references: [id], onDelete: Cascade, map: "fk_service_photo_service")
 
-
-
-
-
-
-
+    @@unique([serviceId, position], map: "service_photos_service_position_key")
+    @@check(expression: "((\"position\" >= 1) AND (\"position\" <= 10))", map: "service_photo_position_range")
+    @@index([serviceId], map: "idx_service_photos_service_id")
+    @@rls
+    @@map("service_photos")
+  }
 }

@@ -56,6 +56,10 @@
       "model": "ServiceCategory",
       "namespace": "public"
     },
+    "service_photos": {
+      "model": "ServicePhoto",
+      "namespace": "public"
+    },
     "services": {
       "model": "Service",
       "namespace": "public"
@@ -2006,6 +2010,21 @@
                   "namespace": "public"
                 }
               },
+              "servicePhotos": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "serviceId"
+                  ]
+                },
+                "to": {
+                  "model": "ServicePhoto",
+                  "namespace": "public"
+                }
+              },
               "staffServices": {
                 "cardinality": "1:N",
                 "on": {
@@ -2152,6 +2171,100 @@
               },
               "namespaceId": "public",
               "table": "service_categories"
+            }
+          },
+          "ServicePhoto": {
+            "fields": {
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "position": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int2@1",
+                  "kind": "scalar"
+                }
+              },
+              "serviceId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "storagePath": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sql/varchar@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "length": 500
+                  }
+                }
+              },
+              "url": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sql/varchar@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "length": 500
+                  }
+                }
+              }
+            },
+            "relations": {
+              "service": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "serviceId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Service",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "createdAt": {
+                  "column": "created_at"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "position": {
+                  "column": "position"
+                },
+                "serviceId": {
+                  "column": "service_id"
+                },
+                "storagePath": {
+                  "column": "storage_path"
+                },
+                "url": {
+                  "column": "url"
+                }
+              },
+              "namespaceId": "public",
+              "table": "service_photos"
             }
           },
           "Staff": {
@@ -3006,6 +3119,11 @@
               "kind": "rls",
               "namespaceId": "public",
               "tableName": "service_categories"
+            },
+            "service_photos": {
+              "kind": "rls",
+              "namespaceId": "public",
+              "tableName": "service_photos"
             },
             "services": {
               "kind": "rls",
@@ -4250,7 +4368,7 @@
             "review_photos": {
               "checks": [
                 {
-                  "expression": "((\"position\" >= 1) AND (\"position\" <= 3))",
+                  "expression": "((\"position\" >= 1) AND (\"position\" <= 5))",
                   "name": "review_photo_position_range"
                 }
               ],
@@ -4770,6 +4888,104 @@
                     "name"
                   ],
                   "name": "service_categories_name_key"
+                }
+              ]
+            },
+            "service_photos": {
+              "checks": [
+                {
+                  "expression": "((\"position\" >= 1) AND (\"position\" <= 10))",
+                  "name": "service_photo_position_range"
+                }
+              ],
+              "columns": {
+                "created_at": {
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nativeType": "timestamptz",
+                  "nullable": false
+                },
+                "id": {
+                  "codecId": "pg/uuid@1",
+                  "default": {
+                    "expression": "gen_random_uuid()",
+                    "kind": "function"
+                  },
+                  "nativeType": "uuid",
+                  "nullable": false
+                },
+                "position": {
+                  "codecId": "pg/int2@1",
+                  "nativeType": "int2",
+                  "nullable": false
+                },
+                "service_id": {
+                  "codecId": "pg/uuid@1",
+                  "nativeType": "uuid",
+                  "nullable": false
+                },
+                "storage_path": {
+                  "codecId": "sql/varchar@1",
+                  "nativeType": "character varying",
+                  "nullable": false,
+                  "typeParams": {
+                    "length": 500
+                  }
+                },
+                "url": {
+                  "codecId": "sql/varchar@1",
+                  "nativeType": "character varying",
+                  "nullable": false,
+                  "typeParams": {
+                    "length": 500
+                  }
+                }
+              },
+              "foreignKeys": [
+                {
+                  "name": "fk_service_photo_service",
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "service_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "service_photos"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "services"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "service_id"
+                  ],
+                  "name": "idx_service_photos_service_id",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ],
+                "name": "service_photos_pkey"
+              },
+              "uniques": [
+                {
+                  "columns": [
+                    "service_id",
+                    "position"
+                  ],
+                  "name": "service_photos_service_position_key"
                 }
               ]
             },
@@ -5600,7 +5816,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "dd7cc65afaedd614c250be11a053264a7b74d9e1450a9c2a9917cd8163514a2e"
+    "storageHash": "e95115496f02f6aa097a770e36bb8cc4641aad1134daa2e6f41da301a67b4a72"
   },
   "capabilities": {
     "postgres": {

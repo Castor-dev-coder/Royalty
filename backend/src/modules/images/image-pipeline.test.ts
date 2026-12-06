@@ -74,16 +74,47 @@ test('SVG is rejected', async () => {
   await assert.rejects(() => processUpload(svg), /SVG files are not allowed/);
 });
 
-test('WebP is rejected', async () => {
-  const webp = Buffer.concat([Buffer.from('RIFF'), Buffer.alloc(4), Buffer.from('WEBP'), Buffer.alloc(64)]);
-  await assert.rejects(() => processUpload(webp), /WebP files are not allowed/);
+test('a real WebP is accepted and re-encoded as a compressed JPEG', async () => {
+  const webp = await sharp({ create: { width: 200, height: 120, channels: 3, background: '#7a5c2e' } })
+    .webp()
+    .toBuffer();
+  const processed = await processUpload(webp);
+  assert.equal(processed.format, 'jpeg');
+  assert.equal(processed.contentType, 'image/jpeg');
+  assert.equal((await sharp(processed.buffer).metadata()).format, 'jpeg');
+  assert.ok(processed.buffer.length <= MAX_OUTPUT_BYTES);
 });
 
-test('GIF and HEIC are rejected', async () => {
-  const gif = Buffer.concat([Buffer.from('GIF89a'), Buffer.alloc(64)]);
-  await assert.rejects(() => processUpload(gif), /GIF files are not allowed/);
+test('GIF and TIFF inputs are accepted and re-encoded as JPEG', async () => {
+  const gif = await sharp({ create: { width: 120, height: 80, channels: 3, background: '#334155' } })
+    .gif()
+    .toBuffer();
+  const gifOut = await processUpload(gif);
+  assert.equal(gifOut.format, 'jpeg');
+
+  const tiff = await sharp({ create: { width: 120, height: 80, channels: 3, background: '#5b4a2f' } })
+    .tiff()
+    .toBuffer();
+  const tiffOut = await processUpload(tiff);
+  assert.equal(tiffOut.format, 'jpeg');
+});
+
+test('sniffing names WebP, GIF, TIFF and AVIF by their bytes', () => {
+  const webpHead = Buffer.concat([Buffer.from('RIFF'), Buffer.alloc(4), Buffer.from('WEBP')]);
+  assert.equal(sniffImageFormat(webpHead), 'webp');
+  assert.equal(sniffImageFormat(Buffer.from('GIF89a')), 'gif');
+  assert.equal(sniffImageFormat(Buffer.from([0x49, 0x49, 0x2a, 0x00])), 'tiff');
+  assert.equal(sniffImageFormat(Buffer.from([0x4d, 0x4d, 0x00, 0x2a])), 'tiff');
+  const avifHead = Buffer.concat([Buffer.alloc(4), Buffer.from('ftypavif')]);
+  assert.equal(sniffImageFormat(avifHead), 'avif');
+});
+
+test('HEIC and videos are rejected with guidance', async () => {
   const heic = Buffer.concat([Buffer.alloc(4), Buffer.from('ftypheic'), Buffer.alloc(64)]);
-  await assert.rejects(() => processUpload(heic), /HEIC files are not allowed/);
+  await assert.rejects(() => processUpload(heic), /HEIC files are not supported/);
+  // An MP4-shaped ftyp box (isom brand) must never pass as an image.
+  const mp4 = Buffer.concat([Buffer.alloc(4), Buffer.from('ftypisom'), Buffer.alloc(64)]);
+  await assert.rejects(() => processUpload(mp4), /Videos and unsupported files are not allowed/);
 });
 
 test('uploads above 10 MB fail with a clear message', async () => {

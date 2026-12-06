@@ -15,7 +15,7 @@ reviewsRouter.get('/', publicCacheMiddleware, validateQuery(reviewListQuerySchem
 reviewsRouter.post(
   '/:id/photos',
   authenticate,
-  requireRole('CUSTOMER'),
+  requireRole('CUSTOMER', 'ADMIN', 'MANAGER'),
   rateLimit({ max: 10, windowMs: 60 * 60 * 1000 }),
   express.raw({ type: () => true, limit: '10mb' }),
   uploadReviewPhotoController,
@@ -27,4 +27,4 @@ reviewsRouter.patch(
   validateRequest(setReviewPhotoHiddenSchema),
   setReviewPhotoHiddenController,
 );
-reviewsRouter.post('/', authenticate, requireRole('CUSTOMER'), validateRequest(createReviewSchema), createReviewController);
+reviewsRouter.post('/', authenticate, requireRole('CUSTOMER', 'ADMIN', 'MANAGER'), validateRequest(createReviewSchema), createReviewController);

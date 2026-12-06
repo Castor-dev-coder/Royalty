@@ -25,9 +25,9 @@ staffRouter.get('/eligible', requireRole('CUSTOMER'), validateQuery(eligibleStaf
 staffRouter.get('/', requireRole('ADMIN', 'MANAGER'), listStaffController);
 
 // POST /staff/:id/photo - replace a staff photo (ADMIN/MANAGER, rate-limited,
-// raw PNG/JPG body; magic bytes are checked server-side).
+// raw image body; magic bytes are checked server-side).
 staffRouter.post('/:id/photo', requireRole('ADMIN', 'MANAGER'), rateLimit({ max: 10 }),
-  express.raw({ type: ['image/png', 'image/jpeg'], limit: '10mb' }), uploadStaffPhotoController);
+  express.raw({ type: () => true, limit: '10mb' }), uploadStaffPhotoController);
 
 // GET /staff/me - Get own staff profile
 staffRouter.get('/me', getMyStaffController);

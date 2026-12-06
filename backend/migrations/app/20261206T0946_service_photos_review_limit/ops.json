@@ -1,0 +1,287 @@
+[
+  {
+    "id": "dropCheckConstraint.review_photos.review_photo_position_range",
+    "label": "Drop check constraint \"review_photo_position_range\" on \"review_photos\"",
+    "operationClass": "destructive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "checkConstraint",
+        "name": "review_photo_position_range",
+        "table": "review_photos"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"review_photo_position_range\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "review_photo_position_range",
+          "public",
+          "\"public\".\"review_photos\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop check constraint \"review_photo_position_range\"",
+        "sql": "ALTER TABLE \"public\".\"review_photos\" DROP CONSTRAINT \"review_photo_position_range\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"review_photo_position_range\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "review_photo_position_range",
+          "public",
+          "\"public\".\"review_photos\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "checkConstraint.review_photos.review_photo_position_range",
+    "label": "Add check constraint \"review_photo_position_range\" on \"review_photos\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "checkConstraint",
+        "name": "review_photo_position_range",
+        "table": "review_photos"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"review_photo_position_range\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "review_photo_position_range",
+          "public",
+          "\"public\".\"review_photos\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add check constraint \"review_photo_position_range\"",
+        "sql": "ALTER TABLE \"public\".\"review_photos\" ADD CONSTRAINT \"review_photo_position_range\" CHECK (((position >= 1) AND (position <= 5)))"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"review_photo_position_range\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "review_photo_position_range",
+          "public",
+          "\"public\".\"review_photos\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "table.service_photos",
+    "label": "Create table \"service_photos\"",
+    "summary": "Creates table \"service_photos\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "service_photos"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"service_photos\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"service_photos\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"service_photos\"",
+        "sql": "CREATE TABLE \"public\".\"service_photos\" (\n  \"created_at\" timestamptz DEFAULT (now()) NOT NULL,\n  \"id\" uuid DEFAULT (gen_random_uuid()) NOT NULL,\n  \"position\" int2 NOT NULL,\n  \"service_id\" uuid NOT NULL,\n  \"storage_path\" character varying(500) NOT NULL,\n  \"url\" character varying(500) NOT NULL,\n  CONSTRAINT \"service_photos_pkey\" PRIMARY KEY (\"id\"),\n  CONSTRAINT \"service_photo_position_range\" CHECK (((position >= 1) AND (position <= 10)))\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"service_photos\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"service_photos\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.service_photos.service_photos_service_position_key",
+    "label": "Add unique constraint on \"service_photos\" (service_id, position)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "service_photos_service_position_key",
+        "table": "service_photos"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"service_photos_service_position_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "service_photos_service_position_key",
+          "public",
+          "\"public\".\"service_photos\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"service_photos_service_position_key\"",
+        "sql": "ALTER TABLE \"public\".\"service_photos\" ADD CONSTRAINT \"service_photos_service_position_key\" UNIQUE (\"service_id\", \"position\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"service_photos_service_position_key\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "service_photos_service_position_key",
+          "public",
+          "\"public\".\"service_photos\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.service_photos.idx_service_photos_service_id",
+    "label": "Create index \"idx_service_photos_service_id\" on \"service_photos\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "idx_service_photos_service_id",
+        "table": "service_photos"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"idx_service_photos_service_id\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"idx_service_photos_service_id\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"idx_service_photos_service_id\"",
+        "sql": "CREATE INDEX \"idx_service_photos_service_id\" ON \"public\".\"service_photos\" (\"service_id\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"idx_service_photos_service_id\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"idx_service_photos_service_id\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.service_photos.fk_service_photo_service",
+    "label": "Add foreign key \"fk_service_photo_service\" on \"service_photos\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "fk_service_photo_service",
+        "table": "service_photos"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"fk_service_photo_service\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "fk_service_photo_service",
+          "public",
+          "\"public\".\"service_photos\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"fk_service_photo_service\"",
+        "sql": "ALTER TABLE \"public\".\"service_photos\"\nADD CONSTRAINT \"fk_service_photo_service\"\nFOREIGN KEY (\"service_id\")\nREFERENCES \"public\".\"services\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"fk_service_photo_service\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "fk_service_photo_service",
+          "public",
+          "\"public\".\"service_photos\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "rowLevelSecurity.public.service_photos",
+    "label": "Enable row-level security on \"service_photos\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "rowLevelSecurity",
+        "name": "service_photos"
+      }
+    },
+    "precheck": [
+      {
+        "description": "check RLS is not already enabled on \"service_photos\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND NOT (\"c\".\"relrowsecurity\"))) AS \"result\"",
+        "params": [
+          "public",
+          "service_photos"
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "enable row-level security on \"service_photos\"",
+        "sql": "ALTER TABLE \"public\".\"service_photos\" ENABLE ROW LEVEL SECURITY"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify row-level security is enabled on \"service_photos\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"c\".\"relrowsecurity\")) AS \"result\"",
+        "params": [
+          "public",
+          "service_photos"
+        ]
+      }
+    ]
+  }
+]

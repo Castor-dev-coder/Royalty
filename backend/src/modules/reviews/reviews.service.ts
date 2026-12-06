@@ -71,17 +71,27 @@ function isUniqueViolation(error: unknown): boolean {
 import { ReviewPhotosService } from './photos.service.js'
 
 export class ReviewsService {
-  static async create(input: CreateReviewInput, requestingAccountId: string): Promise<ReviewInfo> {
-    const customer = await db.orm.public.Customer.where({ accountId: requestingAccountId }).first();
-    if (!customer) throw new NotFoundError('No customer profile found for this account');
-
+  static async create(input: CreateReviewInput, requestingAccountId: string, role = 'CUSTOMER'): Promise<ReviewInfo> {
     const appointment = await db.orm.public.Appointment.where({ id: input.appointmentId }).first();
     if (!appointment) throw new NotFoundError('Appointment not found');
+
+    // Shop-side reviews: ADMIN/MANAGER accounts have no customer profile, so
+    // they review on behalf of the appointment's customer. Customers keep
+    // the ownership check below.
+    const isShopReview = role === 'ADMIN' || role === 'MANAGER';
+    let callerCustomerId: string;
+    if (isShopReview) {
+      callerCustomerId = String(appointment.customerId);
+    } else {
+      const customer = await db.orm.public.Customer.where({ accountId: requestingAccountId }).first();
+      if (!customer) throw new NotFoundError('No customer profile found for this account');
+      callerCustomerId = String(customer.id);
+    }
 
     const existing = await db.orm.public.Review.where({ appointmentId: appointment.id }).first();
     const eligibility = getReviewEligibility({
       appointmentStatus: appointment.status,
-      callerCustomerId: customer.id,
+      callerCustomerId,
       appointmentOwnerId: appointment.customerId,
       existingReview: existing,
     });
@@ -97,7 +107,7 @@ export class ReviewsService {
       review = await db.transaction(async (tx) => {
         const created = await tx.orm.public.Review.create({
           appointmentId: appointment.id,
-          customerId: customer.id,
+          customerId: String(appointment.customerId),
           // DEPRECATED (G-07): legacy overall kept for compatibility with the
           // non-null reviews.rating column — Math.round of the four-rating average.
           rating: legacyOverallRating(input.ratings),

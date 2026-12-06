@@ -115,8 +115,8 @@ Duplicate payment references and overpayments return `409`.
 | Method & path | Role | Notes |
 |---|---|---|
 | `GET /reviews` | public (cached) | Paginated gallery + rating aggregates |
-| `POST /reviews` | CUSTOMER | For completed appointments |
-| `POST /reviews/:id/photos` | CUSTOMER | Raw image body, 10/hour/account |
+| `POST /reviews` | CUSTOMER, ADMIN, MANAGER | Completed appointments only; ADMIN/MANAGER file shop-side reviews from the back office on behalf of the appointment's customer |
+| `POST /reviews/:id/photos` | CUSTOMER (owner), ADMIN, MANAGER | Raw image body, 10/hour/account, at most 5 photos per review |
 | `PATCH /reviews/:id/photos/:photoId` | ADMIN, MANAGER | Hide/unhide photo (dashboard moderation) |
 
 ## Images
@@ -125,3 +125,9 @@ Uploads are raw request bodies (magic-byte sniffed, size-limited) to
 Supabase Storage via `src/modules/images/`; reads use signed URLs for
 private buckets (payment proofs) and public/signed URLs for catalogue
 and staff photos per bucket policy. Rate limits apply on every upload.
+The shared pipeline accepts raster images (JPG/PNG kept, WebP/AVIF/GIF/
+TIFF re-encoded to JPEG, EXIF stripped, resized and compressed) and
+rejects videos, SVG, and HEIC. Service galleries hold at most 10 photos
+per service (`GET /services/:id/images` public;
+`POST`/`DELETE /services/:id/images[/:photoId]` ADMIN/MANAGER; the
+service payloads carry `images` plus the legacy primary `imageUrl`).

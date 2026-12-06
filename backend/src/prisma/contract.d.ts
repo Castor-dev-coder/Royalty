@@ -34,7 +34,7 @@ import type {
 } from '@prisma/orm-postgres/contract/types';
 
 export type StorageHash =
-  StorageHashBase<'dd7cc65afaedd614c250be11a053264a7b74d9e1450a9c2a9917cd8163514a2e'>;
+  StorageHashBase<'e95115496f02f6aa097a770e36bb8cc4641aad1134daa2e6f41da301a67b4a72'>;
 export type ExecutionHash = ExecutionHashBase<string>;
 export type ProfileHash =
   ProfileHashBase<'3916f444a8a17ad749191acf9e08dad97d1a327b88c2f1d45d12f240296aa8b2'>;
@@ -400,6 +400,14 @@ export type FieldOutputTypes = {
       readonly name: Varchar<100>;
       readonly updatedAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
     };
+    readonly ServicePhoto: {
+      readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
+      readonly id: CodecTypes['pg/uuid@1']['output'];
+      readonly position: CodecTypes['pg/int2@1']['output'];
+      readonly serviceId: CodecTypes['pg/uuid@1']['output'];
+      readonly storagePath: Varchar<500>;
+      readonly url: Varchar<500>;
+    };
     readonly Staff: {
       readonly accountId: CodecTypes['pg/uuid@1']['output'];
       readonly bio: CodecTypes['pg/text@1']['output'] | null;
@@ -602,6 +610,14 @@ export type FieldInputTypes = {
       readonly name: CodecTypes['sql/varchar@1']['input'];
       readonly updatedAt: CodecTypes['pg/timestamptz-temporal@1']['input'];
     };
+    readonly ServicePhoto: {
+      readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['input'];
+      readonly id: CodecTypes['pg/uuid@1']['input'];
+      readonly position: CodecTypes['pg/int2@1']['input'];
+      readonly serviceId: CodecTypes['pg/uuid@1']['input'];
+      readonly storagePath: CodecTypes['sql/varchar@1']['input'];
+      readonly url: CodecTypes['sql/varchar@1']['input'];
+    };
     readonly Staff: {
       readonly accountId: CodecTypes['pg/uuid@1']['input'];
       readonly bio: CodecTypes['pg/text@1']['input'] | null;
@@ -791,6 +807,14 @@ export type StorageColumnTypes = {
       readonly is_active: CodecTypes['pg/bool@1']['output'];
       readonly name: Varchar<100>;
       readonly updated_at: CodecTypes['pg/timestamptz-temporal@1']['output'];
+    };
+    readonly service_photos: {
+      readonly created_at: CodecTypes['pg/timestamptz-temporal@1']['output'];
+      readonly id: CodecTypes['pg/uuid@1']['output'];
+      readonly position: CodecTypes['pg/int2@1']['output'];
+      readonly service_id: CodecTypes['pg/uuid@1']['output'];
+      readonly storage_path: Varchar<500>;
+      readonly url: Varchar<500>;
     };
     readonly services: {
       readonly category_id: CodecTypes['pg/uuid@1']['output'];
@@ -993,6 +1017,14 @@ export type StorageColumnInputTypes = {
       readonly is_active: CodecTypes['pg/bool@1']['input'];
       readonly name: CodecTypes['sql/varchar@1']['input'];
       readonly updated_at: CodecTypes['pg/timestamptz-temporal@1']['input'];
+    };
+    readonly service_photos: {
+      readonly created_at: CodecTypes['pg/timestamptz-temporal@1']['input'];
+      readonly id: CodecTypes['pg/uuid@1']['input'];
+      readonly position: CodecTypes['pg/int2@1']['input'];
+      readonly service_id: CodecTypes['pg/uuid@1']['input'];
+      readonly storage_path: CodecTypes['sql/varchar@1']['input'];
+      readonly url: CodecTypes['sql/varchar@1']['input'];
     };
     readonly services: {
       readonly category_id: CodecTypes['pg/uuid@1']['input'];
@@ -1252,8 +1284,10 @@ export namespace Models {
     updatedAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
     appointmentServices: public_AppointmentService[];
     category: public_ServiceCategory;
+    servicePhotos: public_ServicePhoto[];
     staffServices: public_StaffService[];
-    readonly [RelationKeys]?: 'appointmentServices' | 'category' | 'staffServices';
+    readonly [RelationKeys]?:
+      'appointmentServices' | 'category' | 'servicePhotos' | 'staffServices';
   };
   export type public_ServiceCategory = {
     createdAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
@@ -1264,6 +1298,16 @@ export namespace Models {
     services: public_Service[];
     staffCategories: public_StaffCategory[];
     readonly [RelationKeys]?: 'services' | 'staffCategories';
+  };
+  export type public_ServicePhoto = {
+    createdAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
+    id: CodecTypes['pg/uuid@1']['output'];
+    position: CodecTypes['pg/int2@1']['output'];
+    serviceId: CodecTypes['pg/uuid@1']['output'];
+    storagePath: Varchar<500>;
+    url: Varchar<500>;
+    service: public_Service;
+    readonly [RelationKeys]?: 'service';
   };
   export type public_Staff = {
     accountId: CodecTypes['pg/uuid@1']['output'];
@@ -1356,6 +1400,7 @@ export declare const models: {
     ScheduleRequest: Models.public_ScheduleRequest;
     Service: Models.public_Service;
     ServiceCategory: Models.public_ServiceCategory;
+    ServicePhoto: Models.public_ServicePhoto;
     Staff: Models.public_Staff;
     StaffAttendance: Models.public_StaffAttendance;
     StaffCategory: Models.public_StaffCategory;
@@ -2632,6 +2677,79 @@ type ContractBase = Omit<
               indexes: readonly [];
               foreignKeys: readonly [];
             };
+            readonly service_photos: {
+              columns: {
+                readonly created_at: {
+                  readonly nativeType: 'timestamptz';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                };
+                readonly id: {
+                  readonly nativeType: 'uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'function';
+                    readonly expression: 'gen_random_uuid()';
+                  };
+                };
+                readonly position: {
+                  readonly nativeType: 'int2';
+                  readonly codecId: 'pg/int2@1';
+                  readonly nullable: false;
+                };
+                readonly service_id: {
+                  readonly nativeType: 'uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                };
+                readonly storage_path: {
+                  readonly nativeType: 'character varying';
+                  readonly codecId: 'sql/varchar@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly length: 500 };
+                };
+                readonly url: {
+                  readonly nativeType: 'character varying';
+                  readonly codecId: 'sql/varchar@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly length: 500 };
+                };
+              };
+              primaryKey: {
+                readonly columns: readonly ['id'];
+                readonly name: 'service_photos_pkey';
+              };
+              uniques: readonly [
+                {
+                  readonly columns: readonly ['service_id', 'position'];
+                  readonly name: 'service_photos_service_position_key';
+                },
+              ];
+              indexes: readonly [
+                {
+                  readonly name: 'idx_service_photos_service_id';
+                  readonly columns: readonly ['service_id'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'service_photos';
+                    readonly columns: readonly ['service_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'services';
+                    readonly columns: readonly ['id'];
+                  };
+                  readonly name: 'fk_service_photo_service';
+                },
+              ];
+            };
             readonly services: {
               columns: {
                 readonly category_id: {
@@ -3272,6 +3390,10 @@ type ContractBase = Omit<
     readonly service_categories: {
       readonly namespace: 'public' & NamespaceId;
       readonly model: 'ServiceCategory';
+    };
+    readonly service_photos: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'ServicePhoto';
     };
     readonly services: { readonly namespace: 'public' & NamespaceId; readonly model: 'Service' };
     readonly staff: { readonly namespace: 'public' & NamespaceId; readonly model: 'Staff' };
@@ -4622,6 +4744,17 @@ type ContractBase = Omit<
                   readonly targetFields: readonly ['id'];
                 };
               };
+              readonly servicePhotos: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'ServicePhoto';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['serviceId'];
+                };
+              };
               readonly staffServices: {
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
@@ -4717,6 +4850,71 @@ type ContractBase = Omit<
                 readonly isActive: { readonly column: 'is_active' };
                 readonly name: { readonly column: 'name' };
                 readonly updatedAt: { readonly column: 'updated_at' };
+              };
+            };
+          };
+          readonly ServicePhoto: {
+            readonly fields: {
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly position: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int2@1' };
+              };
+              readonly serviceId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly storagePath: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sql/varchar@1';
+                  readonly typeParams: { readonly length: 500 };
+                };
+              };
+              readonly url: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sql/varchar@1';
+                  readonly typeParams: { readonly length: 500 };
+                };
+              };
+            };
+            readonly relations: {
+              readonly service: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Service';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['serviceId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'service_photos';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly createdAt: { readonly column: 'created_at' };
+                readonly id: { readonly column: 'id' };
+                readonly position: { readonly column: 'position' };
+                readonly serviceId: { readonly column: 'service_id' };
+                readonly storagePath: { readonly column: 'storage_path' };
+                readonly url: { readonly column: 'url' };
               };
             };
           };

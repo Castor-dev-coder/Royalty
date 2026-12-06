@@ -91,17 +91,17 @@ test('valid PNG and JPG are accepted at the lowest free position', async () => {
   assert.equal(uploads.length, 2);
 });
 
-test('a fourth photo is rejected with 409 semantics', async () => {
+test('a sixth photo is rejected with 409 semantics', async () => {
   seed();
-  for (let i = 0; i < 3; i += 1) {
+  for (let i = 0; i < 5; i += 1) {
     await ReviewPhotosService.upload(REVIEW, CUSTOMER, 'CUSTOMER', await pngBytes(), fakeStorage);
   }
-  const fourth = await pngBytes();
+  const sixth = await pngBytes();
   await assert.rejects(
-    () => ReviewPhotosService.upload(REVIEW, CUSTOMER, 'CUSTOMER', fourth, fakeStorage),
-    /at most 3 photos/,
+    () => ReviewPhotosService.upload(REVIEW, CUSTOMER, 'CUSTOMER', sixth, fakeStorage),
+    /at most 5 photos/,
   );
-  assert.equal(uploads.length, 3, 'nothing uploaded for the rejected fourth');
+  assert.equal(uploads.length, 5, 'nothing uploaded for the rejected sixth');
 });
 
 test('another customer gets 404 (ownership is never leaked)', async () => {
@@ -122,17 +122,26 @@ test('staff are rejected', async () => {
   );
 });
 
+test('a WebP upload is accepted and stored through the compression pipeline', async () => {
+  seed();
+  const webp = await sharp({ create: { width: 32, height: 32, channels: 3, background: { r: 1, g: 2, b: 3 } } }).webp().toBuffer();
+  const out = await ReviewPhotosService.upload(REVIEW, CUSTOMER, 'ADMIN', webp, fakeStorage);
+  assert.equal(out.position, 1);
+  assert.equal(uploads.length, 1);
+  // WebP is re-encoded to JPEG by the shared pipeline, so the stored
+  // object is a .jpg even though the upload arrived as WebP.
+  assert.match(uploads[0]!, /\.jpg$/);
+});
+
 for (const [name, bytes] of [
   ['SVG named .png', Buffer.from('<svg xmlns="http://www.w3.org/2000/svg"><rect width="4" height="4"/></svg>')],
-  ['WebP named .png', null],
-  ['GIF named .png', Buffer.from('GIF89a\x01\x00\x01\x00\x00\x00\x00;')],
   ['MZ bytes named .png', Buffer.concat([Buffer.from('MZ\x90\x00\x03\x00\x00\x00'), Buffer.alloc(256, 0x41)])],
-] as Array<[string, Buffer | null]>) {
+  ['MP4 video named .png', Buffer.concat([Buffer.alloc(4), Buffer.from('ftypisom'), Buffer.alloc(256, 0x41)])],
+] as Array<[string, Buffer]>) {
   test(`${name} is rejected and nothing is stored`, async () => {
     seed();
-    const input = bytes ?? await sharp({ create: { width: 32, height: 32, channels: 3, background: { r: 1, g: 2, b: 3 } } }).webp().toBuffer();
     await assert.rejects(
-      () => ReviewPhotosService.upload(REVIEW, CUSTOMER, 'CUSTOMER', input, fakeStorage),
+      () => ReviewPhotosService.upload(REVIEW, CUSTOMER, 'CUSTOMER', bytes, fakeStorage),
       (error: unknown) => error instanceof ImageRejectedError,
     );
     assert.equal(uploads.length, 0);

@@ -15,7 +15,7 @@ function who(req: Request): { userId: string; role: string } {
 // public URLs are never stored; reads mint short-lived signed URLs instead.
 async function storeProof(buffer: Buffer): Promise<{ storagePath: string }> {
   if (!Buffer.isBuffer(buffer) || buffer.length === 0) {
-    throw new BadRequestError('Attach a payment proof image (PNG or JPG).')
+    throw new BadRequestError('Attach a payment proof image (JPG, PNG, WebP, AVIF, GIF or TIFF).')
   }
   if (buffer.length > MAX_UPLOAD_BYTES) {
     throw new BadRequestError('The image is too large (10 MB maximum).')
@@ -148,7 +148,7 @@ export async function uploadGcashQrController(req: Request, res: Response, next:
   try {
     const actor = who(req)
     const body = req.body as Buffer
-    if (!Buffer.isBuffer(body) || body.length === 0) throw new BadRequestError('Attach a QR image (PNG or JPG).')
+    if (!Buffer.isBuffer(body) || body.length === 0) throw new BadRequestError('Attach a QR image (JPG, PNG, WebP, AVIF, GIF or TIFF).')
     if (body.length > MAX_UPLOAD_BYTES) throw new BadRequestError('The image is too large (10 MB maximum).')
     const processed = await processUpload(body)
     const previous = await PaymentsService.getSettings()

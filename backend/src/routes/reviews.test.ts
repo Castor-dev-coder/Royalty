@@ -296,12 +296,13 @@ test('rejects an unauthenticated request with 401', async () => {
   assert.equal(body.error.code, 'UNAUTHORIZED');
 });
 
-test('rejects a non-CUSTOMER role with 403 FORBIDDEN (not 401 session expiry)', async () => {
+test('rejects a STAFF role with 403 FORBIDDEN (not 401 session expiry)', async () => {
   installFakeOrm({});
-  const { status, body } = await postJson('/reviews', validBody, managerToken);
+  const staffToken = createAccessToken({ sub: OTHER_ACCOUNT_ID, email: 'staff@example.com', role: 'STAFF' });
+  const { status, body } = await postJson('/reviews', validBody, staffToken);
   assert.equal(status, 403);
   assert.equal(body.error.code, 'FORBIDDEN');
-  assert.match(body.error.message, /Required roles: CUSTOMER/);
+  assert.match(body.error.message, /Required roles: CUSTOMER or ADMIN or MANAGER/);
 });
 
 test('GET /reviews computes the overall from four category rows', async () => {
