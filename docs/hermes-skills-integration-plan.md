@@ -162,3 +162,31 @@ Ponytail = lean/minimal-code philosophy set. Likely overlaps `karpathy-guideline
 **Explicit non-goals:** no wholesale tree imports (1,365-file mirrors stay out), no MCP servers, no hosted APIs, no Windows/PowerShell installers, no hermes-runtime coupling. Anything failing the gate stays out, however interesting.
 
 *Data: automated inventory diff vs `~/.agents/skills` (names, SHA-256 of SKILL.md bodies, lines/tokens, boundary/MCP/API flags) over attila-hermes-workflow (local clone of AttilaHuns288452/hermes-workflow), Castor-dev-coder/claude-hermes-recovery, and hermes-skill-sources incl. hermes-ponytail. Raw compare data: `/tmp/opencode/hermes-compare.json`.*
+
+---
+
+## Phase 0 results — ADAPT shortlist (problems to fix during adaptation)
+
+Deep-read completed. Only skills passing the standards gate enough to proceed to Phase 1 adaptation are listed; everything else is skipped by default (see pools above for the full evaluated set).
+
+### New installs (adapted)
+1. **research-defense-suite** — hermes metadata block; `related_skills` dangles (philippines-ncr-market-research, paper-crosspage-editor, weekly-refact-check not installed); §12 Hermes-scheduler wording; overlaps thesis-writing → add audit-vs-drafting boundary on both sides.
+2. **adversarial-panel-prep** — hermes metadata; overlaps defense-suite §11 → boundary: standalone defense prep vs full audit coordination.
+3. **claim-and-source-audit** — procedure list numbering breaks at items 16–17 (duplicated/reordered tail); hermes metadata; no boundary vs grounded-citations/citation-management.
+4. **survey-instrument-audit** — hermes metadata; cross-ref to financial-model-audit references/scripts (verified they exist here); otherwise the cleanest candidate (bundled references/, internal Not-for).
+5. **hardware-electrical-feasibility** — hermes metadata; closing architecture-reset section is one project's ventilation/dehumidification specifics → generalize or drop; no boundary line.
+6. **bom-pricing-audit** — hermes metadata; duplicated "For every line item show:" paragraph mid-procedure (reorder/dedupe); no boundary line.
+7. **mutation-testing** — project-flavored examples (advisory_engine.py, humidity `mk()` helper) → generalize; missing license header (repo MIT applies); no boundary line.
+8. **ui-action-feedback** — hermes metadata; dangling related_skills (frontend-patterns, browser-ui-verification); must bundle templates/; boundary vs animation-craft (notification semantics vs motion craft).
+9. **field-specific-form-validation** — overlaps zod-validation-expert → boundary (shared UX+API rulebook vs schema mechanics); references file verified present.
+10. **react-component-testing** — duplicated "getByText matches more..." bullet (editorial dup); hermes metadata; boundary vs webapp-testing (jsdom components vs browser E2E).
+11. **dev-mock-data-layer** — hermes metadata; references verified present; boundary vs testing (browser-persisted mock backends only).
+12. **system-architecture-qa** — hermes metadata; dangling related skill (paper-crosspage-editor); boundary vs system-architecture (verify flows vs design them).
+13. **capstone-project-evaluation** (Attila) — dated PH IoT facts (researched 2026-08, needs re-verify dating); Windows python path in .doc extraction; mandated group-chat/emoji output style (another user's preference — make optional); hermes metadata.
+
+### Merge / fold-in (no new skill)
+14. **docx (MERGE)** — ours lacks tracked-changes/comments/XML surgery; recovery copy (claude/skills/docx, 1,713 tok) has redlining + comment machinery and bundled scripts/office helpers (verified present), but assumes npm `docx` preinstalled and its LICENSE.txt terms must be verified before verbatim copying. Plan: keep our python-docx core, fold in redlining/comments + Attila docx-editing dump/edit scripts as references.
+15. **thesis-writing (FOLD-IN)** — Attila `capstone-proposal-polish` 7-item dead-end checklist → `thesis-writing/references/proposal-checklist.md`. Source problems: Windows-only workflow (C:/Users python path, git-bash antiword, PowerShell COM) and UCC-specific preferences presented as universal — extract checklist only, scrub the rest.
+
+### Explicitly not shortlisted
+thesis-writing and knowledge-retrieval recovery copies (pre-expansion/pre-v2 stubs — ours are newer and benchmark-proven); api-and-interface-design recovery copy (strict subset of ours); GSAP set (hold until GSAP adoption); all firecrawl/API/MCP-flagged skills; hermes-runtime-specific skills; ponytail set (behavior-locking persistence conflicts with reporting workflows; ladder already covered by karpathy-guidelines).
