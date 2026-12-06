@@ -115,7 +115,7 @@ Duplicate payment references and overpayments return `409`.
 | Method & path | Role | Notes |
 |---|---|---|
 | `GET /reviews` | public (cached) | Paginated gallery + rating aggregates |
-| `POST /reviews` | CUSTOMER, ADMIN, MANAGER | Completed appointments only; ADMIN/MANAGER file shop-side reviews from the back office on behalf of the appointment's customer, optionally with `reviewerName` (the customer name shown publicly) |
+| `POST /reviews` | CUSTOMER, ADMIN, MANAGER | Exactly one target: a completed appointment, or (ADMIN/MANAGER only) a `serviceId` for a direct service review with no appointment. Shop-side reviews may carry `reviewerName`, the customer name shown publicly |
 | `DELETE /reviews/:id` | ADMIN, MANAGER | Remove a review with its ratings and photo files |
 | `POST /reviews/:id/photos` | CUSTOMER (owner), ADMIN, MANAGER | Raw image body, 10/hour/account, at most 5 photos per review |
 | `PATCH /reviews/:id/photos/:photoId` | ADMIN, MANAGER | Hide/unhide photo (dashboard moderation) |

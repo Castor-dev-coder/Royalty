@@ -1422,7 +1422,7 @@
           "Review": {
             "fields": {
               "appointmentId": {
-                "nullable": false,
+                "nullable": true,
                 "type": {
                   "codecId": "pg/uuid@1",
                   "kind": "scalar"
@@ -1443,7 +1443,7 @@
                 }
               },
               "customerId": {
-                "nullable": false,
+                "nullable": true,
                 "type": {
                   "codecId": "pg/uuid@1",
                   "kind": "scalar"
@@ -1473,6 +1473,13 @@
                   }
                 }
               },
+              "serviceId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
               "updatedAt": {
                 "nullable": false,
                 "type": {
@@ -1484,7 +1491,7 @@
             "relations": {
               "appointment": {
                 "cardinality": "N:1",
-                "nullable": false,
+                "nullable": true,
                 "on": {
                   "localFields": [
                     "appointmentId"
@@ -1500,7 +1507,7 @@
               },
               "customer": {
                 "cardinality": "N:1",
-                "nullable": false,
+                "nullable": true,
                 "on": {
                   "localFields": [
                     "customerId"
@@ -1543,6 +1550,22 @@
                   "model": "ReviewRating",
                   "namespace": "public"
                 }
+              },
+              "service": {
+                "cardinality": "N:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "serviceId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Service",
+                  "namespace": "public"
+                }
               }
             },
             "storage": {
@@ -1567,6 +1590,9 @@
                 },
                 "reviewerName": {
                   "column": "reviewer_name"
+                },
+                "serviceId": {
+                  "column": "service_id"
                 },
                 "updatedAt": {
                   "column": "updated_at"
@@ -2020,6 +2046,21 @@
                 },
                 "to": {
                   "model": "ServiceCategory",
+                  "namespace": "public"
+                }
+              },
+              "reviews": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "serviceId"
+                  ]
+                },
+                "to": {
+                  "model": "Review",
                   "namespace": "public"
                 }
               },
@@ -4568,6 +4609,10 @@
             "reviews": {
               "checks": [
                 {
+                  "expression": "((appointment_id IS NOT NULL) <> (service_id IS NOT NULL))",
+                  "name": "review_exactly_one_target"
+                },
+                {
                   "expression": "((rating >= 1) AND (rating <= 5))",
                   "name": "valid_rating"
                 }
@@ -4576,7 +4621,7 @@
                 "appointment_id": {
                   "codecId": "pg/uuid@1",
                   "nativeType": "uuid",
-                  "nullable": false
+                  "nullable": true
                 },
                 "comment": {
                   "codecId": "pg/text@1",
@@ -4595,7 +4640,7 @@
                 "customer_id": {
                   "codecId": "pg/uuid@1",
                   "nativeType": "uuid",
-                  "nullable": false
+                  "nullable": true
                 },
                 "id": {
                   "codecId": "pg/uuid@1",
@@ -4618,6 +4663,11 @@
                   "typeParams": {
                     "length": 100
                   }
+                },
+                "service_id": {
+                  "codecId": "pg/uuid@1",
+                  "nativeType": "uuid",
+                  "nullable": true
                 },
                 "updated_at": {
                   "codecId": "pg/timestamptz-temporal@1",
@@ -4664,6 +4714,24 @@
                     ],
                     "namespaceId": "public",
                     "tableName": "customers"
+                  }
+                },
+                {
+                  "name": "fk_review_service",
+                  "onDelete": "restrict",
+                  "source": {
+                    "columns": [
+                      "service_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "reviews"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "services"
                   }
                 }
               ],
@@ -5837,7 +5905,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "87f18abe8a2cb207a64f3bc845efc40a161c93d5b581a1ec3f02054c24ecd966"
+    "storageHash": "6326b39d4c25a1be6aed4f36acead1d959892ecb663c9be58420122367be092c"
   },
   "capabilities": {
     "postgres": {

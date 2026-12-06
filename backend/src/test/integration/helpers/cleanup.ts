@@ -109,7 +109,7 @@ export async function countScopedRecords(scope: string | ScopeMarker): Promise<S
   const appointmentIds = appointments.map((a) => a.id);
 
   const reviews = (await db.orm.public.Review.where({}).all()).filter(
-    (r) => appointmentIds.includes(r.appointmentId) || customerIds.includes(r.customerId),
+    (r) => (r.appointmentId !== null && appointmentIds.includes(r.appointmentId)) || (r.customerId !== null && customerIds.includes(r.customerId)),
   );
   const scheduleRequests = (await db.orm.public.ScheduleRequest.where({}).all()).filter(
     (sr) => owned(sr.reason) || staffIds.includes(sr.staffId) || accountIds.includes(sr.reviewedBy ?? ''),
@@ -249,7 +249,7 @@ export async function cleanupTestRecords(scope: string | ScopeMarker): Promise<C
   if (testAppointmentIds.length > 0 || testCustomerIds.length > 0) {
     const reviews = await db.orm.public.Review.where({}).all();
     const toDelete = reviews.filter(
-      (r) => testAppointmentIds.includes(r.appointmentId) || testCustomerIds.includes(r.customerId),
+      (r) => (r.appointmentId !== null && testAppointmentIds.includes(r.appointmentId)) || (r.customerId !== null && testCustomerIds.includes(r.customerId)),
     );
     for (const r of toDelete) {
       await db.orm.public.Review.where({ id: r.id }).delete();

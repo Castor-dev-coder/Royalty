@@ -11,7 +11,10 @@ export const categoryRatingsSchema = z
 
 export const createReviewSchema = z
   .object({
-    appointmentId: z.string().uuid(),
+    // Exactly one target: a completed appointment, or a service directly
+    // (shop-side reviews recorded by ADMIN/MANAGER without an appointment).
+    appointmentId: z.string().uuid().optional(),
+    serviceId: z.string().uuid().optional(),
     ratings: categoryRatingsSchema,
     comment: z.string().max(2000).optional(),
     // Shop-side reviews only: the name the administrator/manager types for
@@ -19,7 +22,11 @@ export const createReviewSchema = z
     // displayed instead).
     reviewerName: z.string().trim().min(1).max(100).optional(),
   })
-  .strict();
+  .strict()
+  .refine(
+    (data) => Boolean(data.appointmentId) !== Boolean(data.serviceId),
+    { message: 'Provide exactly one of appointmentId or serviceId.' },
+  );
 
 export type CreateReviewInput = z.infer<typeof createReviewSchema>;
 

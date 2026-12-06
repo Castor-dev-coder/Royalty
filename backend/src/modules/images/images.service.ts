@@ -173,12 +173,18 @@ export async function deleteService(
   const service = await db.orm.public.Service.where({ id: serviceId }).first();
   if (!service) throw new NotFoundError('Service not found');
 
-  const [appointmentsForService, staffForService] = await Promise.all([
+  const reviewModel = (db.orm.public as unknown as Record<string, unknown>).Review as
+    | { where: (filter: Record<string, unknown>) => { all: () => Promise<unknown[]> } }
+    | undefined;
+  const [appointmentsForService, staffForService, reviewsForService] = await Promise.all([
     db.orm.public.AppointmentService.where({ serviceId }).all(),
     db.orm.public.StaffService.where({ serviceId }).all(),
+    reviewModel && typeof reviewModel.where === 'function'
+      ? reviewModel.where({ serviceId }).all()
+      : Promise.resolve([]),
   ]);
-  if (appointmentsForService.length > 0 || staffForService.length > 0) {
-    throw new ConflictError('This service is used by existing appointments or staff assignments and cannot be deleted. Deactivate it instead.');
+  if (appointmentsForService.length > 0 || staffForService.length > 0 || reviewsForService.length > 0) {
+    throw new ConflictError('This service is used by existing appointments, staff assignments, or reviews and cannot be deleted. Deactivate it instead.');
   }
 
   const photoRows = await db.orm.public.ServicePhoto.where({ serviceId }).all();

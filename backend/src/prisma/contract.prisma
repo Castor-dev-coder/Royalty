@@ -208,6 +208,7 @@ namespace public {
     appointmentServices AppointmentService[]
     staffServices       StaffService[]
     servicePhotos       ServicePhoto[]
+    reviews             Review[]
     category            ServiceCategory     @relation(fields: [categoryId], references: [id], onDelete: Restrict, map: "fk_service_category")
 
     @@index([isActive], map: "idx_services_active")
@@ -343,8 +344,12 @@ namespace public {
 
   model Review {
     id            Uuid         @id(map: "reviews_pkey") @default(sql`gen_random_uuid()`)
-    appointmentId Uuid         @unique(map: "reviews_appointment_id_key") @map("appointment_id")
-    customerId    Uuid         @map("customer_id")
+    // A review targets exactly one thing: either a completed appointment
+    // (customer-filed or shop-side) or a service directly (shop-side only,
+    // recorded from the back office without an appointment).
+    appointmentId Uuid?        @unique(map: "reviews_appointment_id_key") @map("appointment_id")
+    serviceId     Uuid?        @map("service_id")
+    customerId    Uuid?        @map("customer_id")
     // DEPRECATED (G-07): legacy overall rating. Kept, never dropped — grandfathered
     // rows display it as overall-only. New reviews store category ratings in
     // review_ratings; the overall value is computed in read queries.
@@ -356,13 +361,15 @@ namespace public {
     reviewerName  VarChar(100)? @map("reviewer_name")
     createdAt     Timestamptz  @default(now()) @map("created_at")
     updatedAt     Timestamptz  @default(now()) @map("updated_at")
-    appointment   Appointment @relation(fields: [appointmentId], references: [id], onDelete: Restrict, map: "fk_review_appointment")
-    customer      Customer    @relation(fields: [customerId], references: [id], onDelete: Restrict, map: "fk_review_customer")
+    appointment   Appointment? @relation(fields: [appointmentId], references: [id], onDelete: Restrict, map: "fk_review_appointment")
+    customer      Customer?    @relation(fields: [customerId], references: [id], onDelete: Restrict, map: "fk_review_customer")
+    service       Service?     @relation(fields: [serviceId], references: [id], onDelete: Restrict, map: "fk_review_service", index: false)
     reviewRatings ReviewRating[]
     reviewPhotos  ReviewPhoto[]
 
     @@index([customerId], map: "idx_reviews_customer_id")
     @@check(expression: "((rating >= 1) AND (rating <= 5))", map: "valid_rating")
+    @@check(expression: "((appointment_id IS NOT NULL) <> (service_id IS NOT NULL))", map: "review_exactly_one_target")
     @@rls
     @@map("reviews")
   }

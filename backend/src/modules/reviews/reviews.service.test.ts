@@ -20,7 +20,7 @@ test('review service uses the authenticated customer and returns safe appointmen
   const customerWhere = mock.method(db.orm.public.Customer, 'where', () => ({ first: async () => customer }));
   const appointmentWhere = mock.method(db.orm.public.Appointment, 'where', () => ({ first: async () => appointment }));
   const reviewWhere = mock.method(db.orm.public.Review, 'where', () => ({ first: async () => null }));
-  const reviewInputs: Array<{ appointmentId: string; customerId: string; rating: number; comment: string | null }> = [];
+  const reviewInputs: Array<{ appointmentId: string | null; serviceId?: string | null; customerId: string | null; reviewerName?: unknown; rating: number; comment: string | null }> = [];
   const reviewCreate = mock.method(db.orm.public.Review, 'create', async (input: typeof reviewInputs[number]) => {
     reviewInputs.push(input);
     return { id: 'review-1', ...input, createdAt: new Date('2099-01-02T00:00:00.000Z') };
@@ -69,7 +69,61 @@ test('review service uses the authenticated customer and returns safe appointmen
   );
   assert.equal(result.overallRating, 4.5);
   assert.deepEqual(result.ratings, { service: 4, products: 4, staff: 5, timeManagement: 5 });
-  assert.equal(result.appointment.appointmentCode, 'APT-TEST');
-  assert.equal(result.appointment.totalAmount, 25);
+  assert.equal(result.appointment?.appointmentCode, 'APT-TEST');
+  assert.equal(result.appointment?.totalAmount, 25);
   assert.equal('customerId' in result, false);
+});
+test('shop-side service review needs no appointment and stores the typed name', async (context) => {
+  const serviceId = '00000000-0000-4000-8000-000000000002';
+  const serviceWhere = mock.method(db.orm.public.Service, 'where', () => ({
+    first: async () => ({ id: serviceId, name: 'Gel Manicure' }),
+  }));
+  const reviewInputs: Array<Record<string, unknown>> = [];
+  const reviewCreate = mock.method(db.orm.public.Review, 'create', async (input: Record<string, unknown>) => {
+    reviewInputs.push(input);
+    return { id: 'review-svc', createdAt: new Date('2099-01-02T00:00:00.000Z'), ...input };
+  });
+  const ratingInputs: Array<{ reviewId: string; category: string; rating: number }> = [];
+  const ratingCreate = mock.method(db.orm.public.ReviewRating, 'create', async (input: { reviewId: string; category: string; rating: number }) => {
+    ratingInputs.push(input);
+    return { id: `rating-${ratingInputs.length}`, ...input };
+  });
+  const ratingWhere = mock.method(db.orm.public.ReviewRating, 'where', () => ({
+    all: async () => ratingInputs.map((row, index) => ({ id: `rating-${index + 1}`, ...row })),
+  }));
+  const transaction = mock.method(db, 'transaction', (fn: (tx: unknown) => Promise<unknown>) => fn({ orm: db.orm }));
+  const photosWhere = mock.method(db.orm.public.ReviewPhoto, 'where', () => ({ all: async () => [] }));
+  context.after(() => {
+    serviceWhere.mock.restore();
+    reviewCreate.mock.restore();
+    ratingCreate.mock.restore();
+    ratingWhere.mock.restore();
+    transaction.mock.restore();
+    photosWhere.mock.restore();
+  });
+
+  const result = await ReviewsService.create(
+    { serviceId, ratings: { service: 5, products: 4, staff: 5, timeManagement: 5 }, comment: 'Loved it', reviewerName: '  Ana Marie Torres ' },
+    'manager-account',
+    'MANAGER',
+  );
+  assert.equal(reviewInputs[0]?.appointmentId, null);
+  assert.equal(reviewInputs[0]?.serviceId, serviceId);
+  assert.equal(reviewInputs[0]?.customerId, null);
+  assert.equal(result.appointment, null);
+  assert.deepEqual(result.service, { id: serviceId, name: 'Gel Manicure' });
+  assert.equal(result.customerName, 'Ana Marie Torres');
+  assert.equal(result.ratings?.service, 5);
+  assert.equal(ratingInputs.length, 4);
+});
+
+test('customers cannot file service-targeted reviews', async () => {
+  await assert.rejects(
+    () => ReviewsService.create(
+      { serviceId: '00000000-0000-4000-8000-000000000002', ratings: { service: 5, products: 5, staff: 5, timeManagement: 5 } },
+      'customer-account',
+      'CUSTOMER',
+    ),
+    /Only administrators and managers can create service reviews/,
+  );
 });

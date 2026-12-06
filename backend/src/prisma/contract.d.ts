@@ -34,7 +34,7 @@ import type {
 } from '@prisma/orm-postgres/contract/types';
 
 export type StorageHash =
-  StorageHashBase<'87f18abe8a2cb207a64f3bc845efc40a161c93d5b581a1ec3f02054c24ecd966'>;
+  StorageHashBase<'6326b39d4c25a1be6aed4f36acead1d959892ecb663c9be58420122367be092c'>;
 export type ExecutionHash = ExecutionHashBase<string>;
 export type ProfileHash =
   ProfileHashBase<'3916f444a8a17ad749191acf9e08dad97d1a327b88c2f1d45d12f240296aa8b2'>;
@@ -345,13 +345,14 @@ export type FieldOutputTypes = {
       readonly updatedBy: CodecTypes['pg/uuid@1']['output'] | null;
     };
     readonly Review: {
-      readonly appointmentId: CodecTypes['pg/uuid@1']['output'];
+      readonly appointmentId: CodecTypes['pg/uuid@1']['output'] | null;
       readonly comment: CodecTypes['pg/text@1']['output'] | null;
       readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
-      readonly customerId: CodecTypes['pg/uuid@1']['output'];
+      readonly customerId: CodecTypes['pg/uuid@1']['output'] | null;
       readonly id: CodecTypes['pg/uuid@1']['output'];
       readonly rating: CodecTypes['pg/int2@1']['output'];
       readonly reviewerName: Varchar<100> | null;
+      readonly serviceId: CodecTypes['pg/uuid@1']['output'] | null;
       readonly updatedAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
     };
     readonly ReviewPhoto: {
@@ -556,13 +557,14 @@ export type FieldInputTypes = {
       readonly updatedBy: CodecTypes['pg/uuid@1']['input'] | null;
     };
     readonly Review: {
-      readonly appointmentId: CodecTypes['pg/uuid@1']['input'];
+      readonly appointmentId: CodecTypes['pg/uuid@1']['input'] | null;
       readonly comment: CodecTypes['pg/text@1']['input'] | null;
       readonly createdAt: CodecTypes['pg/timestamptz-temporal@1']['input'];
-      readonly customerId: CodecTypes['pg/uuid@1']['input'];
+      readonly customerId: CodecTypes['pg/uuid@1']['input'] | null;
       readonly id: CodecTypes['pg/uuid@1']['input'];
       readonly rating: CodecTypes['pg/int2@1']['input'];
       readonly reviewerName: CodecTypes['sql/varchar@1']['input'] | null;
+      readonly serviceId: CodecTypes['pg/uuid@1']['input'] | null;
       readonly updatedAt: CodecTypes['pg/timestamptz-temporal@1']['input'];
     };
     readonly ReviewPhoto: {
@@ -782,13 +784,14 @@ export type StorageColumnTypes = {
       readonly review_id: CodecTypes['pg/uuid@1']['output'];
     };
     readonly reviews: {
-      readonly appointment_id: CodecTypes['pg/uuid@1']['output'];
+      readonly appointment_id: CodecTypes['pg/uuid@1']['output'] | null;
       readonly comment: CodecTypes['pg/text@1']['output'] | null;
       readonly created_at: CodecTypes['pg/timestamptz-temporal@1']['output'];
-      readonly customer_id: CodecTypes['pg/uuid@1']['output'];
+      readonly customer_id: CodecTypes['pg/uuid@1']['output'] | null;
       readonly id: CodecTypes['pg/uuid@1']['output'];
       readonly rating: CodecTypes['pg/int2@1']['output'];
       readonly reviewer_name: Varchar<100> | null;
+      readonly service_id: CodecTypes['pg/uuid@1']['output'] | null;
       readonly updated_at: CodecTypes['pg/timestamptz-temporal@1']['output'];
     };
     readonly schedule_requests: {
@@ -993,13 +996,14 @@ export type StorageColumnInputTypes = {
       readonly review_id: CodecTypes['pg/uuid@1']['input'];
     };
     readonly reviews: {
-      readonly appointment_id: CodecTypes['pg/uuid@1']['input'];
+      readonly appointment_id: CodecTypes['pg/uuid@1']['input'] | null;
       readonly comment: CodecTypes['pg/text@1']['input'] | null;
       readonly created_at: CodecTypes['pg/timestamptz-temporal@1']['input'];
-      readonly customer_id: CodecTypes['pg/uuid@1']['input'];
+      readonly customer_id: CodecTypes['pg/uuid@1']['input'] | null;
       readonly id: CodecTypes['pg/uuid@1']['input'];
       readonly rating: CodecTypes['pg/int2@1']['input'];
       readonly reviewer_name: CodecTypes['sql/varchar@1']['input'] | null;
+      readonly service_id: CodecTypes['pg/uuid@1']['input'] | null;
       readonly updated_at: CodecTypes['pg/timestamptz-temporal@1']['input'];
     };
     readonly schedule_requests: {
@@ -1227,19 +1231,22 @@ export namespace Models {
     readonly [RelationKeys]?: 'updater';
   };
   export type public_Review = {
-    appointmentId: CodecTypes['pg/uuid@1']['output'];
+    appointmentId: CodecTypes['pg/uuid@1']['output'] | null;
     comment: CodecTypes['pg/text@1']['output'] | null;
     createdAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
-    customerId: CodecTypes['pg/uuid@1']['output'];
+    customerId: CodecTypes['pg/uuid@1']['output'] | null;
     id: CodecTypes['pg/uuid@1']['output'];
     rating: CodecTypes['pg/int2@1']['output'];
     reviewerName: Varchar<100> | null;
+    serviceId: CodecTypes['pg/uuid@1']['output'] | null;
     updatedAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
-    appointment: public_Appointment;
-    customer: public_Customer;
+    appointment: public_Appointment | null;
+    customer: public_Customer | null;
     reviewPhotos: public_ReviewPhoto[];
     reviewRatings: public_ReviewRating[];
-    readonly [RelationKeys]?: 'appointment' | 'customer' | 'reviewPhotos' | 'reviewRatings';
+    service: public_Service | null;
+    readonly [RelationKeys]?:
+      'appointment' | 'customer' | 'reviewPhotos' | 'reviewRatings' | 'service';
   };
   export type public_ReviewPhoto = {
     createdAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
@@ -1289,10 +1296,11 @@ export namespace Models {
     updatedAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
     appointmentServices: public_AppointmentService[];
     category: public_ServiceCategory;
+    reviews: public_Review[];
     servicePhotos: public_ServicePhoto[];
     staffServices: public_StaffService[];
     readonly [RelationKeys]?:
-      'appointmentServices' | 'category' | 'servicePhotos' | 'staffServices';
+      'appointmentServices' | 'category' | 'reviews' | 'servicePhotos' | 'staffServices';
   };
   export type public_ServiceCategory = {
     createdAt: CodecTypes['pg/timestamptz-temporal@1']['output'];
@@ -2428,7 +2436,7 @@ type ContractBase = Omit<
                 readonly appointment_id: {
                   readonly nativeType: 'uuid';
                   readonly codecId: 'pg/uuid@1';
-                  readonly nullable: false;
+                  readonly nullable: true;
                 };
                 readonly comment: {
                   readonly nativeType: 'text';
@@ -2444,7 +2452,7 @@ type ContractBase = Omit<
                 readonly customer_id: {
                   readonly nativeType: 'uuid';
                   readonly codecId: 'pg/uuid@1';
-                  readonly nullable: false;
+                  readonly nullable: true;
                 };
                 readonly id: {
                   readonly nativeType: 'uuid';
@@ -2465,6 +2473,11 @@ type ContractBase = Omit<
                   readonly codecId: 'sql/varchar@1';
                   readonly nullable: true;
                   readonly typeParams: { readonly length: 100 };
+                };
+                readonly service_id: {
+                  readonly nativeType: 'uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: true;
                 };
                 readonly updated_at: {
                   readonly nativeType: 'timestamptz';
@@ -2513,6 +2526,19 @@ type ContractBase = Omit<
                     readonly columns: readonly ['id'];
                   };
                   readonly name: 'fk_review_customer';
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'reviews';
+                    readonly columns: readonly ['service_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'services';
+                    readonly columns: readonly ['id'];
+                  };
+                  readonly name: 'fk_review_service';
                 },
               ];
             };
@@ -4355,7 +4381,7 @@ type ContractBase = Omit<
           readonly Review: {
             readonly fields: {
               readonly appointmentId: {
-                readonly nullable: false;
+                readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
               };
               readonly comment: {
@@ -4370,7 +4396,7 @@ type ContractBase = Omit<
                 };
               };
               readonly customerId: {
-                readonly nullable: false;
+                readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
               };
               readonly id: {
@@ -4389,6 +4415,10 @@ type ContractBase = Omit<
                   readonly typeParams: { readonly length: 100 };
                 };
               };
+              readonly serviceId: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
               readonly updatedAt: {
                 readonly nullable: false;
                 readonly type: {
@@ -4404,7 +4434,7 @@ type ContractBase = Omit<
                   readonly model: 'Appointment';
                 };
                 readonly cardinality: 'N:1';
-                readonly nullable: false;
+                readonly nullable: true;
                 readonly on: {
                   readonly localFields: readonly ['appointmentId'];
                   readonly targetFields: readonly ['id'];
@@ -4416,7 +4446,7 @@ type ContractBase = Omit<
                   readonly model: 'Customer';
                 };
                 readonly cardinality: 'N:1';
-                readonly nullable: false;
+                readonly nullable: true;
                 readonly on: {
                   readonly localFields: readonly ['customerId'];
                   readonly targetFields: readonly ['id'];
@@ -4444,6 +4474,18 @@ type ContractBase = Omit<
                   readonly targetFields: readonly ['reviewId'];
                 };
               };
+              readonly service: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Service';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: true;
+                readonly on: {
+                  readonly localFields: readonly ['serviceId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
             };
             readonly storage: {
               readonly table: 'reviews';
@@ -4456,6 +4498,7 @@ type ContractBase = Omit<
                 readonly id: { readonly column: 'id' };
                 readonly rating: { readonly column: 'rating' };
                 readonly reviewerName: { readonly column: 'reviewer_name' };
+                readonly serviceId: { readonly column: 'service_id' };
                 readonly updatedAt: { readonly column: 'updated_at' };
               };
             };
@@ -4762,6 +4805,17 @@ type ContractBase = Omit<
                 readonly on: {
                   readonly localFields: readonly ['categoryId'];
                   readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly reviews: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Review';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['serviceId'];
                 };
               };
               readonly servicePhotos: {

@@ -87,6 +87,23 @@ test('create body accepts an optional shop-typed reviewerName', () => {
   assert.equal(tooLong.success, false);
 });
 
+test('create body targets exactly one of appointmentId or serviceId', () => {
+  const serviceOnly = createReviewSchema.safeParse({
+    serviceId: APPOINTMENT_ID,
+    ratings: RATINGS,
+    reviewerName: 'Maria Santos',
+  });
+  assert.equal(serviceOnly.success, true);
+  const both = createReviewSchema.safeParse({
+    appointmentId: APPOINTMENT_ID,
+    serviceId: APPOINTMENT_ID,
+    ratings: RATINGS,
+  });
+  assert.equal(both.success, false);
+  const neither = createReviewSchema.safeParse({ ratings: RATINGS });
+  assert.equal(neither.success, false);
+});
+
 test('create body is strict: four category ratings required, unknown keys rejected', () => {
   const valid = createReviewSchema.safeParse({
     appointmentId: APPOINTMENT_ID,
