@@ -78,7 +78,7 @@ function Homepage() {
     fetchServices().then(
       (data) => {
         if (stale) return
-        const rows = data?.services ?? []
+        const rows = (data?.services ?? []).filter((service) => service.isActive !== false)
         setServices(rows.slice(0, 6))
         setServicesStatus(rows.length > 0 ? 'ready' : 'empty')
       },

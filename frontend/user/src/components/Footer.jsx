@@ -26,13 +26,17 @@ const contactDetails = [
     icon: 'email',
     copyable: true,
   },
-  {
-    label: 'PHONE',
-    value: SALON_PHONE.value,
-    href: SALON_PHONE.href,
-    icon: 'phone',
-    copyable: true,
-  },
+  ...(SALON_PHONE.configured
+    ? [
+        {
+          label: 'PHONE',
+          value: SALON_PHONE.value,
+          href: SALON_PHONE.href,
+          icon: 'phone',
+          copyable: true,
+        },
+      ]
+    : []),
   {
     label: 'ADDRESS',
     value: SALON_ADDRESS.value,

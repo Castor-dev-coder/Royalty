@@ -3,6 +3,11 @@
 // are never exposed by the public roster.
 
 export const SALON_PHONE = {
+  // Set `configured` and the real front-desk number here when the studio
+  // provides one; until then the number is not shown anywhere (a placeholder
+  // number with a dead tel: link is worse than none). Staff phone numbers in
+  // the back office are personal and are never published here.
+  configured: false,
   value: '+63 9XX XXX XXXX',
   href: 'tel:+639XXXXXXXXX',
 }

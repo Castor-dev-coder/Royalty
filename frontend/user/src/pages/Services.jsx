@@ -39,7 +39,9 @@ function Services() {
     () =>
       fetchServices().then(
         (data) => {
-          const rows = data?.services ?? []
+          // Suspended/archived services (isActive false in the back office)
+          // never reach the customer menu, even if the API returns them.
+          const rows = (data?.services ?? []).filter((service) => service.isActive !== false)
           setServices(rows)
           setStatus(rows.length > 0 ? 'ready' : 'empty')
           return true

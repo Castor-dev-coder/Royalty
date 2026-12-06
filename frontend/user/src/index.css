@@ -80,6 +80,10 @@
   html {
     scroll-behavior: smooth;
     scroll-padding-top: 88px;
+    background: var(--bg);
+    /* Stop the elastic drag past the page ends (Chrome rubber-banding /
+       pull-to-refresh): overscroll shows the themed canvas, not a blank. */
+    overscroll-behavior: none;
   }
 
   body {
@@ -87,6 +91,7 @@
     margin: 0;
     background: var(--bg);
     color: var(--text);
+    overscroll-behavior: none;
   }
 
   body,

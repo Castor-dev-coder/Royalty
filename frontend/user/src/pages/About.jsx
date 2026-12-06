@@ -119,17 +119,18 @@ function About() {
           <ul className="team-grid section-shell">
             {team.map((member) => {
               const name = fullNameFor(member)
+              const photoUrl = member.photoUrl ?? member.photo ?? null
               const specialties = (member.specialties ?? []).map((specialty) => specialty.name).filter(Boolean)
               const coveredRoles = member.coveredRoles ?? []
               return (
                 <li key={member.id}>
                   <article className="team-card">
                     <div className="team-card__photo">
-                      {member.photoUrl ? (
+                      {photoUrl ? (
                         <SafeImage
                           alt={name}
                           className="team-card__img"
-                          src={member.photoUrl}
+                          src={photoUrl}
                         />
                       ) : (
                         <div

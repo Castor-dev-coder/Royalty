@@ -57,15 +57,20 @@ const FALLBACK = ['/images/hero.jpg', '/images/stylist-curling-hair.jpg']
 export const MAX_SERVICE_PHOTOS = 3
 
 /**
- * Returns up to three local photos for a service. Matching is category first,
- * then service-name keywords, then a generic salon pair. Never returns more
- * than MAX_SERVICE_PHOTOS and never duplicates a path.
+ * Returns up to three photos for a service. A photo uploaded in the back
+ * office (service.imageUrl) always leads, so the picture a manager sets is
+ * the picture customers see; the local category set fills the remaining
+ * carousel slots. Matching is category first, then service-name keywords,
+ * then a generic salon pair. Never returns more than MAX_SERVICE_PHOTOS
+ * and never duplicates a path.
  */
 export function servicePhotos(service) {
   const category = String(service?.categoryName ?? '').trim().toLowerCase()
   const name = String(service?.name ?? '').trim()
   const keywordMatch = BY_KEYWORD.find((entry) => entry.pattern.test(name))
-  const photos = BY_CATEGORY[category] ?? keywordMatch?.photos ?? FALLBACK
+  const localPhotos = BY_CATEGORY[category] ?? keywordMatch?.photos ?? FALLBACK
+  const uploaded = typeof service?.imageUrl === 'string' ? service.imageUrl.trim() : ''
+  const photos = uploaded ? [uploaded, ...localPhotos] : localPhotos
   return [...new Set(photos)].slice(0, MAX_SERVICE_PHOTOS)
 }
 

@@ -10,6 +10,18 @@ describe('servicePhotos', () => {
     expect(photos[0]).toBe('/images/catalogue/service-nails.jpg')
   })
 
+  it('leads with the back-office uploaded photo when one is set', () => {
+    const photos = servicePhotos({
+      name: 'Signature Haircut',
+      categoryName: 'Hair Cutting',
+      imageUrl: '/uploads/services/haircut.jpg',
+    })
+
+    expect(photos[0]).toBe('/uploads/services/haircut.jpg')
+    expect(photos.length).toBeLessThanOrEqual(MAX_SERVICE_PHOTOS)
+    expect(photos[1]).toBe('/images/catalogue/service-hair-cutting.jpg')
+  })
+
   it('matches the category before the service-name keyword', () => {
     const photos = servicePhotos({ name: 'Haircut and blow dry', categoryName: 'Hair Coloring' })
 

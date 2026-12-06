@@ -52,7 +52,7 @@ function Visit() {
           </h2>
           <p className="editorial-hero__body">
             Browse the service menu at home, then come by the studio. Have a
-            question first? Call or email the front desk and we&apos;ll point
+            question first? Email the front desk and we&apos;ll point
             you to the right stylist, technician, or manager.
           </p>
           <div className="editorial-hero__actions">
@@ -64,9 +64,11 @@ function Visit() {
             >
               Get directions
             </a>
-            <a className="btn-outline" href={SALON_PHONE.href}>
-              Call the studio
-            </a>
+            {SALON_PHONE.configured && (
+              <a className="btn-outline" href={SALON_PHONE.href}>
+                Call the studio
+              </a>
+            )}
             <a className="btn-outline" href={contactTeamHref('the Royalty team')}>
               Message the team
             </a>
@@ -105,12 +107,14 @@ function Visit() {
                   {SALON_ADDRESS.line2}
                 </dd>
               </div>
-              <div>
-                <dt>Phone</dt>
-                <dd>
-                  <a href={SALON_PHONE.href}>{SALON_PHONE.value}</a>
-                </dd>
-              </div>
+              {SALON_PHONE.configured && (
+                <div>
+                  <dt>Phone</dt>
+                  <dd>
+                    <a href={SALON_PHONE.href}>{SALON_PHONE.value}</a>
+                  </dd>
+                </div>
+              )}
               <div>
                 <dt>Email</dt>
                 <dd>
@@ -123,7 +127,7 @@ function Visit() {
 
             <div className="visit-address__note">
               <p>
-                Online booking is closed. Call or message ahead before a long
+                Online booking is closed. Message ahead before a long
                 trip so the team can confirm today&apos;s availability for you.
               </p>
               <a
@@ -154,13 +158,15 @@ function Visit() {
             </h2>
             <p className="editorial-lede visit-contact__lede">
               For a question about a service, a recent visit, or a specific
-              stylist, nail technician, or manager, call the studio or send a
+              stylist, nail technician, or manager, send a
               note to our front desk. We route messages to the right person.
             </p>
             <div className="visit-contact__actions">
-              <a className="btn-solid" href={SALON_PHONE.href}>
-                Call the studio
-              </a>
+              {SALON_PHONE.configured && (
+                <a className="btn-solid" href={SALON_PHONE.href}>
+                  Call the studio
+                </a>
+              )}
               <a className="btn-outline" href={contactTeamHref('the Royalty team')}>
                 Email the front desk
               </a>
