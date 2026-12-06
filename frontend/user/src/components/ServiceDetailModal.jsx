@@ -88,6 +88,7 @@ function PhotoCarousel({ photos, serviceName }) {
               alt={servicePhotoAlt(serviceName, index)}
               className="block size-full object-cover"
               draggable={false}
+              key={photo}
               src={photo}
             />
           </div>
@@ -233,7 +234,7 @@ function ServiceDetailModal({ service, reviews, reviewsStatus = 'ready', onClose
 
       <div className="grid lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)]">
         <div className="bg-[#0c0b09] p-3.5 sm:p-5 lg:p-6">
-          <PhotoCarousel photos={photos} serviceName={service.name} />
+          <PhotoCarousel key={service.id ?? service.name} photos={photos} serviceName={service.name} />
         </div>
 
         <div className="flex min-w-0 flex-col p-5 pt-4 sm:p-6 lg:p-7 lg:pt-8">
