@@ -303,6 +303,8 @@ export type ServiceRecord = {
   durationMinutes: number;
   isActive: boolean;
   imageUrl?: string | null;
+  /** Uploaded gallery photos (at most ten), lowest position first. */
+  images?: Array<{ id: string; position: number; url: string }>;
 };
 
 export type CategoryRecord = { id: string; name: string; isActive: boolean };

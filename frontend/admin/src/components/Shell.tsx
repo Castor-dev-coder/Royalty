@@ -193,6 +193,7 @@ export function Shell() {
     if (location.pathname === '/appointments') return 'Appointment Management';
     if (location.pathname === '/payments') return 'Payments & Verification';
     if (location.pathname === '/services') return 'Service Management';
+    if (location.pathname === '/reviews') return 'Shop Reviews';
     return 'Business Dashboard';
   }, [location.pathname]);
 
@@ -303,6 +304,8 @@ export function Shell() {
                         ? 'Review transaction activity, verify payments, and manage submissions.'
                         : location.pathname === '/services'
                           ? 'Manage service categories, pricing, and availability.'
+                          : location.pathname === '/reviews'
+                            ? 'Record a review for a completed appointment, with ratings and photos.'
                         : 'Overview of bookings, revenue, and customer insights.'}
               </p>
             </div>
@@ -312,10 +315,11 @@ export function Shell() {
           </section>
 
 
-          {(location.pathname === '/' || location.pathname === '/services') && !isStaff && (
+          {(location.pathname === '/' || location.pathname === '/services' || location.pathname === '/reviews') && !isStaff && (
             <nav className="dashboard-tabs" aria-label="Dashboard sections">
               <NavLink to="/" end className={({ isActive }) => `dashboard-tab${isActive ? ' active' : ''}`}>Overview</NavLink>
               <NavLink to="/services" className={({ isActive }) => `dashboard-tab${isActive ? ' active' : ''}`}>Service Management</NavLink>
+              <NavLink to="/reviews" className={({ isActive }) => `dashboard-tab${isActive ? ' active' : ''}`}>Reviews</NavLink>
             </nav>
           )}
 

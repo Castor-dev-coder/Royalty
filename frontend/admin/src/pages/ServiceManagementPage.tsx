@@ -33,7 +33,7 @@ import { DataOriginNote, LineChart, type LineAxisPoint, type LineSeries } from '
 import { AccountsIcon, AttendanceIcon, CalendarIcon, DashboardIcon, PaymentsIcon, StaffIcon } from '../components/icons';
 import { useDialogBehavior } from '../components/useDialogBehavior';
 import { clearAccountSession, currentSession, readAccountSession, readLoginSession, storeAccountSession, type AccountRole } from '../session';
-import { ImageUploadField, type ImageUploadHandle } from '../shared/imageUpload';
+import { checkImageFile, IMAGE_ACCEPT, uploadImageFile } from '../shared/imageUpload';
 import { CheckboxMultiSelect, TagMultiSelect, ToggleSwitch } from '../shared/profileFields';
 import { CustomerAvatar } from '../components/CustomerAvatar';
 import { ReviewPhotos } from '../components/ReviewPhotos';
@@ -266,8 +266,69 @@ export function ServiceEditorModal({ service, categories, onClose, onSave, onSav
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
-  const imageRef = useRef<ImageUploadHandle | null>(null);
   const dialogRef = useDialogBehavior<HTMLFormElement>(onClose);
+
+  // Service gallery: up to ten photos. Existing uploaded photos (and the
+  // legacy single image, when a service has no gallery rows yet) are shown
+  // as thumbnails; removals and new files are staged here and applied only
+  // after the service itself saves, so cancelling changes nothing.
+  const MAX_SERVICE_PHOTOS = 10;
+  const [existingPhotos, setExistingPhotos] = useState<Array<{ id?: string; url: string }>>(() =>
+    service?.images && service.images.length > 0
+      ? [...service.images].sort((a, b) => a.position - b.position).map((photo) => ({ id: photo.id, url: photo.url }))
+      : service?.imageUrl
+        ? [{ url: service.imageUrl }]
+        : [],
+  );
+  const [removedPhotoIds, setRemovedPhotoIds] = useState<Set<string>>(new Set());
+  const [removedLegacyPhoto, setRemovedLegacyPhoto] = useState(false);
+  const [pendingPhotos, setPendingPhotos] = useState<Array<{ file: File; preview: string }>>([]);
+  const [photoError, setPhotoError] = useState('');
+  const pendingPhotosRef = useRef<Array<{ file: File; preview: string }>>([]);
+  pendingPhotosRef.current = pendingPhotos;
+  useEffect(() => () => {
+    pendingPhotosRef.current.forEach((photo) => URL.revokeObjectURL(photo.preview));
+  }, []);
+  const visibleExistingCount = existingPhotos.filter((photo) => !photo.id || !removedPhotoIds.has(photo.id)).length - (removedLegacyPhoto ? 1 : 0);
+  const galleryCount = Math.max(0, visibleExistingCount) + pendingPhotos.length;
+
+  async function handleServicePhotoFiles(files: FileList | null) {
+    if (!files || files.length === 0) return;
+    setPhotoError('');
+    const accepted: Array<{ file: File; preview: string }> = [];
+    for (const file of Array.from(files)) {
+      // eslint-disable-next-line no-await-in-loop -- sequential checks keep previews and messages in file order
+      const problem = await checkImageFile(file);
+      if (problem) {
+        setPhotoError(problem);
+        continue;
+      }
+      accepted.push({ file, preview: URL.createObjectURL(file) });
+    }
+    if (accepted.length === 0) return;
+    setPendingPhotos((current) => {
+      const room = MAX_SERVICE_PHOTOS - (Math.max(0, visibleExistingCount) + current.length);
+      if (accepted.length > room) {
+        setPhotoError(`A service can have at most ${MAX_SERVICE_PHOTOS} photos. Only the first ${Math.max(room, 0)} new photo(s) were added.`);
+      }
+      return [...current, ...accepted.slice(0, Math.max(room, 0))];
+    });
+  }
+
+  function removeExistingPhoto(photo: { id?: string; url: string }) {
+    if (photo.id) {
+      setRemovedPhotoIds((current) => new Set(current).add(photo.id!));
+    } else {
+      setRemovedLegacyPhoto(true);
+    }
+  }
+
+  function removePendingServicePhoto(indexToRemove: number) {
+    setPendingPhotos((current) => current.filter((photo, index) => {
+      if (index === indexToRemove) URL.revokeObjectURL(photo.preview);
+      return index !== indexToRemove;
+    }));
+  }
 
   /**
    * Check the fields of the service editor.
@@ -332,13 +393,41 @@ export function ServiceEditorModal({ service, categories, onClose, onSave, onSav
         durationMinutes: Number(form.get('durationMinutes')),
       }, service);
 
-      // The image is stored against the saved service, so it is uploaded
-      // after the service exists.
-      if (imageRef.current?.hasPendingFile()) {
+      // Gallery changes are stored against the saved service, so they are
+      // applied after the service exists: staged removals first, then the
+      // staged uploads one by one through the shared compression pipeline.
+      const needsGalleryChanges = removedPhotoIds.size > 0 || removedLegacyPhoto || pendingPhotos.length > 0;
+      if (needsGalleryChanges) {
         if (!savedId) {
-          throw new Error('The service was saved, but its image could not be uploaded because the service id was not returned.');
+          throw new Error('The service was saved, but its photos could not be updated because the service id was not returned.');
         }
-        await imageRef.current.upload(`${import.meta.env.VITE_API_URL ?? 'http://localhost:3000'}/services/${savedId}/image`);
+        if (removedLegacyPhoto && pendingPhotos.length === 0) {
+          throw new Error('Choose a replacement service photo, or keep the current photo.');
+        }
+        const baseUrl = import.meta.env.VITE_API_URL ?? 'http://localhost:3000';
+        const galleryToken = getAccessToken();
+        for (const photoId of removedPhotoIds) {
+          // eslint-disable-next-line no-await-in-loop -- removals run in order before uploads refill positions
+          const removal = await apiFetch(`${baseUrl}/services/${savedId}/images/${photoId}`, {
+            method: 'DELETE',
+            headers: { ...authHeader(galleryToken) },
+          });
+          if (!removal.ok) {
+            const payload = await removal.json().catch(() => null);
+            throw new Error(payload?.error?.message ?? payload?.message ?? 'A service photo could not be removed.');
+          }
+        }
+        let startIndex = 0;
+        if (removedLegacyPhoto && pendingPhotos.length > 0) {
+          // The legacy single-image endpoint replaces the primary photo (and
+          // deletes the old file); later photos join the gallery proper.
+          await uploadImageFile(`${baseUrl}/services/${savedId}/image`, pendingPhotos[0]!.file);
+          startIndex = 1;
+        }
+        for (let index = startIndex; index < pendingPhotos.length; index += 1) {
+          // eslint-disable-next-line no-await-in-loop -- positions are assigned in order, one request at a time
+          await uploadImageFile(`${baseUrl}/services/${savedId}/images`, pendingPhotos[index]!.file);
+        }
       }
       onSaved({ name, isEdit: Boolean(service) });
     } catch (cause) {
@@ -352,7 +441,57 @@ export function ServiceEditorModal({ service, categories, onClose, onSave, onSav
       <form ref={dialogRef} className="modal-card service-modal" onSubmit={submit} onClick={(event) => event.stopPropagation()} noValidate>
         <div className="modal-header"><h3 id="service-editor-title">{service ? 'Edit Service' : 'Add Service'}</h3><button type="button" className="close-button" aria-label="Close" onClick={onClose}>×</button></div>
 
-        <ImageUploadField ref={imageRef} label="SERVICE PHOTO" idPrefix="service-image" initialUrl={service?.imageUrl ?? null} />
+        <div className="service-upload-field">
+          <span className="field-label">SERVICE PHOTOS (UP TO {MAX_SERVICE_PHOTOS})</span>
+          {(visibleExistingCount > 0 || pendingPhotos.length > 0) && (
+            <div className="service-photo-thumbs">
+              {existingPhotos
+                .filter((photo) => (photo.id ? !removedPhotoIds.has(photo.id) : !removedLegacyPhoto))
+                .map((photo, index) => (
+                  <figure key={photo.id ?? photo.url} className="service-photo-thumb">
+                    <img src={photo.url} alt={`Service photo ${index + 1}`} />
+                    <figcaption>
+                      <span>Photo {index + 1}{index === 0 ? ' · main' : ''}</span>
+                      <button type="button" className="link-button danger-link" disabled={busy} onClick={() => removeExistingPhoto(photo)}>Remove</button>
+                    </figcaption>
+                  </figure>
+                ))}
+              {pendingPhotos.map((photo, index) => (
+                <figure key={`${photo.file.name}-${index}`} className="service-photo-thumb">
+                  <img src={photo.preview} alt={`New service photo ${index + 1} preview`} />
+                  <figcaption>
+                    <span>New {index + 1}</span>
+                    <button type="button" className="link-button danger-link" disabled={busy} onClick={() => removePendingServicePhoto(index)}>Remove</button>
+                  </figcaption>
+                </figure>
+              ))}
+            </div>
+          )}
+          <label className={`service-upload-dropzone${galleryCount > 0 ? ' filled' : ''}`}>
+            <input
+              type="file"
+              className="service-upload-input"
+              accept={IMAGE_ACCEPT}
+              multiple
+              disabled={busy || galleryCount >= MAX_SERVICE_PHOTOS}
+              aria-label="Service photos"
+              onChange={(event) => {
+                void handleServicePhotoFiles(event.target.files);
+                event.target.value = '';
+              }}
+            />
+            <span className="service-upload-placeholder">
+              <span className="upload-icon" aria-hidden="true">⇪</span>
+              <span>
+                {galleryCount >= MAX_SERVICE_PHOTOS
+                  ? `Maximum of ${MAX_SERVICE_PHOTOS} photos reached. Remove one to add another.`
+                  : `Click to add images (JPG, PNG, WebP, AVIF, GIF or TIFF — no videos, max 10MB each). ${galleryCount} of ${MAX_SERVICE_PHOTOS} added.`}
+              </span>
+            </span>
+            {photoError && <p className="file-hint-warning" role="alert">{photoError}</p>}
+          </label>
+          <small className="form-hint">The first photo is the main catalogue image. Photos are compressed by the studio image pipeline when they are uploaded.</small>
+        </div>
 
         <label className="field-label">SERVICE NAME
           <input className="modal-input" name="name" defaultValue={service?.name ?? ''} required maxLength={200}

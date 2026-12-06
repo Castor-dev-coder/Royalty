@@ -9,6 +9,7 @@ import { AccountManagementPage } from './pages/AccountManagementPage';
 import { StaffManagementPage } from './pages/StaffManagementPage';
 import { AppointmentPage } from './pages/AppointmentPage';
 import { PaymentPage } from './pages/PaymentPage';
+import { ReviewManagementPage } from './pages/ReviewManagementPage';
 
 /**
  * Admin back-office entry point.
@@ -31,6 +32,7 @@ export default function App() {
             <Route path="attendance" element={<AttendancePanel />} />
             <Route path="appointments" element={<AppointmentPage />} />
             <Route path="payments" element={<PaymentPage />} />
+            <Route path="reviews" element={<ReviewManagementPage />} />
             {/* An unknown or bookmarked URL returns to the dashboard rather
                 than rendering an empty document. */}
             <Route path="*" element={<Navigate to="/" replace />} />
