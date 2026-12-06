@@ -11,6 +11,7 @@ import { useRecoveryTick } from '../lib/useOutage.js'
 import { fetchReviewList, fetchServices } from '../lib/api.js'
 import { indexReviewsByService, reviewSummaryForService } from '../lib/reviewSummary.js'
 import { servicePhotos } from '../lib/serviceGallery.js'
+import { SALON_ADDRESS } from '../lib/salon.js'
 
 // Brand assets (not data) — they live in /public/images.
 const HERO_IMAGE = '/images/hero.jpg'
@@ -141,7 +142,7 @@ function Homepage() {
           </div>
         </Reveal>
         <div className="editorial-hero__meta">
-          <span>35 Rainbow Ave · Caloocan</span>
+          <span>{SALON_ADDRESS.short}</span>
           <StudioClock />
         </div>
       </section>

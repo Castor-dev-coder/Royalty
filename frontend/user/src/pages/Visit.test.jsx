@@ -19,8 +19,8 @@ describe('Visit & contact', () => {
     expect(
       screen.getByRole('img', { name: /Illustrated map to Royalty Hair and Nails Studio/i }),
     ).toBeTruthy()
-    expect(screen.getAllByText(/35 Rainbow Ave, Barangay 171/).length).toBeGreaterThan(0)
-    expect(screen.getAllByText(/Caloocan, Metro Manila/).length).toBeGreaterThan(0)
+    expect(screen.getAllByText(/0001 A. Walnut St., Rainbow Village 5, Bagumbong/).length).toBeGreaterThan(0)
+    expect(screen.getAllByText(/Caloocan City 1400, Metro Manila/).length).toBeGreaterThan(0)
     expect(screen.getByRole('heading', { name: 'Talk to our team' })).toBeTruthy()
     expect(container.querySelector('#contact-team')).toBeTruthy()
 

@@ -71,9 +71,7 @@
     -webkit-font-smoothing: antialiased;
   }
 
-  *,
-  *::before,
-  *::after {
+  *, *::before, *::after {
     box-sizing: border-box;
   }
 
@@ -94,14 +92,34 @@
     overscroll-behavior: none;
   }
 
-  body,
-  button,
-  input {
+  /* Theme switch fade: ThemeContext adds this class for ~450ms around a
+     toggle so surfaces cross-fade instead of snapping. Scoped to colour
+     properties only, and disabled under reduced-motion below. */
+  .theme-switching *,
+  .theme-switching *::before,
+  .theme-switching *::after {
+    transition:
+      background-color 0.35s ease,
+      border-color 0.35s ease,
+      color 0.35s ease,
+      fill 0.35s ease,
+      stroke 0.35s ease,
+      box-shadow 0.35s ease !important;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .theme-switching *,
+    .theme-switching *::before,
+    .theme-switching *::after {
+      transition: none !important;
+    }
+  }
+
+  body, button, input {
     font-family: var(--sans);
   }
 
-  button,
-  a {
+  button, a {
     -webkit-tap-highlight-color: transparent;
   }
 
@@ -109,9 +127,7 @@
     color: inherit;
   }
 
-  button:focus-visible,
-  a:focus-visible,
-  input:focus-visible {
+  button:focus-visible, a:focus-visible, input:focus-visible {
     outline: 2px solid var(--gold-bright);
     outline-offset: 3px;
   }
@@ -125,80 +141,6 @@
     html {
       scroll-padding-top: 72px;
     }
-  }
-
-  .type-brand-name {
-    font-family: var(--font-serif);
-    font-size: clamp(17.6px, 1.5278vw, 22px);
-    font-weight: 600;
-    line-height: 1.1;
-  }
-
-  .type-brand-caption {
-    font-family: var(--font-sans);
-    font-size: clamp(10.5px, 0.9vw, 12px);
-    font-weight: 500;
-    line-height: 1.2;
-    letter-spacing: 1.6px;
-  }
-
-  .type-nav-link {
-    font-family: var(--font-sans);
-    font-size: clamp(16px, 1.7361vw, 18px);
-    font-weight: 600;
-    line-height: 1.2;
-    letter-spacing: 1px;
-    text-transform: uppercase;
-  }
-
-  .type-nav-action {
-    font-family: var(--font-sans);
-    font-size: clamp(15px, 1.5278vw, 15px);
-    font-weight: 700;
-    line-height: 1.2;
-    letter-spacing: 0.5px;
-    text-transform: uppercase;
-  }
-
-  .type-hero-eyebrow {
-    font-family: var(--font-sans);
-    font-size: clamp(13px, 1.3889vw, 20px);
-    font-weight: 500;
-    line-height: 1.3;
-    letter-spacing: 1.2px;
-    text-transform: uppercase;
-  }
-
- .type-hero-title {
-  font-family: var(--font-serif);
-  font-size: clamp(60px, 10.4vw, 150px);
-  font-weight: 700;
-  line-height: 1;
-  letter-spacing: 0.06em;
-}
-
-.type-hero-script {
-  font-family: var(--font-script);
-  font-size: clamp(55px, 9.0278vw, 130px);
-  font-weight: 400;
-  font-style: normal;
-  line-height: 1;
-}
-
-  .type-hero-body {
-    font-family: var(--font-sans);
-    font-size: clamp(14.4px, 1.25vw, 18px);
-    font-weight: 400;
-    line-height: 1.72;
-  }
-
-  .type-hero-button {
-    font-family: var(--font-sans);
-    font-size: clamp(14px, 1.5278vw, 22px);
-    font-weight: 700;
-    line-height: 1.25;
-    letter-spacing: 0.6px;
-    text-transform: uppercase;
   }
 
   .type-section-eyebrow {
@@ -218,13 +160,6 @@
     line-height: 1.15;
   }
 
-  .type-section-intro {
-    font-family: var(--font-sans);
-    font-size: clamp(15px, 1.3889vw, 20px);
-    font-weight: 400;
-    line-height: 1.5;
-  }
-
   .type-section-button {
     font-family: var(--font-sans);
     font-size: clamp(15px, 1.3889vw, 20px);
@@ -232,159 +167,8 @@
     line-height: 1.3;
   }
 
-  .type-card-title {
-    font-family: var(--font-sans);
-    font-size: clamp(20px, 1.8vw, 24px);
-    font-weight: 600;
-    font-style: italic;
-    line-height: 1.2;
-  }
-
-  .type-card-price {
-    font-family: var(--font-sans);
-    font-size: clamp(14px, 1.1vw, 16px);
-    font-weight: 700;
-    line-height: 1.2;
-  }
-
-  .type-card-body {
-    font-family: var(--font-sans);
-    font-size: clamp(14px, 1.11vw, 16px);
-    font-weight: 400;
-    line-height: 1.7;
-  }
-
-  .type-caption {
-    font-family: var(--font-sans);
-    font-size: clamp(12px, 0.9vw, 13px);
-    font-weight: 500;
-    line-height: 1.2;
-    letter-spacing: 1px;
-    text-transform: uppercase;
-  }
-
-  .type-card-button {
-    font-family: var(--font-sans);
-    font-size: clamp(12px, 0.97vw, 14px);
-    font-weight: 700;
-    line-height: 1.2;
-    letter-spacing: 0.5px;
-    text-transform: uppercase;
-  }
-
-  .type-gallery-heading {
-    font-family: var(--font-serif);
-    font-size: clamp(18px, 1.6667vw, 24px);
-    font-weight: 600;
-    line-height: 1.2;
-  }
-
-  .search-bar {
-    border-color: var(--line);
-    background: var(--surface);
-    box-shadow: 0 8px 24px rgba(10, 10, 10, 0.12);
-  }
-
-  .search-bar-input,
-  html[data-theme='light'] .search-bar-input {
-    background: transparent !important;
-  }
-
-  .search-bar-input::-webkit-search-cancel-button {
-    cursor: pointer;
-    filter: grayscale(1);
-    opacity: 0.55;
-  }
-
-  .type-story-body {
-    font-family: var(--font-sans);
-    font-size: clamp(15.2px, 1.3194vw, 19px);
-    font-weight: 400;
-    line-height: 1.8;
-  }
-
-  .type-quote {
-    font-family: var(--font-serif);
-    font-size: clamp(17px, 1.4583vw, 21px);
-    font-weight: 500;
-    font-style: italic;
-    line-height: 1.4;
-  }
-
-  .type-quote-attribution {
-    font-family: var(--font-sans);
-    font-size: clamp(12px, 0.9722vw, 14px);
-    font-weight: 400;
-    line-height: 1.3;
-  }
-
-  .type-stat-value {
-    font-family: var(--font-serif);
-    font-size: clamp(25px, 2.3611vw, 34px);
-    font-weight: 600;
-    line-height: 1.1;
-  }
-
-  .type-stat-label {
-    font-family: var(--font-sans);
-    font-size: clamp(10px, 0.8333vw, 12px);
-    font-weight: 500;
-    line-height: 1.2;
-    letter-spacing: 0.8px;
-    text-transform: uppercase;
-  }
-
-  .type-footer-heading {
-    font-family: var(--font-sans);
-    font-size: clamp(11px, 0.9028vw, 13px);
-    font-weight: 600;
-    line-height: 1.3;
-    letter-spacing: 1px;
-    text-transform: uppercase;
-  }
-
-  .type-footer-text {
-    font-family: var(--font-sans);
-    font-size: clamp(15px, 1.25vw, 18px);
-    font-weight: 400;
-    line-height: 1.4;
-  }
-
-  .type-footer-caption {
-    font-family: var(--font-sans);
-    font-size: clamp(10px, 0.8333vw, 12px);
-    font-weight: 500;
-    line-height: 1.2;
-    letter-spacing: 0.8px;
-    text-transform: uppercase;
-  }
-
-  .type-footer-tagline {
-    font-family: var(--font-serif);
-    font-size: clamp(15px, 1.25vw, 18px);
-    font-weight: 500;
-    font-style: italic;
-    line-height: 1.3;
-  }
-
-  .type-footer-description {
-    font-family: var(--font-sans);
-    font-size: clamp(14px, 1.1806vw, 17px);
-    font-weight: 400;
-    line-height: 1.4;
-  }
-
-  .type-copyright {
-    font-family: var(--font-sans);
-    font-size: clamp(12px, 1.1111vw, 16px);
-    font-weight: 400;
-    line-height: 1.3;
-  }
-
   @media (prefers-reduced-motion: reduce) {
-    *,
-    *::before,
-    *::after {
+    *, *::before, *::after {
       scroll-behavior: auto !important;
       animation-duration: 0.01ms !important;
       animation-iteration-count: 1 !important;
@@ -420,46 +204,29 @@ html[data-theme='light'] [class~='bg-black'] {
   background-color: var(--bg);
 }
 
-html[data-theme='light'] [class~='bg-[#080808]'],
-html[data-theme='light'] [class~='bg-[#0b0b0b]'],
-html[data-theme='light'] [class~='bg-[#15130f]'] {
+html[data-theme='light'] [class~='bg-[#080808]'], html[data-theme='light'] [class~='bg-[#0b0b0b]'], html[data-theme='light'] [class~='bg-[#15130f]'] {
   background-color: var(--surface);
 }
 
 /* Rebalance hard-coded dark surfaces so light mode stays soft and consistent. */
-html[data-theme='light'] [class*='bg-[#111'],
-html[data-theme='light'] [class*='bg-[#0d'],
-html[data-theme='light'] [class*='bg-[#151'],
-html[data-theme='light'] [class*='bg-[#181'],
-html[data-theme='light'] [class*='bg-[#1a'],
-html[data-theme='light'] [class*='bg-[#1c'],
-html[data-theme='light'] [class*='bg-[rgba(29,29,29'] {
+html[data-theme='light'] [class*='bg-[#111'], html[data-theme='light'] [class*='bg-[#0d'], html[data-theme='light'] [class*='bg-[#151'], html[data-theme='light'] [class*='bg-[#181'], html[data-theme='light'] [class*='bg-[#1a'], html[data-theme='light'] [class*='bg-[#1c'], html[data-theme='light'] [class*='bg-[rgba(29,29,29'] {
   background-color: var(--surface);
 }
 
 /* Keep every light-mode text role readable, including values used only in
    forms and authenticated screens. */
-html[data-theme='light'] [class*='text-[#e1ded8'],
-html[data-theme='light'] [class*='text-[#f0efed'],
-html[data-theme='light'] [class*='text-[#f3f0e8'] {
+html[data-theme='light'] [class*='text-[#e1ded8'], html[data-theme='light'] [class*='text-[#f0efed'], html[data-theme='light'] [class*='text-[#f3f0e8'] {
   color: var(--text);
 }
 
 /* Auth dialogs use intentionally dark utility classes in dark
    mode. Give them warm light surfaces instead of letting pale text disappear
    against the page background. */
-html[data-theme='light'] [class*='bg-[radial-gradient'],
-html[data-theme='light'] [class*='bg-[rgba(29,29,29'],
-html[data-theme='light'] [class*='bg-[#171716'],
-html[data-theme='light'] [class*='bg-[#1d1c19'],
-html[data-theme='light'] [class*='bg-[#11110f'],
-html[data-theme='light'] [class*='bg-[#0d0d0c'],
-html[data-theme='light'] [class*='bg-[#1a1815'] {
+html[data-theme='light'] [class*='bg-[radial-gradient'], html[data-theme='light'] [class*='bg-[rgba(29,29,29'], html[data-theme='light'] [class*='bg-[#171716'], html[data-theme='light'] [class*='bg-[#1d1c19'], html[data-theme='light'] [class*='bg-[#11110f'], html[data-theme='light'] [class*='bg-[#0d0d0c'], html[data-theme='light'] [class*='bg-[#1a1815'] {
   background: var(--surface);
 }
 
-html[data-theme='light'] [class*='border-[#34322e'],
-html[data-theme='light'] [class*='border-[#3a3835'] {
+html[data-theme='light'] [class*='border-[#34322e'], html[data-theme='light'] [class*='border-[#3a3835'] {
   border-color: rgba(112, 87, 34, 0.32);
 }
 
@@ -467,71 +234,32 @@ html[data-theme='light'] [class*='before:bg-[#34322e'] {
   background-color: rgba(112, 87, 34, 0.28);
 }
 
-html[data-theme='light'] input,
-html[data-theme='light'] textarea,
-html[data-theme='light'] select {
+html[data-theme='light'] input, html[data-theme='light'] textarea, html[data-theme='light'] select {
   background-color: var(--surface);
 }
 
-html[data-theme='light'] input[type='date'],
-html[data-theme='light'] input[type='time'] {
+html[data-theme='light'] input[type='date'], html[data-theme='light'] input[type='time'] {
   color-scheme: light;
 }
 
-html[data-theme='light'] [class*='border-[#27241f'],
-html[data-theme='light'] [class*='border-[#38332b'],
-html[data-theme='light'] [class*='border-[#3a3835'],
-html[data-theme='light'] [class*='border-[#555'],
-html[data-theme='light'] [class*='border-[#635b4c'],
-html[data-theme='light'] [class*='border-[rgba(212,180,92'] {
+html[data-theme='light'] [class*='border-[#27241f'], html[data-theme='light'] [class*='border-[#38332b'], html[data-theme='light'] [class*='border-[#3a3835'], html[data-theme='light'] [class*='border-[#555'], html[data-theme='light'] [class*='border-[#635b4c'], html[data-theme='light'] [class*='border-[rgba(212,180,92'] {
   border-color: rgba(112, 87, 34, 0.28);
 }
 
-html[data-theme='light'] [class*='text-[#bbb6ad'],
-html[data-theme='light'] [class*='text-[#cbc5ba'],
-html[data-theme='light'] [class*='text-[#b4b0a8'],
-html[data-theme='light'] [class*='text-[#aaa59a'],
-html[data-theme='light'] [class*='text-[#77736a'],
-html[data-theme='light'] [class*='text-[#e7e1d5'],
-html[data-theme='light'] [class*='text-[#858077'],
-html[data-theme='light'] [class*='text-[#aaa69d'],
-html[data-theme='light'] [class*='text-[#b8b3aa'],
-html[data-theme='light'] [class*='text-[#c0bbb2'],
-html[data-theme='light'] [class*='text-[#a79f8e'],
-html[data-theme='light'] [class*='text-[#88847c'],
-html[data-theme='light'] [class*='text-[#918c82'],
-html[data-theme='light'] [class*='text-[#aaa7a0'],
-html[data-theme='light'] [class*='text-[#898783'],
-html[data-theme='light'] [class*='text-[#77736b'],
-html[data-theme='light'] [class*='text-[#b1b1b1'],
-html[data-theme='light'] [class*='text-[#b9b4aa'],
-html[data-theme='light'] [class*='text-[#a7a198'],
-html[data-theme='light'] [class*='text-[#b3ada2'] {
+html[data-theme='light'] [class*='text-[#bbb6ad'], html[data-theme='light'] [class*='text-[#cbc5ba'], html[data-theme='light'] [class*='text-[#b4b0a8'], html[data-theme='light'] [class*='text-[#aaa59a'], html[data-theme='light'] [class*='text-[#77736a'], html[data-theme='light'] [class*='text-[#e7e1d5'], html[data-theme='light'] [class*='text-[#858077'], html[data-theme='light'] [class*='text-[#aaa69d'], html[data-theme='light'] [class*='text-[#b8b3aa'], html[data-theme='light'] [class*='text-[#c0bbb2'], html[data-theme='light'] [class*='text-[#a79f8e'], html[data-theme='light'] [class*='text-[#88847c'], html[data-theme='light'] [class*='text-[#918c82'], html[data-theme='light'] [class*='text-[#aaa7a0'], html[data-theme='light'] [class*='text-[#898783'], html[data-theme='light'] [class*='text-[#77736b'], html[data-theme='light'] [class*='text-[#b1b1b1'], html[data-theme='light'] [class*='text-[#b9b4aa'], html[data-theme='light'] [class*='text-[#a7a198'], html[data-theme='light'] [class*='text-[#b3ada2'] {
   color: var(--muted);
 }
 
-html[data-theme='light'] [class*='text-[#d5cdbf'],
-html[data-theme='light'] [class*='text-[#ddd8cf'],
-html[data-theme='light'] [class*='text-[#d5d0c8'],
-html[data-theme='light'] [class*='text-[#d8d1c5'],
-html[data-theme='light'] [class*='text-[#d9d3ca'],
-html[data-theme='light'] [class*='text-[#d8d4cb'],
-html[data-theme='light'] [class*='text-[#ddd9d1'],
-html[data-theme='light'] [class*='text-[#eee]'],
-html[data-theme='light'] [class*='text-[#f0efed'],
-html[data-theme='light'] [class*='text-[#f3f0e8'] {
+html[data-theme='light'] [class*='text-[#d5cdbf'], html[data-theme='light'] [class*='text-[#ddd8cf'], html[data-theme='light'] [class*='text-[#d5d0c8'], html[data-theme='light'] [class*='text-[#d8d1c5'], html[data-theme='light'] [class*='text-[#d9d3ca'], html[data-theme='light'] [class*='text-[#d8d4cb'], html[data-theme='light'] [class*='text-[#ddd9d1'], html[data-theme='light'] [class*='text-[#eee]'], html[data-theme='light'] [class*='text-[#f0efed'], html[data-theme='light'] [class*='text-[#f3f0e8'] {
   color: var(--text);
 }
 
-html[data-theme='light'] input,
-html[data-theme='light'] textarea,
-html[data-theme='light'] select {
+html[data-theme='light'] input, html[data-theme='light'] textarea, html[data-theme='light'] select {
   color: var(--text);
   caret-color: var(--gold);
 }
 
-html[data-theme='light'] input::placeholder,
-html[data-theme='light'] textarea::placeholder {
+html[data-theme='light'] input::placeholder, html[data-theme='light'] textarea::placeholder {
   color: var(--muted);
 }
 
@@ -540,7 +268,7 @@ html[data-theme='light'] textarea::placeholder {
    (which stays dark in both themes). Previously it stayed near-black, which
    made the toggle look inert from the top of the home page. */
 html[data-theme='light'] .site-header {
-  background: rgba(244, 238, 227, 0.92);
+  background: rgba(244, 238, 227, 0.66);
   border-bottom-color: rgba(29, 25, 19, 0.16);
   color: #1d1913;
 }
@@ -549,8 +277,7 @@ html[data-theme='light'] .site-header .nav-link {
   color: #3f382e;
 }
 
-html[data-theme='light'] .site-header .nav-link:hover,
-html[data-theme='light'] .site-header .nav-link[aria-current='page'] {
+html[data-theme='light'] .site-header .nav-link:hover, html[data-theme='light'] .site-header .nav-link[aria-current='page'] {
   color: #8a6622;
 }
 
@@ -607,39 +334,16 @@ html[data-theme='light'] .nav-mobile-panel .nav-link {
   color: #3f382e;
 }
 
-/* The homepage hero has its own dark photographic treatment. In light mode
-   use the same warm surface as the rest of the page instead of a black block. */
-html[data-theme='light'] .home-hero {
-  background: var(--bg);
-}
-
-html[data-theme='light'] .home-hero > div:first-child::after {
-  background: linear-gradient(90deg, rgba(245, 241, 233, 0.98) 0%, rgba(245, 241, 233, 0.82) 18%, rgba(245, 241, 233, 0.08) 78%), linear-gradient(0deg, rgba(245, 241, 233, 0.4), transparent 45%);
-}
-
-html[data-theme='light'] .home-hero img {
-  opacity: 0.62;
-}
-
-html[data-theme='light'] [class~='bg-[#0d0d0d]'],
-html[data-theme='light'] [class~='bg-[#080808]'] {
+html[data-theme='light'] [class~='bg-[#0d0d0d]'], html[data-theme='light'] [class~='bg-[#080808]'] {
   background-color: var(--bg);
 }
 
 /* Replace dark-mode-only text utilities with readable ink in light mode. */
-html[data-theme='light'] [class*='text-[#f4f1eb]'],
-html[data-theme='light'] [class*='text-[#eeeae2]'],
-html[data-theme='light'] [class*='text-[#f3eee5]'],
-html[data-theme='light'] [class*='text-[#f6f2ea]'],
-html[data-theme='light'] [class*='text-[#ded9cf]'],
-html[data-theme='light'] [class*='text-white'] {
+html[data-theme='light'] [class*='text-[#f4f1eb]'], html[data-theme='light'] [class*='text-[#eeeae2]'], html[data-theme='light'] [class*='text-[#f3eee5]'], html[data-theme='light'] [class*='text-[#f6f2ea]'], html[data-theme='light'] [class*='text-[#ded9cf]'], html[data-theme='light'] [class*='text-white'] {
   color: var(--text);
 }
 
-html[data-theme='light'] [class*='text-[#c7c1b4]'],
-html[data-theme='light'] [class*='text-[#bcb5a9]'],
-html[data-theme='light'] [class*='text-[#aaa49a]'],
-html[data-theme='light'] [class*='text-[#918c82]'] {
+html[data-theme='light'] [class*='text-[#c7c1b4]'], html[data-theme='light'] [class*='text-[#bcb5a9]'], html[data-theme='light'] [class*='text-[#aaa49a]'], html[data-theme='light'] [class*='text-[#918c82]'] {
   color: var(--muted);
 }
 
@@ -787,58 +491,6 @@ img.img-skeleton {
   }
 }
 
-/* Thin gold wave line between sections: drawn once when it scrolls into
-   view, static afterwards (reduced motion draws it immediately). */
-.wave-divider {
-  position: relative;
-  z-index: 2;
-  width: 100%;
-  overflow: hidden;
-  pointer-events: none;
-}
-
-/* The complete line is the resting state, so the divider can never end up
-   partially drawn: the entrance animation only dresses the reveal. */
-.wave-divider svg path {
-  stroke-dasharray: none;
-  opacity: 0;
-  transition: opacity 550ms ease-out;
-}
-
-.wave-divider[data-visible='true'] svg path {
-  opacity: 1;
-}
-
-/* Soft salon atmosphere behind selected sections: warm blurred glows plus a
-   very faint flowing line texture. Decorative and low contrast by design. */
-.salon-atmosphere {
-  position: relative;
-  isolation: isolate;
-  contain: layout paint;
-}
-
-.salon-atmosphere::before {
-  content: '';
-  position: absolute;
-  z-index: -1;
-  inset: 0;
-  background:
-    radial-gradient(58% 68% at 12% 18%, var(--atmosphere-a), transparent 70%),
-    radial-gradient(52% 62% at 88% 82%, var(--atmosphere-b), transparent 72%),
-    radial-gradient(38% 48% at 72% 10%, var(--atmosphere-a), transparent 75%);
-  opacity: 0.6;
-  pointer-events: none;
-}
-
-.salon-atmosphere::after {
-  content: '';
-  position: absolute;
-  z-index: -1;
-  inset: 0;
-  background: var(--atmo-vignette);
-  pointer-events: none;
-}
-
 /* Decorative gold threads behind the dark sections. One non-repeating STATIC
    stroke mask (unique continuous curves; non-scaling strokes keep weights
    exact at any box size) with the metallic sweep painted as a CSS gradient
@@ -918,22 +570,12 @@ img.img-skeleton {
   color: var(--gold-bright);
 }
 
-html[data-theme='light'] .auth-link,
-html[data-theme='light'] .auth-note {
+html[data-theme='light'] .auth-link, html[data-theme='light'] .auth-note {
   color: var(--toast-info);
 }
 
 html[data-theme='light'] .auth-link:hover {
   color: var(--toast-warning);
-}
-
-/* The development helper stays deliberately muted next to real actions. */
-.auth-helper {
-  color: var(--muted);
-}
-
-.auth-helper:hover {
-  color: var(--gold);
 }
 
 /* Wave accent behind the login/registration dialog: one flowing silk contour
@@ -979,8 +621,7 @@ html[data-theme='light'] .auth-panel::before {
   transition: transform 220ms ease, box-shadow 220ms ease, border-color 220ms ease;
 }
 
-.service-card:hover,
-.service-card:focus-within {
+.service-card:hover, .service-card:focus-within {
   transform: translateY(-6px);
   border-color: rgba(229, 198, 108, 0.75);
   box-shadow:
@@ -990,8 +631,7 @@ html[data-theme='light'] .auth-panel::before {
 
 /* Masked conic rings: only a 2px band around the card edge shows the glow,
    so the title, image, and price stay clear. Paused until hover/focus. */
-.service-card::before,
-.service-card::after {
+.service-card::before, .service-card::after {
   content: '';
   position: absolute;
   inset: 0;
@@ -1030,10 +670,7 @@ html[data-theme='light'] .auth-panel::before {
   animation-play-state: paused;
 }
 
-.service-card:hover::before,
-.service-card:hover::after,
-.service-card:focus-within::before,
-.service-card:focus-within::after {
+.service-card:hover::before, .service-card:hover::after, .service-card:focus-within::before, .service-card:focus-within::after {
   opacity: 1;
   animation-play-state: running;
 }
@@ -1089,48 +726,8 @@ html[data-theme='light'] .service-description::-webkit-scrollbar-thumb {
   color: var(--gold);
 }
 
-/* --- Marketplace service cards (Shopee/Lazada density) --- */
-
-.market-card {
-  border-radius: 14px;
-}
-
-.market-card:hover,
-.market-card:focus-visible {
-  transform: translateY(-4px);
-  border-color: rgba(229, 198, 108, 0.72);
-  box-shadow:
-    0 16px 34px rgba(0, 0, 0, 0.34),
-    0 8px 20px rgba(212, 180, 92, 0.12);
-}
-
-.market-card:active {
-  transform: translateY(-1px);
-}
-
-.market-card:focus-visible {
-  outline: 2px solid var(--gold-bright);
-  outline-offset: 3px;
-}
-
 .market-card .service-description {
   scrollbar-width: thin;
-}
-
-@media (max-width: 680px) {
-  .market-card:hover,
-  .market-card:focus-visible,
-  .market-card:active {
-    transform: none;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .market-card:hover,
-  .market-card:focus-visible,
-  .market-card:active {
-    transform: none;
-  }
 }
 
 /* --- Service detail modal (product-page layout) --- */
@@ -1162,10 +759,7 @@ html[data-theme='light'] .service-modal {
     linear-gradient(180deg, #fffdf8, #f5f1e9);
 }
 
-html[data-theme='light'] .service-modal [class*='bg-[#13110e]'],
-html[data-theme='light'] .service-modal [class*='bg-[#0b0a08]'],
-html[data-theme='light'] .service-modal [class*='bg-[#0c0b09]'],
-html[data-theme='light'] .service-modal [class*='bg-[#0d0c0a]'] {
+html[data-theme='light'] .service-modal [class*='bg-[#13110e]'], html[data-theme='light'] .service-modal [class*='bg-[#0b0a08]'], html[data-theme='light'] .service-modal [class*='bg-[#0c0b09]'], html[data-theme='light'] .service-modal [class*='bg-[#0d0c0a]'] {
   background-color: var(--surface);
 }
 
@@ -1175,20 +769,12 @@ html[data-theme='light'] .service-modal [class*='bg-[#0d0c0a]'] {
    selection highlights or native image-drag ghosts on cards, labels, and
    controls. Inputs, textareas, and readable content (review text) keep
    normal selection because copying them is meaningful. */
-img,
-svg {
+img, svg {
   -webkit-user-drag: none;
   user-select: none;
 }
 
-button,
-[role='button'],
-[role='tab'],
-header a,
-.btn-pill,
-.type-section-eyebrow,
-.type-caption,
-.service-card {
+button, [role='button'], [role='tab'], header a, .btn-pill, .type-section-eyebrow, .service-card {
   user-select: none;
   -webkit-user-select: none;
 }
@@ -1203,8 +789,7 @@ html[data-theme='light'] .service-price {
 /* Outline pills carry gold text on cream (5.95:1). Gold-fill pills keep the
    brand fill with near-black text (9.43:1); only outline text needs the
    darker gold. Borders land at 3.97:1, above the 3:1 UI-component floor. */
-html[data-theme='light'] .btn-pill[class~='text-[var(--gold)]'],
-html[data-theme='light'] .btn-pill[class~='text-(--gold)'] {
+html[data-theme='light'] .btn-pill[class~='text-[var(--gold)]'], html[data-theme='light'] .btn-pill[class~='text-(--gold)'] {
   color: #6f5216;
 }
 
@@ -1213,8 +798,7 @@ html[data-theme='light'] .btn-pill {
   --gold-bright: #b08c2d;
 }
 
-html[data-theme='light'] .btn-pill[class~='bg-(--gold)'],
-html[data-theme='light'] .btn-pill[class~='bg-[var(--gold)]'] {
+html[data-theme='light'] .btn-pill[class~='bg-(--gold)'], html[data-theme='light'] .btn-pill[class~='bg-[var(--gold)]'] {
   --gold: #d4b45c;
   --gold-bright: #e5c66c;
 }
@@ -1254,34 +838,6 @@ html[data-theme='light'] .btn-pill[class~='bg-[var(--gold)]'] {
   opacity: 1;
 }
 
-html[data-theme='light'] .auth-helper:hover {
-  color: var(--toast-warning);
-}
-
-/* Gallery marquee: three continuously drifting rows built from the salon's
-   own photos. The track holds two identical groups and translates exactly one
-   group width per loop, so the seam is never visible as a jump or gap. */
-.gallery-marquee {
-  overflow: hidden;
-}
-
-.gallery-marquee-track {
-  display: flex;
-  width: max-content;
-  animation: gallery-drift-left var(--marquee-duration, 80s) linear infinite;
-}
-
-.gallery-marquee-track[data-move='right'] {
-  animation-name: gallery-drift-right;
-}
-
-.gallery-marquee-group {
-  display: flex;
-  flex-shrink: 0;
-  gap: 12px;
-  padding-right: 12px;
-}
-
 @keyframes gallery-drift-left {
   from {
     transform: translateX(0);
@@ -1302,56 +858,6 @@ html[data-theme='light'] .auth-helper:hover {
   }
 }
 
-/* Pause conditions: user pause, off-screen section, hover, or keyboard focus
-   inside the row. User pause persists until explicitly resumed. */
-.gallery-marquee[data-paused='true'] .gallery-marquee-track,
-.gallery-marquee[data-inview='false'] .gallery-marquee-track,
-.gallery-marquee-row:hover .gallery-marquee-track,
-.gallery-marquee-row:focus-within .gallery-marquee-track {
-  animation-play-state: paused;
-}
-
-/* Restrained gold hover/focus treatment: gold edge, soft gold shadow, one
-   quiet shine sweep, and a slight image lift. */
-.gallery-tile {
-  position: relative;
-  display: block;
-  overflow: hidden;
-  flex-shrink: 0;
-  padding: 0;
-  cursor: zoom-in;
-  border: 1px solid rgba(212, 180, 92, 0.2);
-  border-radius: 5px;
-  background: linear-gradient(135deg, #29241a, #151515 55%, #2b2518);
-  transition: border-color 220ms ease, box-shadow 220ms ease;
-}
-
-.gallery-tile:hover,
-.gallery-tile:focus-visible {
-  border-color: var(--gold);
-  box-shadow: 0 12px 28px rgba(212, 180, 92, 0.16);
-}
-
-.gallery-tile::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    105deg,
-    transparent 42%,
-    rgba(229, 198, 108, 0.3) 50%,
-    transparent 58%
-  );
-  opacity: 0;
-  transform: translateX(-70%);
-  pointer-events: none;
-}
-
-.gallery-tile:hover::after,
-.gallery-tile:focus-visible::after {
-  animation: gallery-shine 900ms ease;
-}
-
 @keyframes gallery-shine {
   from {
     opacity: 0;
@@ -1365,41 +871,6 @@ html[data-theme='light'] .auth-helper:hover {
   to {
     opacity: 0;
     transform: translateX(70%);
-  }
-}
-
-.gallery-tile img {
-  transition: transform 320ms ease;
-}
-
-.gallery-tile:hover img,
-.gallery-tile:focus-visible img {
-  transform: scale(1.03);
-}
-
-/* Reduced motion: no drifting and no shine. The rows become horizontally
-   scrollable so every photo stays reachable, and the pause control hides. */
-@media (prefers-reduced-motion: reduce) {
-  .gallery-marquee {
-    overflow-x: auto;
-  }
-
-  .gallery-marquee-track,
-  .gallery-marquee-track[data-move] {
-    animation: none;
-  }
-
-  .gallery-tile::after {
-    display: none;
-  }
-
-  .gallery-tile:hover img,
-  .gallery-tile:focus-visible img {
-    transform: none;
-  }
-
-  .gallery-pause-control {
-    display: none;
   }
 }
 
@@ -1451,9 +922,7 @@ html[data-theme='light'] .google-button-frame:focus-within {
    only offer black / white / blue — none match the modal's solid-gold CTA —
    so recolor the rendered button to gold fill + dark text. The Google "G"
    logo keeps its own colors. Overrides Google's own button styles. */
-.google-button-host button,
-.google-button-host [role='button'],
-.google-button-host > div > div {
+.google-button-host button, .google-button-host [role='button'], .google-button-host > div > div {
   background: #d4b45c !important;
   background-image: none !important;
   color: #221a0c !important;
@@ -1493,7 +962,6 @@ html[data-theme='light'] {
 }
 
 /* --- 1. The rule under every eyebrow label (pure CSS, no markup change) --- */
-.type-hero-eyebrow::after,
 .type-section-eyebrow::after {
   content: '';
   display: inline-block;
@@ -1511,21 +979,6 @@ html[data-theme='light'] {
   margin-right: clamp(12px, 1.4vw, 18px);
   vertical-align: 0.32em;
   background: var(--rule-fade);
-}
-
-/* --- 2. Editorial type scale (fonts already loaded) --- */
-.type-hero-title {
-  font-family: var(--font-display);
-  letter-spacing: 0.012em;
-  line-height: 0.98;
-}
-
-.type-hero-eyebrow {
-  letter-spacing: 2.4px;
-}
-
-.type-hero-script {
-  line-height: 0.92;
 }
 
 .type-section-eyebrow {
@@ -1582,21 +1035,8 @@ html[data-theme='light'] .service-card {
   }
 }
 
-/* --- 6. The footer carries the same rule as the section dividers --- */
-footer.site-footer {
-  border-top: 1px solid var(--rule-gold-soft);
-  background-image: linear-gradient(180deg, rgba(212, 180, 92, 0.05) 0%, rgba(212, 180, 92, 0) 160px);
-}
-
-html[data-theme='light'] footer.site-footer {
-  background-image: linear-gradient(180deg, rgba(122, 90, 28, 0.05) 0%, rgba(122, 90, 28, 0) 160px);
-}
-
 /* --- 7. Light theme: gold TEXT must carry text contrast (WCAG AA) --- */
-html[data-theme='light'] .type-hero-eyebrow,
-html[data-theme='light'] .type-section-eyebrow,
-html[data-theme='light'] [class*='text-[var(--gold)]'],
-html[data-theme='light'] [class*='text-(--gold)'] {
+html[data-theme='light'] .type-section-eyebrow, html[data-theme='light'] [class*='text-[var(--gold)]'], html[data-theme='light'] [class*='text-(--gold)'] {
   color: #7a5a1c;
 }
 
@@ -1604,12 +1044,7 @@ html[data-theme='light'] [class*='text-(--gold)'] {
 /* :not([class~='hidden']) keeps the unlayered min-size rule from overriding
    Tailwind's `hidden` on responsive controls (the mobile nav toggle carries
    `hidden max-[900px]:flex` and must stay display:none on desktop). */
-nav a,
-nav button:not([class~='hidden']),
-footer a,
-footer button,
-.service-card a,
-.service-card button {
+nav a, nav button:not([class~='hidden']), footer a, footer button, .service-card a, .service-card button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -1619,8 +1054,7 @@ footer button,
 
 /* Carousel arrows grow to the full target; the dots keep their 8px look and
    carry a 44x44 invisible hit area instead (no layout change). */
-[aria-label='Previous review'],
-[aria-label='Next review'] {
+[aria-label='Previous review'], [aria-label='Next review'] {
   min-width: 44px;
   min-height: 44px;
 }
@@ -1645,20 +1079,14 @@ footer button,
     scroll-behavior: auto;
   }
 
-  *,
-  *::before,
-  *::after {
+  *, *::before, *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
 
-  .service-card:hover,
-  .service-card:focus-within,
-  .service-card:active,
-  .btn-pill:hover,
-  .btn-pill:active {
+  .service-card:hover, .service-card:focus-within, .service-card:active, .btn-pill:hover, .btn-pill:active {
     transform: none;
   }
 
@@ -1772,11 +1200,6 @@ footer button,
   margin-inline: auto;
 }
 
-.section-shell--wide {
-  width: min(calc(100% - var(--editorial-gutter)), 1440px);
-  margin-inline: auto;
-}
-
 .editorial-eyebrow {
   margin: 0;
   font-family: var(--font-sans);
@@ -1832,8 +1255,7 @@ footer button,
   color: var(--muted);
 }
 
-.surface-paper .editorial-lede,
-.surface-paper .editorial-body {
+.surface-paper .editorial-lede, .surface-paper .editorial-body {
   color: var(--paper-muted);
 }
 
@@ -1859,25 +1281,8 @@ footer button,
   color: inherit;
 }
 
-.paper-rule {
-  width: 100%;
-  height: 1px;
-  border: 0;
-  background: var(--paper-line);
-}
-
-.dark-rule {
-  width: 100%;
-  height: 1px;
-  border: 0;
-  background: rgba(212, 180, 92, 0.22);
-}
-
 /* Buttons: rectangular, tracked, and deliberately quiet. */
-.btn-solid,
-.btn-outline,
-.btn-ink,
-.btn-ghost {
+.btn-solid, .btn-outline, .btn-ink {
   display: inline-flex;
   min-height: 46px;
   align-items: center;
@@ -1933,17 +1338,6 @@ footer button,
   border-color: #332b20;
   background: #332b20;
   transform: translateY(-1px);
-}
-
-.btn-ghost {
-  border-color: transparent;
-  background: transparent;
-  color: inherit;
-  padding-inline: 4px;
-}
-
-.btn-ghost:hover {
-  color: var(--gold);
 }
 
 .surface-paper .btn-ghost:hover {
@@ -2042,7 +1436,9 @@ footer button,
   z-index: 40;
   height: var(--header-height);
   border-bottom: 1px solid rgba(212, 180, 92, 0.16);
-  background: rgba(9, 8, 7, 0.9);
+  /* Translucent while following the scroll: present, but never the loudest
+     thing on screen (blur keeps the links readable over any content). */
+  background: rgba(9, 8, 7, 0.62);
   backdrop-filter: blur(18px);
 }
 
@@ -2106,13 +1502,11 @@ footer button,
   transition: transform 220ms ease;
 }
 
-.nav-link:hover,
-.nav-link[aria-current='page'] {
+.nav-link:hover, .nav-link[aria-current='page'] {
   color: var(--gold-bright);
 }
 
-.nav-link:hover::after,
-.nav-link[aria-current='page']::after {
+.nav-link:hover::after, .nav-link[aria-current='page']::after {
   transform: scaleX(1);
 }
 
@@ -2267,8 +1661,7 @@ footer button,
   cursor: pointer;
 }
 
-.account-trigger:hover,
-.account-trigger[aria-expanded='true'] {
+.account-trigger:hover, .account-trigger[aria-expanded='true'] {
   border-color: var(--gold);
 }
 
@@ -2278,8 +1671,7 @@ footer button,
     gap: 12px;
   }
 
-  .nav-side .nav-links,
-  .nav-side .nav-login {
+  .nav-side .nav-links, .nav-side .nav-login {
     display: none;
   }
 
@@ -2492,7 +1884,9 @@ footer button,
   }
 
   .editorial-hero__image {
-    object-position: 58% 28%;
+    /* Center the model's face in the portrait crop (she sits at ~73% of
+       the source width; 58% pushed her face off the right edge). */
+    object-position: 85% 28%;
   }
 
   .editorial-hero__veil {
@@ -2522,8 +1916,7 @@ footer button,
     margin-top: 26px;
   }
 
-  .editorial-hero__actions .btn-solid,
-  .editorial-hero__actions .btn-outline {
+  .editorial-hero__actions .btn-solid, .editorial-hero__actions .btn-outline {
     flex: 1 1 auto;
     padding-inline: 18px;
   }
@@ -2575,15 +1968,13 @@ footer button,
   padding: 0;
 }
 
-.service-card--editorial:hover,
-.service-card--editorial:focus-visible {
+.service-card--editorial:hover, .service-card--editorial:focus-visible {
   transform: none;
   border-color: transparent;
   box-shadow: none;
 }
 
-.service-card--editorial::before,
-.service-card--editorial::after {
+.service-card--editorial::before, .service-card--editorial::after {
   display: none;
 }
 
@@ -2606,8 +1997,7 @@ footer button,
   pointer-events: none;
 }
 
-.service-card--editorial:hover .service-card__image-frame::after,
-.service-card--editorial:focus-visible .service-card__image-frame::after {
+.service-card--editorial:hover .service-card__image-frame::after, .service-card--editorial:focus-visible .service-card__image-frame::after {
   opacity: 0.5;
 }
 
@@ -2615,8 +2005,7 @@ footer button,
   transition: transform 700ms cubic-bezier(0.22, 0.61, 0.36, 1), filter 500ms ease;
 }
 
-.service-card--editorial:hover .service-card__image-frame img,
-.service-card--editorial:focus-visible .service-card__image-frame img {
+.service-card--editorial:hover .service-card__image-frame img, .service-card--editorial:focus-visible .service-card__image-frame img {
   transform: scale(1.035);
   filter: saturate(1.04);
 }
@@ -2711,11 +2100,13 @@ footer button,
 }
 
 .service-card__description {
-  display: -webkit-box;
+  /* Fixed two-line box with internal scroll: every card stays the same
+     height no matter how long its description is. */
+  height: calc(1.7em * 2);
   margin-top: 12px;
-  overflow: hidden;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
   font-family: var(--font-sans);
   font-size: 12px;
   font-weight: 300;
@@ -2729,19 +2120,6 @@ footer button,
   position: relative;
   overflow: hidden;
   padding: clamp(80px, 10vw, 132px) 0;
-}
-
-.paper-interlude__grid {
-  position: relative;
-  z-index: 1;
-  display: grid;
-  grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
-  align-items: start;
-  gap: clamp(40px, 8vw, 120px);
-}
-
-.paper-interlude__body {
-  max-width: 520px;
 }
 
 .story-layout {
@@ -2794,7 +2172,6 @@ footer button,
 }
 
 @media (max-width: 900px) {
-  .paper-interlude__grid,
   .story-layout {
     grid-template-columns: 1fr;
     gap: 34px;
@@ -2936,9 +2313,7 @@ footer.footer-paper {
   list-style: none;
 }
 
-.footer-paper__links a,
-.footer-paper__contact a,
-.footer-paper__contact span {
+.footer-paper__links a, .footer-paper__contact a, .footer-paper__contact span {
   display: inline-flex;
   min-height: 34px;
   align-items: center;
@@ -2950,8 +2325,7 @@ footer.footer-paper {
   text-decoration: none;
 }
 
-.footer-paper__links a:hover,
-.footer-paper__contact a:hover {
+.footer-paper__links a:hover, .footer-paper__contact a:hover {
   color: var(--paper-ink);
 }
 
@@ -3117,6 +2491,28 @@ footer.footer-paper {
   stroke: none !important;
 }
 
+/* Notice/confirmation dialogs follow the page theme via paper tokens.
+   Their previous hard-coded light text was remapped to dark ink by the
+   light-theme utility overrides, leaving dark text on a dark panel. */
+.confirm-dialog-panel {
+  border: 1px solid var(--paper-line);
+  background: var(--paper-raised);
+  color: var(--paper-ink);
+  box-shadow: 0 30px 110px rgba(29, 25, 19, 0.35);
+}
+
+.confirm-dialog-panel__title {
+  color: var(--paper-ink);
+}
+
+.confirm-dialog-panel__copy {
+  color: var(--paper-muted);
+}
+
+.confirm-dialog-panel__eyebrow {
+  color: var(--paper-gold);
+}
+
 .nav-account {
   position: relative;
 }
@@ -3260,9 +2656,27 @@ html[data-theme='light'] .announcement-bar {
 }
 
 @media (max-width: 520px) {
+  /* Two compact columns even on the smallest phones. */
   .editorial-services-grid {
-    grid-template-columns: 1fr;
-    gap: 34px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 28px 14px;
+  }
+
+  .service-card__title {
+    font-size: clamp(19px, 5.6vw, 23px);
+  }
+
+  .service-card__topline {
+    gap: 8px;
+  }
+
+  .service-card__price {
+    font-size: 11px;
+  }
+
+  .service-card__cta {
+    font-size: 8.5px;
+    letter-spacing: 0.18em;
   }
 }
 
@@ -3293,8 +2707,7 @@ html[data-theme='light'] .announcement-bar {
   padding-top: 0;
 }
 
-.editorial-section--dark .editorial-lede,
-.editorial-section--dark .editorial-body {
+.editorial-section--dark .editorial-lede, .editorial-section--dark .editorial-body {
   color: #b9b2a6;
 }
 
@@ -3343,8 +2756,7 @@ html[data-theme='light'] .announcement-bar {
   color: var(--paper-gold);
 }
 
-.surface-paper .service-card__meta,
-.surface-paper .service-card__review {
+.surface-paper .service-card__meta, .surface-paper .service-card__review {
   color: var(--paper-muted);
 }
 
@@ -3385,14 +2797,12 @@ html[data-theme='light'] .announcement-bar {
   transition: transform 200ms ease;
 }
 
-.service-card--editorial:hover .service-card__cta,
-.service-card--editorial:focus-visible .service-card__cta {
+.service-card--editorial:hover .service-card__cta, .service-card--editorial:focus-visible .service-card__cta {
   color: var(--gold-bright);
   border-color: var(--gold-bright);
 }
 
-.service-card--editorial:hover .service-card__cta svg,
-.service-card--editorial:focus-visible .service-card__cta svg {
+.service-card--editorial:hover .service-card__cta svg, .service-card--editorial:focus-visible .service-card__cta svg {
   transform: translateX(4px);
 }
 
@@ -3400,8 +2810,7 @@ html[data-theme='light'] .announcement-bar {
   color: var(--paper-gold);
 }
 
-.surface-paper .service-card--editorial:hover .service-card__cta,
-.surface-paper .service-card--editorial:focus-visible .service-card__cta {
+.surface-paper .service-card--editorial:hover .service-card__cta, .surface-paper .service-card--editorial:focus-visible .service-card__cta {
   color: var(--paper-ink);
   border-color: var(--paper-ink);
 }
@@ -4056,8 +3465,7 @@ html[data-theme='light'] .editorial-search__input {
 
 /* The map is a dark inset on the cream page: its gold labels and action keep
    the dark-surface gold instead of the paper link colors. */
-.surface-paper .salon-map .salon-map__eyebrow,
-.surface-paper .salon-map .salon-map__directions {
+.surface-paper .salon-map .salon-map__eyebrow, .surface-paper .salon-map .salon-map__directions {
   color: var(--gold-bright);
 }
 
@@ -4199,8 +3607,7 @@ html[data-theme='light'] .editorial-search__input {
     grid-template-columns: 1fr;
   }
 
-  .visit-steps__list li,
-  .visit-steps__list li + li {
+  .visit-steps__list li, .visit-steps__list li + li {
     border-right: 0;
     border-bottom: 1px solid var(--paper-line);
     padding: 26px 0;

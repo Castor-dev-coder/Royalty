@@ -19,9 +19,9 @@ export const GMAIL_MESSAGE = 'Enter a Gmail address, such as name@gmail.com.'
 export const PERSON_NAME_MESSAGE =
   'Use letters only. Spaces, hyphens, apostrophes and a suffix such as "Jr." are allowed.'
 export const PHONE_MESSAGE = 'Enter a Philippine mobile number, such as 09171234567.'
-export const PASSWORD_LENGTH_MESSAGE = 'Use at least 8 characters.'
-export const PASSWORD_TOO_LONG_MESSAGE = 'Keep the password under 100 characters.'
-export const PASSWORDS_DIFFER_MESSAGE = 'Passwords do not match.'
+const PASSWORD_LENGTH_MESSAGE = 'Use at least 8 characters.'
+const PASSWORD_TOO_LONG_MESSAGE = 'Keep the password under 100 characters.'
+const PASSWORDS_DIFFER_MESSAGE = 'Passwords do not match.'
 
 // ---- name (port of isPersonName / personNameSchema) ----
 const PERSON_NAME_ALLOWED =

@@ -7,12 +7,12 @@ import {
 
 describe('salon contact details', () => {
   it('publishes the full studio address and exact map query', () => {
-    expect(SALON_ADDRESS.line1).toBe('35 Rainbow Ave, Barangay 171')
-    expect(SALON_ADDRESS.line2).toBe('Caloocan, Metro Manila')
-    expect(SALON_ADDRESS.value).toContain('35 Rainbow Ave')
+    expect(SALON_ADDRESS.line1).toBe('0001 A. Walnut St., Rainbow Village 5, Bagumbong')
+    expect(SALON_ADDRESS.line2).toBe('Barangay 171, Caloocan City 1400, Metro Manila')
+    expect(SALON_ADDRESS.value).toContain('A. Walnut St.')
     expect(SALON_MAP_URL).toContain('google.com/maps/search')
     expect(decodeURIComponent(SALON_MAP_URL)).toContain(
-      'Royalty Hair and Nails Studio, 35 Rainbow Ave, Barangay 171, Caloocan, Metro Manila',
+      'Royalty Hair and Nails Studio, 0001 A. Walnut St., Rainbow Village 5, Bagumbong, Barangay 171, Caloocan City 1400, Metro Manila',
     )
   })
 

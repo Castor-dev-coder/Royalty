@@ -4,6 +4,8 @@ import SalonMap from '../components/SalonMap.jsx'
 import {
   SALON_ADDRESS,
   SALON_EMAIL,
+  SALON_FACEBOOK,
+  SALON_INSTAGRAM,
   SALON_MAP_URL,
   SALON_PHONE,
   contactTeamHref,
@@ -85,8 +87,8 @@ function Visit() {
           <div className="visit-address">
             <p className="editorial-eyebrow">The studio</p>
             <h2 className="editorial-h2 visit-address__title" id="visit-info-heading">
-              35 Rainbow
-              {' '}<em>Ave.</em>
+              A. Walnut St.
+              {' '}<em>Rainbow Village 5</em>
             </h2>
             <p className="visit-address__place">
               {SALON_ADDRESS.line1}
@@ -192,6 +194,24 @@ function Visit() {
               >
                 Contact management
               </a>
+              <a
+                className="text-arrow-link"
+                href={SALON_FACEBOOK.href}
+                rel="noreferrer"
+                target="_blank"
+              >
+                Facebook
+              </a>
+              {SALON_INSTAGRAM && (
+                <a
+                  className="text-arrow-link"
+                  href={SALON_INSTAGRAM.href}
+                  rel="noreferrer"
+                  target="_blank"
+                >
+                  Instagram
+                </a>
+              )}
             </div>
           </aside>
         </div>

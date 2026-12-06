@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { ThemeContext } from './theme-context.js'
 
 const THEME_KEY = 'royalty-theme'
@@ -26,12 +26,25 @@ export function ThemeProvider({ children }) {
     }
   }, [theme])
 
+  // Fade surfaces across the switch instead of snapping: tag the root for
+  // ~450ms (CSS transitions colour properties only), then drop the tag.
+  const transitionTimer = useRef(null)
+  function applyTheme(next) {
+    const root = document.documentElement
+    root.classList.add('theme-switching')
+    setTheme(next)
+    window.clearTimeout(transitionTimer.current)
+    transitionTimer.current = window.setTimeout(() => {
+      root.classList.remove('theme-switching')
+    }, 450)
+  }
+
   function toggleTheme() {
-    setTheme((current) => (current === 'dark' ? 'light' : 'dark'))
+    applyTheme(theme === 'dark' ? 'light' : 'dark')
   }
 
   return (
-    <ThemeContext.Provider value={{ theme, toggleTheme, setTheme }}>
+    <ThemeContext.Provider value={{ theme, toggleTheme, setTheme: applyTheme }}>
       {children}
     </ThemeContext.Provider>
   )

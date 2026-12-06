@@ -4,7 +4,6 @@
 
 import { initialsFor } from './initials.js'
 
-export const MAX_PHOTOS = 3
 export const MAX_PHOTO_BYTES = 10 * 1024 * 1024 // 10 MB
 
 const PNG_SIGNATURE = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]
@@ -38,12 +37,6 @@ export async function validatePhotoFile(file) {
   const mime = sniffImageMime(bytes)
   if (!mime) return { ok: false, error: TYPE_ERROR }
   return { ok: true, mime }
-}
-
-/** In-memory object URL for a draft preview (never localStorage). */
-export function makePreviewUrl(file) {
-  if (typeof URL === 'undefined' || typeof URL.createObjectURL !== 'function') return ''
-  return URL.createObjectURL(file)
 }
 
 /** Photos render in their assigned position order. */

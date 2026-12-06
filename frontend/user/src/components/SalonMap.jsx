@@ -2,7 +2,7 @@ import { useId } from 'react'
 import { SALON_ADDRESS, SALON_MAP_URL } from '../lib/salon.js'
 
 // Street geometry is projected from OpenStreetMap data for the streets around
-// 35 Rainbow Avenue. The blocks are a light illustrative texture, not building
+// 0001 A. Walnut Street, Rainbow Village 5. The blocks are a light illustrative texture, not building
 // footprints. The map stays an inline SVG so it needs no tile key, loads with
 // the page, and keeps the salon palette. Google Maps handles live directions.
 const BLOCK_FILLS = ['#e9e0d0', '#ece3d4', '#e5dbc9']
@@ -117,7 +117,7 @@ const roadLabel = {
 }
 
 const ROAD_LABELS = [
-  { text: 'RAINBOW AVE', x: 500, y: 267 },
+  { text: 'A. WALNUT ST', x: 500, y: 267 },
   { text: 'CONGRESSIONAL RD EXT', x: 690, y: 340, rotate: -90 },
   { text: 'ACACIA', x: 190, y: 160, rotate: -90 },
   { text: 'SANTOL', x: 100, y: 192 },
@@ -159,9 +159,10 @@ function SalonMap({ className = '' }) {
         >
           <title id={titleId}>Illustrated map to Royalty Hair and Nails Studio</title>
           <desc id={descriptionId}>
-            A stylized map of Barangay 171, Caloocan, showing Rainbow Avenue,
+            A stylized map of Barangay 171, Caloocan, showing A. Walnut Street,
             Congressional Road Extension, Makiling Street, and nearby streets. A gold
-            crown pin marks Royalty Hair and Nails Studio at 35 Rainbow Avenue.
+            crown pin marks Royalty Hair and Nails Studio at 0001 A. Walnut Street,
+            Rainbow Village 5.
           </desc>
 
           <rect fill="#f3ecdf" height="470" width="760" />

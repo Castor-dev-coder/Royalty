@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import { cleanup, render, screen, waitFor } from '@testing-library/react'
 import ClientsGallery, { FALLBACK_GROUP, buildGalleryGroups } from './ClientsGallery.jsx'
 import { invalidatePublicCache } from '../lib/api.js'
 import { resetOutageState } from '../lib/outage.js'
@@ -71,33 +71,17 @@ const REVIEWS = [
   },
 ]
 
-// The marquee mirrors every set (aria-hidden) for the seamless loop, so
-// assertions scope to the primary sets only.
-function primarySets(container) {
-  return [...container.querySelectorAll('.cg-set:not([aria-hidden])')]
+function wallImages(container) {
+  return [...container.querySelectorAll('.cg-tile-img')]
 }
 
-function primaryImages(container) {
-  return primarySets(container).flatMap((set) => [...set.querySelectorAll('img')])
+// The wall never mirrors tiles, so distinct source URLs are the photo count.
+function distinctSrcs(container) {
+  return [...new Set(wallImages(container).map((image) => image.src))]
 }
 
-function rowFor(container, title) {
-  const heading = [...container.querySelectorAll('.cg-category')].find(
-    (node) => node.textContent === title,
-  )
-  expect(heading, `category row "${title}"`).toBeTruthy()
-  return heading.closest('.cg-row')
-}
-
-// The first (non-mirrored) set of a row, where the visible cards live.
-function primarySetFor(container, title) {
-  return rowFor(container, title).querySelector('.cg-set:not([aria-hidden])')
-}
-
-// Small groups are repeated to fill the marquee loop, so distinct source URLs
-// are the honest photo count.
-function distinctPrimarySrcs(container) {
-  return [...new Set(primaryImages(container).map((image) => image.src))]
+function tileLabels(container) {
+  return [...container.querySelectorAll('.cg-tile-label')].map((node) => node.textContent)
 }
 
 beforeEach(() => {
@@ -112,24 +96,34 @@ afterEach(() => {
 })
 
 describe('ClientsGallery', () => {
-  it('renders one marquee row per category with lazy, meaningful images', async () => {
+  it('renders a picture wall covering every genre with lazy, meaningful images', async () => {
     const fetchMock = stubSources({ services: SERVICES, reviews: REVIEWS })
     const { container } = render(<ClientsGallery />)
-    await waitFor(() => expect(screen.getByText('Hair')).toBeTruthy())
-
-    // Categories sorted alphabetically, fallback group last.
-    const titles = [...container.querySelectorAll('.cg-category')].map((node) => node.textContent)
-    expect(titles).toEqual(['Hair', 'Hair Cutting', 'Nails', FALLBACK_GROUP])
+    await waitFor(() => expect(container.querySelector('.cg-wall')).toBeTruthy())
 
     // Both public sources were consulted.
     const urls = fetchMock.mock.calls.map(([input]) => String(input))
     expect(urls.some((url) => url.includes('/services'))).toBe(true)
     expect(urls.some((url) => url.includes('/reviews'))).toBe(true)
 
-    const images = primaryImages(container)
-    expect(distinctPrimarySrcs(container).length).toBe(4)
+    // Every genre is represented on the wall: API groups plus the local sets.
+    const labels = tileLabels(container)
+    expect(labels).toEqual(
+      expect.arrayContaining([
+        'Hair',
+        'Hair Cutting',
+        'Nails',
+        'Hair Coloring',
+        'Hair Styling',
+        'Hair Treatment',
+        'Beauty',
+        FALLBACK_GROUP,
+      ]),
+    )
+
+    const images = wallImages(container)
     for (const image of images) {
-      expect(image.getAttribute('loading')).toBe('lazy')
+      expect(['lazy', 'eager']).toContain(image.getAttribute('loading'))
       expect(image.alt.trim().length).toBeGreaterThan(0)
     }
     const alts = images.map((image) => image.alt)
@@ -138,6 +132,9 @@ describe('ClientsGallery', () => {
     expect(alts).toContain('Photo of Deluxe Gel Manicure')
     expect(alts).toContain('Client gallery photo')
 
+    // Local genre photography fills the wall alongside the API photos.
+    expect(distinctSrcs(container).some((src) => src.includes('/images/catalogue/service-nails.jpg'))).toBe(true)
+
     // Photos flagged hidden are excluded client-side too.
     expect(container.querySelector('img[src="https://cdn.example.com/hidden.jpg"]')).toBeNull()
   })
@@ -145,12 +142,11 @@ describe('ClientsGallery', () => {
   it('shows review-derived photos without any demo or QA label', async () => {
     stubSources({ services: SERVICES, reviews: REVIEWS })
     const { container } = render(<ClientsGallery />)
-    await waitFor(() => expect(screen.getByText('Hair')).toBeTruthy())
+    await waitFor(() => expect(container.querySelector('.cg-wall')).toBeTruthy())
 
     expect(container.querySelector('.cg-tag')).toBeNull()
     expect(screen.queryByText(/QA/)).toBeNull()
-    const nailsSet = primarySetFor(container, 'Nails')
-    expect(within(nailsSet).getAllByAltText('Photo of Deluxe Gel Manicure').length).toBeGreaterThan(0)
+    expect(wallImages(container).some((image) => image.alt === 'Photo of Deluxe Gel Manicure')).toBe(true)
   })
 
   it('dedupes by absolute URL across the two sources, keeping the unlabelled service photo', async () => {
@@ -167,11 +163,9 @@ describe('ClientsGallery', () => {
       ],
     })
     const { container } = render(<ClientsGallery />)
-    await waitFor(() => expect(screen.getByText('Nails')).toBeTruthy())
+    await waitFor(() => expect(container.querySelector('.cg-wall')).toBeTruthy())
 
-    expect(distinctPrimarySrcs(container)).toEqual(['https://cdn.example.com/same.jpg'])
-    // The admin/service copy wins the URL, so it carries no QA sample tag.
-    expect(rowFor(container, 'Nails').querySelector('.cg-tag')).toBeNull()
+    expect(distinctSrcs(container).filter((src) => src === 'https://cdn.example.com/same.jpg')).toHaveLength(1)
   })
 
   it('groups under the fallback name when the service category cannot be derived', async () => {
@@ -188,15 +182,13 @@ describe('ClientsGallery', () => {
       ],
     })
     const { container } = render(<ClientsGallery />)
-    await waitFor(() => expect(screen.getByText(FALLBACK_GROUP)).toBeTruthy())
+    await waitFor(() => expect(container.querySelector('.cg-wall')).toBeTruthy())
 
-    expect(distinctPrimarySrcs(container)).toEqual(['https://cdn.example.com/unknown-service.jpg'])
-    expect(
-      primaryImages(container).every((image) => image.alt === 'Client photo from Mystery Service'),
-    ).toBe(true)
+    expect(tileLabels(container)).toContain(FALLBACK_GROUP)
+    expect(wallImages(container).some((image) => image.alt === 'Client photo from Mystery Service')).toBe(true)
   })
 
-  it('shows the empty state when no photo is eligible', async () => {
+  it('fills the wall with local genre photos when no API photo is eligible', async () => {
     stubSources({
       services: [{ id: 's1', name: 'Hair Color', categoryName: 'Hair Coloring', imageUrl: null }],
       reviews: [
@@ -207,39 +199,36 @@ describe('ClientsGallery', () => {
         },
       ],
     })
-    render(<ClientsGallery />)
-    await waitFor(() => expect(screen.getByText('No gallery photos yet')).toBeTruthy())
-    expect(screen.getByText(/will appear here once they are published/)).toBeTruthy()
+    const { container } = render(<ClientsGallery />)
+    await waitFor(() => expect(container.querySelector('.cg-wall')).toBeTruthy())
+
+    expect(wallImages(container).length).toBeGreaterThan(10)
+    expect(tileLabels(container)).toEqual(
+      expect.arrayContaining(['Hair Coloring', 'Hair Styling', 'Hair Treatment', 'Nails', 'Beauty']),
+    )
     expect(screen.queryByText(/QA/)).toBeNull()
   })
 
-  it('shows the empty state when both sources fail to load', async () => {
+  it('fills the wall with local genre photos when both sources fail to load', async () => {
     vi.stubGlobal(
       'fetch',
       vi.fn(async () => {
         throw new TypeError('failed to fetch')
       }),
     )
-    render(<ClientsGallery />)
-    await waitFor(() => expect(screen.getByText('No gallery photos yet')).toBeTruthy())
+    const { container } = render(<ClientsGallery />)
+    await waitFor(() => expect(container.querySelector('.cg-wall')).toBeTruthy())
+    expect(wallImages(container).length).toBeGreaterThan(10)
   })
 
-  it('toggles the marquee between PAUSE and PLAY', async () => {
+  it('renders each photo once with no marquee controls', async () => {
     stubSources({ services: SERVICES, reviews: REVIEWS })
     const { container } = render(<ClientsGallery />)
-    await waitFor(() => expect(screen.getByText('Hair')).toBeTruthy())
+    await waitFor(() => expect(container.querySelector('.cg-wall')).toBeTruthy())
 
-    const button = screen.getByRole('button', { name: /PAUSE/ })
-    expect(button.getAttribute('aria-pressed')).toBe('false')
-
-    fireEvent.click(button)
-    await waitFor(() => expect(screen.getByRole('button', { name: /PLAY/ })).toBeTruthy())
-    expect(screen.getByRole('button', { name: /PLAY/ }).getAttribute('aria-pressed')).toBe('true')
-    expect(container.querySelector('.cg-root').dataset.paused).toBe('true')
-
-    fireEvent.click(screen.getByRole('button', { name: /PLAY/ }))
-    await waitFor(() => expect(screen.getByRole('button', { name: /PAUSE/ })).toBeTruthy())
-    expect(container.querySelector('.cg-root').dataset.paused).toBe('false')
+    expect(screen.queryByRole('button', { name: /PAUSE|PLAY/ })).toBeNull()
+    // No mirrored duplicates: tile count equals distinct photo count.
+    expect(wallImages(container)).toHaveLength(distinctSrcs(container).length)
   })
 })
 

@@ -1,6 +1,8 @@
-// Privacy Policy — linked from the sign-up consent checkboxes (opens in a new
-// tab so the registration form is not lost). Draft copy: legal review and salon
-// contact details are still to be confirmed before launch.
+// Privacy Policy for the current display-only site: no online booking or
+// payments, no new accounts. Contact details come from lib/salon.js so this
+// page can never drift from the footer/Visit page.
+
+import { SALON_ADDRESS, SALON_EMAIL, SALON_FACEBOOK, SALON_PHONE } from '../lib/salon.js'
 
 function LegalSection({ number, title, children }) {
   return (
@@ -16,7 +18,8 @@ function LegalSection({ number, title, children }) {
 
 function PrivacyPolicy() {
   return (
-    <main className="mx-auto w-[min(100%-48px,880px)] pb-24 pt-14 max-[600px]:w-[min(100%-36px,880px)]">
+    <main className="surface-paper">
+      <div className="mx-auto w-[min(100%-48px,880px)] pb-24 pt-14 max-[600px]:w-[min(100%-36px,880px)]">
       <span className="type-section-eyebrow text-[var(--gold)]">Legal</span>
       <h1 className="mt-3 font-(--serif) text-[clamp(2rem,5vw,3rem)] italic text-[#f6f2ea]">
         Privacy Policy
@@ -26,81 +29,96 @@ function PrivacyPolicy() {
 
       <LegalSection number="01" title="What we collect">
         <p>
-          When you create an account we collect your name, email address, phone number, and
-          your password (stored only in encrypted form). The website does not collect
-          appointment, card, or wallet details.
+          This website is an online catalogue and salon information page. Browsing it stores
+          only essential browser data: your theme preference, and — if you already have an
+          account with us and are signed in — a secure session token. New accounts cannot be
+          created on this site right now, and the site collects no card, wallet, or online
+          payment details.
+        </p>
+        <p>
+          If you contact us by email, phone, or Facebook message, or share a review or photo
+          through the studio, we keep that correspondence so the front desk can respond and
+          help with your visit.
         </p>
       </LegalSection>
 
       <LegalSection number="02" title="How we use your information">
         <p>
-          We use your data to manage your account, respond to enquiries, display public
-          reviews, keep the site secure, and understand which services visitors are
-          interested in. We do not sell your personal data.
+          We use information to run this site, show our catalogue, team, and customer reviews,
+          respond to enquiries, arrange visits at the front desk, keep the site secure, and
+          understand which services visitors are interested in. We do not sell your personal
+          data.
         </p>
       </LegalSection>
 
-      <LegalSection number="03" title="Payments">
+      <LegalSection number="03" title="Bookings and payments">
         <p>
-          The website does not process online payments. Payments for salon services are
-          handled in person at the studio, and card or wallet details are never entered on
-          this site.
+          Online booking is not available on this site yet, and the website does not process
+          payments. Appointments are arranged directly with the studio by phone, email, or in
+          person, and payment for services is made at the studio.
         </p>
       </LegalSection>
 
-      <LegalSection number="04" title="What salon staff can see">
+      <LegalSection number="04" title="Reviews and photos you share">
         <p>
-          Salon staff see the information needed to serve you: your name, contact details,
-          account status, and any reviews you have shared. Access is limited to authorised
-          staff.
+          Reviews and photos shared through the studio may be displayed publicly on this
+          website together with the name and service shown on the review. Please only share
+          photos you have the right to share. We may remove content that is abusive, false,
+          or unrelated.
         </p>
       </LegalSection>
 
-      <LegalSection number="05" title="Retention">
+      <LegalSection number="05" title="Who can see your information">
         <p>
-          Account and review records are kept while your account is active and for as long
-          as needed for business and legal record-keeping. You may request deletion of your
-          account and personal data, subject to records we are required to keep.
+          Studio staff see the information they need to help you — for example your name and
+          contact details when you message or visit us. Public pages show only catalogue,
+          team, and review content. Individual staff email addresses and phone numbers are
+          never published; messages go through the front desk.
         </p>
       </LegalSection>
 
-      <LegalSection number="06" title="Security">
+      <LegalSection number="06" title="Third-party services">
         <p>
-          We use industry-standard measures to protect your data, including encrypted
-          password storage and secure transport (HTTPS). No system is perfectly secure, so
-          please choose a strong password and tell us if you suspect misuse of your account.
+          Fonts are loaded from Google Fonts, and links on this site (such as Google Maps
+          directions and our Facebook page) open third-party websites governed by their own
+          privacy policies. We do not use advertising trackers on this site.
         </p>
       </LegalSection>
 
-      <LegalSection number="07" title="Your rights">
+      <LegalSection number="07" title="Retention and your rights">
         <p>
-          You can access and correct your profile information from your account settings at
-          any time. To request a copy of your data or its deletion, ask at the salon front
-          desk or through the contact channels on our About page.
+          Account and review records are kept while they are needed to serve you and for
+          business record-keeping. You may ask us to access, correct, or delete your personal
+          data at any time — contact the front desk below. Some records may need to be kept
+          where the law requires it.
         </p>
       </LegalSection>
 
-      <LegalSection number="08" title="Cookies and local storage">
+      <LegalSection number="08" title="Security">
         <p>
-          We use essential browser storage to keep you signed in and to remember interface
-          preferences such as theme choice. These are not used for cross-site advertising
-          tracking.
+          We protect information with industry-standard measures appropriate to a small salon
+          website, including encrypted password storage for existing accounts, secure
+          transport (HTTPS), and secure session tokens. No system is perfectly secure, so
+          please tell us if you suspect misuse of your account.
         </p>
       </LegalSection>
 
       <LegalSection number="09" title="Changes to this policy">
         <p>
-          We may update this policy from time to time. Material changes will be reflected on
-          this page with a new revision date.
+          We may update this policy from time to time — for example when online booking
+          launches. Material changes will be reflected on this page with a new revision date.
         </p>
       </LegalSection>
 
       <LegalSection number="10" title="Contact">
         <p>
-          Privacy questions can be raised at the salon front desk or through the contact
-          channels listed on our About page.
+          Privacy questions can be raised with the front desk at{' '}
+          <a className="underline underline-offset-2" href={SALON_EMAIL.href}>{SALON_EMAIL.value}</a>
+          {' '}or {SALON_PHONE.value}, at {SALON_ADDRESS.full}, or through our{' '}
+          <a className="underline underline-offset-2" href={SALON_FACEBOOK.href} rel="noreferrer" target="_blank">Facebook page</a>.
         </p>
       </LegalSection>
+      </div>
     </main>
   )
 }

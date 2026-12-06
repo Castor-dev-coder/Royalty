@@ -1,7 +1,7 @@
 import BrandMark from './BrandMark.jsx'
 import { Link } from 'react-router-dom'
 import { useToast } from '../context/useToast.jsx'
-import { SALON_ADDRESS, SALON_EMAIL, SALON_PHONE } from '../lib/salon.js'
+import { SALON_ADDRESS, SALON_EMAIL, SALON_FACEBOOK, SALON_INSTAGRAM, SALON_PHONE } from '../lib/salon.js'
 
 const signedOutLinks = [
   { label: 'Home', to: '/' }, { label: 'Services', to: '/services' },
@@ -118,14 +118,16 @@ function Footer({ user }) {
             client feel like royalty.
           </p>
           <div className="footer-paper__socials" aria-label="Social media">
-            <a href="https://www.instagram.com/" aria-label="Instagram">
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <rect x="3" y="3" width="18" height="18" rx="5" />
-                <circle cx="12" cy="12" r="4" />
-                <circle className="fill-current stroke-none" cx="18" cy="6" r="1" />
-              </svg>
-            </a>
-            <a href="https://www.facebook.com/" aria-label="Facebook">
+            {SALON_INSTAGRAM && (
+              <a href={SALON_INSTAGRAM.href} aria-label="Instagram" rel="noreferrer" target="_blank">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <rect x="3" y="3" width="18" height="18" rx="5" />
+                  <circle cx="12" cy="12" r="4" />
+                  <circle className="fill-current stroke-none" cx="18" cy="6" r="1" />
+                </svg>
+              </a>
+            )}
+            <a href={SALON_FACEBOOK.href} aria-label="Facebook" rel="noreferrer" target="_blank">
               <svg className="fill-current" viewBox="0 0 24 24" aria-hidden="true">
                 <path d="M14 21v-8h3l.5-4H14V7c0-1.2.4-2 2-2h2V1.4c-.4-.1-1.8-.2-3.4-.2C11.2 1.2 9 3.2 9 7v2H6v4h3v8h5Z" />
               </svg>

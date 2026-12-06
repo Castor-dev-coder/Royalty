@@ -3,13 +3,12 @@
 // are never exposed by the public roster.
 
 export const SALON_PHONE = {
-  // Set `configured` and the real front-desk number here when the studio
-  // provides one; until then the number is not shown anywhere (a placeholder
-  // number with a dead tel: link is worse than none). Staff phone numbers in
-  // the back office are personal and are never published here.
-  configured: false,
-  value: '+63 9XX XXX XXXX',
-  href: 'tel:+639XXXXXXXXX',
+  // Front-desk number (staff personal numbers in the back office are never
+  // published). `configured` gates every phone UI; the number itself lives
+  // only here.
+  configured: true,
+  value: '+63 968 873 2532',
+  href: 'tel:+639688732532',
 }
 
 export const SALON_EMAIL = {
@@ -18,12 +17,24 @@ export const SALON_EMAIL = {
 }
 
 export const SALON_ADDRESS = {
-  line1: '35 Rainbow Ave, Barangay 171',
-  line2: 'Caloocan, Metro Manila',
+  line1: '0001 A. Walnut St., Rainbow Village 5, Bagumbong',
+  line2: 'Barangay 171, Caloocan City 1400, Metro Manila',
   // Compact form for cards and chips where the full address would wrap.
-  value: '35 Rainbow Ave, Brgy. 171, Caloocan',
-  full: 'Royalty Hair and Nails Studio, 35 Rainbow Ave, Barangay 171, Caloocan, Metro Manila',
+  value: '0001 A. Walnut St., Rainbow Village 5, Bagumbong, Caloocan',
+  short: 'A. Walnut St., Bagumbong, Caloocan',
+  full: 'Royalty Hair and Nails Studio, 0001 A. Walnut St., Rainbow Village 5, Bagumbong, Barangay 171, Caloocan City 1400, Metro Manila',
 }
+
+export const SALON_FACEBOOK = {
+  label: 'Facebook',
+  value: 'Royalty Hair and Nails Studio',
+  href: 'https://www.facebook.com/people/Royalty-Hair-and-Nails-Studio-Official/61575746730641/',
+}
+
+// No verified public Instagram handle for the studio could be confirmed;
+// set this to { value, href } when one is confirmed and it appears
+// alongside Facebook everywhere automatically.
+export const SALON_INSTAGRAM = null
 
 export const SALON_MAP_URL = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
   SALON_ADDRESS.full,

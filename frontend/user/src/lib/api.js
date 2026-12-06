@@ -151,7 +151,7 @@ export function displayNameFor(email) {
 }
 
 /** Reads the JWT claims (no verification — the server already verified). */
-export function decodeJwt(token) {
+function decodeJwt(token) {
   try {
     return JSON.parse(atob(String(token).split('.')[1].replace(/-/g, '+').replace(/_/g, '/')))
   } catch {
