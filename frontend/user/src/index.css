@@ -530,11 +530,76 @@ html[data-theme='light'] textarea::placeholder {
   color: var(--muted);
 }
 
-/* The editorial nav is intentionally dark in both themes, so the light
-   surface override targets it explicitly instead of every <header>. */
+/* In light mode the header becomes warm paper with ink text, so the theme
+   switch is visible in the first viewport even over the photographic hero
+   (which stays dark in both themes). Previously it stayed near-black, which
+   made the toggle look inert from the top of the home page. */
 html[data-theme='light'] .site-header {
-  background: rgba(9, 8, 7, 0.92);
-  border-bottom-color: rgba(212, 180, 92, 0.16);
+  background: rgba(244, 238, 227, 0.92);
+  border-bottom-color: rgba(29, 25, 19, 0.16);
+  color: #1d1913;
+}
+
+html[data-theme='light'] .site-header .nav-link {
+  color: #3f382e;
+}
+
+html[data-theme='light'] .site-header .nav-link:hover,
+html[data-theme='light'] .site-header .nav-link[aria-current='page'] {
+  color: #8a6622;
+}
+
+html[data-theme='light'] .nav-brand__name {
+  color: #8a6622;
+}
+
+html[data-theme='light'] .nav-brand__caption {
+  color: #6f6456;
+}
+
+html[data-theme='light'] .nav-theme {
+  color: #6f6456;
+}
+
+html[data-theme='light'] .nav-theme:hover {
+  color: #8a6622;
+}
+
+html[data-theme='light'] .nav-login {
+  border-color: #8a6622;
+  color: #8a6622;
+}
+
+html[data-theme='light'] .nav-login:hover {
+  background: #8a6622;
+  color: #fbf7ef;
+}
+
+html[data-theme='light'] .account-trigger {
+  border-color: rgba(138, 102, 34, 0.55);
+}
+
+html[data-theme='light'] .account-menu {
+  border-color: rgba(29, 25, 19, 0.16);
+  background: #fbf7ef;
+  color: #1d1913;
+}
+
+html[data-theme='light'] .account-menu button:hover {
+  background: rgba(138, 102, 34, 0.12);
+}
+
+html[data-theme='light'] .nav-menu-toggle {
+  color: #8a6622;
+}
+
+html[data-theme='light'] .nav-mobile-panel {
+  border-bottom-color: rgba(29, 25, 19, 0.16);
+  background: rgba(244, 238, 227, 0.98);
+}
+
+html[data-theme='light'] .nav-mobile-panel .nav-link {
+  color: #3f382e;
 }
 
 /* The homepage hero has its own dark photographic treatment. In light mode
@@ -609,8 +674,7 @@ html[data-theme='light'] {
 }
 
 .toast-card {
-  border: 1px solid var(--line);
-  border-left: 3px solid var(--toast-accent);
+  border: 1px solid var(--toast-accent);
   border-radius: 6px;
   background: var(--surface);
   padding: 12px 12px 12px 14px;
@@ -1670,13 +1734,31 @@ footer button,
   --paper-gold-bright: #a77e2d;
   --editorial-max: 1260px;
   --editorial-gutter: 48px;
-  --header-height: 78px;
+  /* Outer heights of the fixed chrome (including borders). The hero is sized
+     from these, so they must match the rendered boxes exactly or the next
+     section peeks into the first viewport. */
+  --header-height: 79px;
+  --announcement-height: 36px;
+}
+
+/* Paper is a surface, not a fixed colour: in the dark theme the same pages
+   become deep ink with warm type, so the theme switch changes the whole
+   document instead of only the chrome. */
+[data-theme='dark'] {
+  --paper: #141210;
+  --paper-raised: #1c1915;
+  --paper-ink: #f5efe3;
+  --paper-muted: #b6ab9a;
+  --paper-line: rgba(214, 183, 122, 0.22);
+  --paper-gold: #d6b77a;
+  --paper-gold-bright: #e8cd96;
 }
 
 @media (max-width: 680px) {
   :root {
     --editorial-gutter: 32px;
-    --header-height: 68px;
+    --header-height: 69px;
+    --announcement-height: 32px;
   }
 }
 
@@ -1916,6 +1998,7 @@ footer button,
 .announcement-bar {
   position: relative;
   z-index: 41;
+  height: var(--announcement-height);
   border-bottom: 1px solid rgba(212, 180, 92, 0.16);
   background: #0a0908;
   color: #c9c1b3;
@@ -1923,11 +2006,11 @@ footer button,
 
 .announcement-bar__inner {
   display: flex;
-  min-height: 34px;
+  height: 100%;
   align-items: center;
   justify-content: center;
   gap: 18px;
-  padding: 7px 24px;
+  padding: 0 24px;
   font-family: var(--font-sans);
   font-size: 9px;
   font-weight: 500;
@@ -1952,6 +2035,7 @@ footer button,
   position: sticky;
   top: 0;
   z-index: 40;
+  height: var(--header-height);
   border-bottom: 1px solid rgba(212, 180, 92, 0.16);
   background: rgba(9, 8, 7, 0.9);
   backdrop-filter: blur(18px);
@@ -1960,7 +2044,7 @@ footer button,
 .site-header__nav {
   display: grid;
   width: min(calc(100% - var(--editorial-gutter)), 1360px);
-  min-height: var(--header-height);
+  height: 100%;
   margin-inline: auto;
   grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   align-items: center;
@@ -2259,11 +2343,20 @@ footer button,
 
 @media (max-width: 680px) {
   .announcement-bar__inner {
-    min-height: 30px;
-    padding: 6px 16px;
+    height: 100%;
+    padding: 0 16px;
     gap: 10px;
     font-size: 8px;
     letter-spacing: 0.18em;
+  }
+
+  /* One fixed line: wrapping here is what used to push the hero down and
+     show a sliver of the next section on short screens. */
+  .announcement-bar__inner span {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
   .announcement-bar__inner a {
@@ -2289,7 +2382,10 @@ footer button,
 .editorial-hero {
   position: relative;
   display: flex;
-  min-height: min(820px, calc(100svh - 34px));
+  /* Exact height, not a minimum: with the fixed chrome above, the hero ends
+     flush with the first viewport at any height. Content spacing below is
+     fluid in svh so the copy still fits short viewports. */
+  height: calc(100svh - var(--header-height) - var(--announcement-height));
   align-items: center;
   justify-content: center;
   overflow: hidden;
@@ -2318,14 +2414,14 @@ footer button,
   position: relative;
   z-index: 1;
   width: min(calc(100% - 48px), 1040px);
-  padding: clamp(92px, 14vh, 170px) 0 clamp(86px, 12vh, 150px);
+  padding: clamp(40px, 9svh, 150px) 0 clamp(36px, 8svh, 140px);
   text-align: center;
 }
 
 .editorial-hero__title {
   margin: 22px auto 0;
   font-family: var(--font-display);
-  font-size: clamp(50px, 8.2vw, 118px);
+  font-size: clamp(50px, min(8.2vw, 15svh), 118px);
   font-weight: 500;
   line-height: 0.9;
   letter-spacing: -0.012em;
@@ -2386,7 +2482,7 @@ footer button,
 
 @media (max-width: 680px) {
   .editorial-hero {
-    min-height: calc(100svh - 30px);
+    height: calc(100svh - var(--header-height) - var(--announcement-height));
     align-items: flex-end;
   }
 
@@ -2402,13 +2498,13 @@ footer button,
 
   .editorial-hero__content {
     width: min(calc(100% - 36px), 1040px);
-    padding: 120px 0 96px;
+    padding: clamp(44px, 10svh, 120px) 0 clamp(38px, 9svh, 96px);
     text-align: left;
   }
 
   .editorial-hero__title {
     margin-top: 18px;
-    font-size: clamp(46px, 14vw, 72px);
+    font-size: clamp(46px, min(14vw, 13svh), 72px);
   }
 
   .editorial-hero__body {
@@ -2425,6 +2521,39 @@ footer button,
   .editorial-hero__actions .btn-outline {
     flex: 1 1 auto;
     padding-inline: 18px;
+  }
+
+  .editorial-hero__meta {
+    display: none;
+  }
+}
+
+/* Short viewports (small laptop windows, landscape phones): the copy shrinks
+   with the height instead of pushing the hero past the first viewport. */
+@media (max-height: 640px) {
+  .editorial-hero__content {
+    padding-top: clamp(28px, 7svh, 64px);
+    padding-bottom: clamp(24px, 6svh, 56px);
+  }
+
+  .editorial-hero__title {
+    margin-top: 14px;
+    font-size: clamp(42px, min(8.2vw, 13svh), 118px);
+  }
+
+  .editorial-hero__body {
+    margin-top: 18px;
+    line-height: 1.65;
+  }
+
+  .editorial-hero__actions {
+    margin-top: 22px;
+  }
+}
+
+@media (max-height: 520px) {
+  .editorial-hero__title {
+    font-size: clamp(38px, min(8.2vw, 12svh), 118px);
   }
 
   .editorial-hero__meta {
@@ -3765,7 +3894,7 @@ html[data-theme='light'] .editorial-search__input {
 /* --- Visit page ---------------------------------------------------------- */
 
 .editorial-hero--page {
-  min-height: min(660px, calc(100svh - 112px));
+  height: min(660px, calc(100svh - var(--header-height) - var(--announcement-height)));
 }
 
 .editorial-hero--page .editorial-hero__content {

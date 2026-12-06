@@ -12,7 +12,9 @@ import ErrorBoundary from './components/ErrorBoundary.jsx'
 // (royalty-user, royalty-appointments, royalty-reviews, …). The only
 // royalty-* key the app keeps is the non-secret auth hint.
 for (const key of Object.keys(localStorage)) {
-  if (key.startsWith('royalty-') && key !== 'royalty-auth-hint') localStorage.removeItem(key)
+  if (key.startsWith('royalty-') && key !== 'royalty-auth-hint' && key !== 'royalty-theme') {
+    localStorage.removeItem(key)
+  }
 }
 
 // Production only: the service worker serves the static outage page when a
