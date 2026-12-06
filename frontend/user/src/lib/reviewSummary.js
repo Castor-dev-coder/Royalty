@@ -27,7 +27,7 @@ export function indexReviewsByService(reviews = []) {
     const rating = ratingOf(review)
     if (rating === null) continue
 
-    const services = review?.appointment?.services ?? []
+    const services = review?.appointment?.services ?? (review?.service ? [{ serviceId: review.service.id, serviceName: review.service.name }] : [])
     const seen = new Set()
 
     for (const service of services) {

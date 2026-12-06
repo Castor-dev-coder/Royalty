@@ -52,7 +52,7 @@ function toCardReview(row) {
     name: row.customerName?.trim() || 'Verified customer',
     date: formatReviewDate(row.createdAt),
     rating: row.overallRating ?? row.rating,
-    category: row.appointment?.services?.[0]?.serviceName ?? '',
+    category: row.appointment?.services?.[0]?.serviceName ?? row.service?.name ?? '',
     text: row.comment ?? '',
     photos: row.photos ?? [],
   }
