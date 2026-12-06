@@ -57,3 +57,16 @@ Phases: **P1** boundary lines + duplicate retirement · **P2** new `video-editin
 5. qmd semantic lane (`qmd embed` + vsearch) for concept queries BM25 misses — local model only.
 
 *Method: before/after automated scans with identical metrics; grep-based boundary detection; smoke tests executed 2026-12-07. Backups of every edited skill kept at `/tmp/opencode/skills-backup-pre-phase1/`; retired duplicates at `~/.agents/retired-skills/2026-12-07/`.*
+
+---
+
+## Global pass (follow-up, same day)
+
+Library-wide (not project-specific) improvements, applied to the global store `~/.agents/skills/`:
+
+- **Boundary lines for all 92 skills** that lacked a canonical scope statement (description append where safe, body `**Scope:**` line otherwise), each in canonical `Not for X — use Y` form pointing at the correct owner skill. Two Phase-1 boundary sentences were replaced by their canonical forms instead of duplicated.
+- **Contamination scrub:** `@test.royalty.local` → `@test.example.local` (integration-test-infrastructure); hardcoded `/home/jeremy/.hermes/.../venv` interpreter path in google-workspace replaced with interpreter-discovery instruction. Remaining "royalty" string in the library is the legitimate smart-contract term `royaltyReceiver`. Absolute `/home/jeremy/...` paths in skills: **0**.
+- **Manual tail trims** (cut heading → `references/details.md`): css-layout-diagnosis 2,002→448 lines, skill-library-curation 979→634, frontend 889→460, antislop 732→600, graphify 816→753, ai-seo 503→410, seo-audit 501→380, notion 452→336. Backups at `/tmp/opencode/skills-backup-pre-global/`.
+- **Self-audit catch + fix:** the first splice implementation duplicated the `description:` prefix on some skills (two briefly dropped out of discovery). Detected via registry notices, rebuilt every affected frontmatter from pre-pass backups with YAML-valid quoting, removed duplicated Phase-1 sentences; `composition-patterns` and `react-native-guidelines` verified restored, 0 duplicated prefixes remain, strict YAML parse passes on all 172 skills.
+- **After metrics (same scanner):** 172 skills · ~532,811 est. tokens (was 578,677 at global-pass start, −7.9%) · 0 contract violations · boundary-detected skills 80 → 125 (remaining 47 carry implicit "X only; not Y" scope statements in their descriptions — verified in registry output; adding redundant canonical lines there was judged muddying and intentionally skipped).
+- New generic skills (video-editing, paperwork-ocr, animation-craft) contain zero project-specific strings (grep-verified) and no API/MCP references.
