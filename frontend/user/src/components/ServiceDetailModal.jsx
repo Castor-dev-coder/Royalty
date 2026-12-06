@@ -59,7 +59,7 @@ function PhotoCarousel({ photos, serviceName }) {
             <button
               aria-label={`Show photo ${photoIndex + 1} of ${photos.length}`}
               aria-pressed={photoIndex === index}
-              className={`aspect-square cursor-pointer overflow-hidden rounded-[9px] border bg-[#17150f] transition-opacity ${
+              className={`aspect-square cursor-pointer overflow-hidden rounded-none border bg-[#17150f] transition-opacity ${
                 photoIndex === index
                   ? 'border-[var(--gold)] opacity-100'
                   : 'border-[rgba(212,180,92,0.24)] opacity-65 hover:opacity-100'
@@ -79,7 +79,7 @@ function PhotoCarousel({ photos, serviceName }) {
         </div>
 
         <div
-          className="relative min-w-0 flex-1 cursor-grab touch-pan-y overflow-hidden rounded-[14px] border border-[rgba(212,180,92,0.28)] bg-[linear-gradient(135deg,#29241a,#151515_55%,#2b2518)] active:cursor-grabbing"
+          className="relative min-w-0 flex-1 cursor-grab touch-pan-y overflow-hidden rounded-none border border-[rgba(212,180,92,0.28)] bg-[linear-gradient(135deg,#29241a,#151515_55%,#2b2518)] active:cursor-grabbing"
           onPointerDown={handlePointerDown}
           onPointerUp={handlePointerUp}
         >
@@ -92,7 +92,7 @@ function PhotoCarousel({ photos, serviceName }) {
             />
           </div>
 
-          <span className="pointer-events-none absolute top-3 left-3 inline-flex items-center gap-1.5 rounded-full border border-[rgba(245,242,237,0.28)] bg-black/55 px-2.5 py-1 text-[10px] font-semibold tracking-[0.16em] text-[#f5f2ed] uppercase backdrop-blur-sm">
+          <span className="pointer-events-none absolute top-3 left-3 inline-flex items-center gap-1.5 rounded-none border border-[rgba(245,242,237,0.28)] bg-black/55 px-2.5 py-1 text-[10px] font-semibold tracking-[0.16em] text-[#f5f2ed] uppercase backdrop-blur-sm">
             <span className="size-1.5 rounded-full bg-[var(--gold-bright)]" aria-hidden="true" />
             Royalty studio
           </span>
@@ -101,7 +101,7 @@ function PhotoCarousel({ photos, serviceName }) {
             <>
               <button
                 aria-label="Previous service photo"
-                className="absolute top-1/2 left-2 grid size-11 -translate-y-1/2 cursor-pointer place-items-center rounded-full border border-[rgba(245,242,237,0.35)] bg-black/45 text-[#f5f2ed] backdrop-blur-sm transition-colors hover:bg-black/70"
+                className="absolute top-1/2 left-2 grid size-11 -translate-y-1/2 cursor-pointer place-items-center rounded-none border border-[rgba(245,242,237,0.35)] bg-black/45 text-[#f5f2ed] backdrop-blur-sm transition-colors hover:bg-black/70"
                 onClick={() => goTo(index - 1)}
                 type="button"
               >
@@ -111,7 +111,7 @@ function PhotoCarousel({ photos, serviceName }) {
               </button>
               <button
                 aria-label="Next service photo"
-                className="absolute top-1/2 right-2 grid size-11 -translate-y-1/2 cursor-pointer place-items-center rounded-full border border-[rgba(245,242,237,0.35)] bg-black/45 text-[#f5f2ed] backdrop-blur-sm transition-colors hover:bg-black/70"
+                className="absolute top-1/2 right-2 grid size-11 -translate-y-1/2 cursor-pointer place-items-center rounded-none border border-[rgba(245,242,237,0.35)] bg-black/45 text-[#f5f2ed] backdrop-blur-sm transition-colors hover:bg-black/70"
                 onClick={() => goTo(index + 1)}
                 type="button"
               >
@@ -124,7 +124,7 @@ function PhotoCarousel({ photos, serviceName }) {
 
           <span
             aria-live="polite"
-            className="pointer-events-none absolute right-3 bottom-3 rounded-full bg-black/65 px-2.5 py-1 text-[11px] font-semibold tracking-[0.08em] text-[#f5f2ed] tabular-nums"
+            className="pointer-events-none absolute right-3 bottom-3 rounded-none bg-black/65 px-2.5 py-1 text-[11px] font-semibold tracking-[0.08em] text-[#f5f2ed] tabular-nums"
           >
             {index + 1} / {photos.length}
           </span>
@@ -136,7 +136,7 @@ function PhotoCarousel({ photos, serviceName }) {
           <button
             aria-label={`Show photo ${photoIndex + 1} of ${photos.length}`}
             aria-pressed={photoIndex === index}
-            className={`aspect-square w-[58px] shrink-0 cursor-pointer overflow-hidden rounded-[8px] border bg-[#17150f] transition-opacity ${
+            className={`aspect-square w-[58px] shrink-0 cursor-pointer overflow-hidden rounded-none border bg-[#17150f] transition-opacity ${
               photoIndex === index
                 ? 'border-[var(--gold)] opacity-100'
                 : 'border-[rgba(212,180,92,0.24)] opacity-65'
@@ -218,11 +218,11 @@ function ServiceDetailModal({ service, reviews, reviewsStatus = 'ready', onClose
       backdropClassName="bg-black/80 p-3 backdrop-blur-[4px] max-[760px]:p-0"
       labelledBy="service-modal-title"
       onClose={onClose}
-      panelClassName="service-modal relative max-h-[92vh] w-[min(100%,1120px)] overflow-y-auto overscroll-contain rounded-[20px] border border-[rgba(212,180,92,0.42)] bg-[#11110f] shadow-[0_30px_120px_rgba(0,0,0,.72)] max-[760px]:h-[100dvh] max-[760px]:max-h-[100dvh] max-[760px]:w-full max-[760px]:rounded-none max-[760px]:border-0"
+      panelClassName="service-modal relative max-h-[92vh] w-[min(100%,1120px)] overflow-y-auto overscroll-contain rounded-none border border-[rgba(212,180,92,0.42)] bg-[#11110f] shadow-[0_30px_120px_rgba(0,0,0,.72)] max-[760px]:h-[100dvh] max-[760px]:max-h-[100dvh] max-[760px]:w-full max-[760px]:rounded-none max-[760px]:border-0"
     >
       <button
         aria-label="Close service details"
-        className="absolute top-3 right-3 z-20 grid size-11 cursor-pointer place-items-center rounded-full border border-[rgba(245,242,237,0.22)] bg-black/55 text-[#f5f2ed] backdrop-blur-md transition-colors hover:border-[var(--gold)] hover:text-[var(--gold-bright)]"
+        className="absolute top-3 right-3 z-20 grid size-11 cursor-pointer place-items-center rounded-none border border-[rgba(245,242,237,0.22)] bg-black/55 text-[#f5f2ed] backdrop-blur-md transition-colors hover:border-[var(--gold)] hover:text-[var(--gold-bright)]"
         onClick={onClose}
         type="button"
       >
@@ -241,7 +241,7 @@ function ServiceDetailModal({ service, reviews, reviewsStatus = 'ready', onClose
             {service.categoryName || 'Salon service'}
           </p>
           <h2
-            className="mt-2 mb-0 pr-10 font-[var(--serif)] text-[clamp(27px,2.4vw,38px)] leading-[1.08] font-semibold text-(--text)"
+            className="mt-2 mb-0 pr-10 editorial-h3 text-(--text)"
             id="service-modal-title"
           >
             {service.name}
@@ -273,7 +273,7 @@ function ServiceDetailModal({ service, reviews, reviewsStatus = 'ready', onClose
             </span>
           </button>
 
-          <div className="mt-5 rounded-[12px] border border-[rgba(212,180,92,0.22)] bg-[linear-gradient(120deg,rgba(212,180,92,0.11),rgba(212,180,92,0.03)_55%,transparent)] px-4 py-3.5">
+          <div className="mt-5 rounded-none border border-[rgba(212,180,92,0.22)] bg-[linear-gradient(120deg,rgba(212,180,92,0.11),rgba(212,180,92,0.03)_55%,transparent)] px-4 py-3.5">
             <p className="service-price m-0! text-[clamp(28px,2.8vw,38px)]!">{formatPeso(service.price)}</p>
             <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-[12px] text-(--muted)">
               <span className="inline-flex items-center gap-1.5">
@@ -318,7 +318,7 @@ function ServiceDetailModal({ service, reviews, reviewsStatus = 'ready', onClose
           </dl>
 
           <button
-            className="btn-pill mt-5 hidden min-h-[50px] w-full cursor-pointer items-center justify-center gap-2 border border-[var(--gold)] bg-[var(--gold)] px-6 text-[13px] font-bold tracking-[0.08em] text-[#15120b] uppercase hover:bg-[var(--gold-bright)] lg:inline-flex"
+            className="btn-solid service-modal__visit mt-5 w-full cursor-pointer gap-2"
             onClick={visitStudio}
             type="button"
           >
@@ -345,7 +345,7 @@ function ServiceDetailModal({ service, reviews, reviewsStatus = 'ready', onClose
               Ratings &amp; reviews
             </p>
             <h3
-              className="mt-1 mb-0 font-[var(--serif)] text-[25px] leading-tight font-semibold text-(--text)"
+              className="mt-1 mb-0 editorial-h3 text-(--text)"
               id="service-reviews-title"
             >
               What customers say
@@ -360,7 +360,7 @@ function ServiceDetailModal({ service, reviews, reviewsStatus = 'ready', onClose
           </Link>
         </div>
 
-        <div className="mt-5 rounded-[14px] border border-[rgba(212,180,92,0.2)] bg-[#13110e] p-4 sm:p-5">
+        <div className="mt-5 rounded-none border border-[rgba(212,180,92,0.2)] bg-[#13110e] p-4 sm:p-5">
           {reviewsStatus === 'loading' ? (
             <p className="m-0 text-[13px] text-(--muted)" role="status">
               Loading customer reviews…
@@ -395,7 +395,7 @@ function ServiceDetailModal({ service, reviews, reviewsStatus = 'ready', onClose
             ))}
           </ul>
         ) : reviewsStatus === 'ready' ? (
-          <div className="mt-4 rounded-[14px] border border-dashed border-[rgba(212,180,92,0.28)] px-5 py-7 text-center">
+          <div className="mt-4 rounded-none border border-dashed border-[rgba(212,180,92,0.28)] px-5 py-7 text-center">
             <RatingStars className="size-4" value={0} />
             <p className="m-0 mt-2 text-[14px] font-semibold text-(--text)">No reviews for this service yet</p>
             <p className="m-0 mt-1 text-[12px] text-(--muted)">
@@ -412,7 +412,7 @@ function ServiceDetailModal({ service, reviews, reviewsStatus = 'ready', onClose
             <p className="service-price m-0! truncate text-[23px]!">{formatPeso(service.price)}</p>
           </div>
           <button
-            className="btn-pill inline-flex min-h-[48px] shrink-0 cursor-pointer items-center justify-center gap-2 border border-[var(--gold)] bg-[var(--gold)] px-5 text-[12px] font-bold tracking-[0.08em] text-[#15120b] uppercase hover:bg-[var(--gold-bright)]"
+            className="btn-solid shrink-0 cursor-pointer gap-2"
             onClick={visitStudio}
             type="button"
           >

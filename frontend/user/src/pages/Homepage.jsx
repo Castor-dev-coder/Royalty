@@ -7,7 +7,6 @@ import ReviewsCarousel from '../components/ReviewsCarousel.jsx'
 import ServiceCard from '../components/ServiceCard.jsx'
 import Reveal from '../components/Reveal.jsx'
 import SafeImage from '../components/SafeImage.jsx'
-import WaveDivider from '../components/WaveDivider.jsx'
 import { useRecoveryTick } from '../lib/useOutage.js'
 import { fetchReviewList, fetchServices } from '../lib/api.js'
 import { indexReviewsByService, reviewSummaryForService } from '../lib/reviewSummary.js'
@@ -15,7 +14,7 @@ import { servicePhotos } from '../lib/serviceGallery.js'
 
 // Brand assets (not data) — they live in /public/images.
 const HERO_IMAGE = '/images/hero.jpg'
-const STORY_IMAGE = '/images/stylist-curling-hair.jpg'
+const STORY_IMAGE = '/images/about/our-story.jpeg'
 
 function formatPeso(amount) {
   return `₱${Number(amount).toLocaleString('en-PH', { minimumFractionDigits: 0 })}`
@@ -35,8 +34,8 @@ function StudioClock() {
     return () => clearInterval(id)
   }, [])
   return (
-    <span className="inline-flex items-center gap-2">
-      <span className="inline-block size-1.5 rounded-full bg-[var(--gold)]" aria-hidden="true" />
+    <span className="studio-clock">
+      <span aria-hidden="true" />
       Studio time · {now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })}
     </span>
   )
@@ -115,100 +114,78 @@ function Homepage() {
 
   return (
     <main>
-      <section
-        className="home-hero relative flex min-h-[min(690px,calc(100svh-76px))] items-center overflow-hidden bg-[#090909] max-[900px]:min-h-[610px] max-[680px]:min-h-[630px] max-[680px]:items-end"
-        id="home"
-      >
-        {/* soft gold spotlight behind the display type (depth) */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute left-[-8%] top-[4%] h-[640px] w-[640px] rounded-full"
-          style={{
-            background: 'radial-gradient(circle, rgba(201,164,92,0.16), transparent 64%)',
-            filter: 'blur(8px)',
-          }}
+      <section className="editorial-hero" id="home">
+        <SafeImage
+          alt=""
+          className="editorial-hero__image"
+          src={HERO_IMAGE}
         />
-        <div className="absolute inset-y-0 right-0 w-[min(49%,700px)] overflow-hidden max-[900px]:w-[78%] max-[680px]:inset-0 max-[680px]:w-full after:absolute after:inset-0 after:bg-[linear-gradient(90deg,#090909_0%,rgba(9,9,9,0.88)_10%,rgba(9,9,9,0.05)_72%),linear-gradient(0deg,rgba(9,9,9,0.75),transparent_34%,rgba(9,9,9,0.18))] after:content-[''] max-[680px]:after:bg-[linear-gradient(0deg,#090909_0%,rgba(9,9,9,0.9)_10%,rgba(9,9,9,0.2)_76%),linear-gradient(90deg,rgba(9,9,9,0.65),transparent)]">
-          <SafeImage className="block size-full object-cover object-[100%_40%] opacity-[0.78] max-[680px]:object-[62%_center]" src={HERO_IMAGE} alt="" />
-        </div>
-        <div className="relative z-[1] mx-auto flex min-h-[inherit] w-[min(100%-48px,1180px)] items-center justify-between py-[70px] max-[600px]:w-[min(100%-36px,1180px)] max-[680px]:min-h-[610px] max-[680px]:items-end max-[680px]:py-[50px]">
-          <Reveal as="div" className="max-w-[600px]">
-            <span className="type-hero-eyebrow text-[var(--gold)]">
-              HAIR · NAILS · BEAUTY
-            </span>
-            <h1 className="m-0">
-              <span
-                className="type-hero-title my-5 mb-[8px] block w-max"
-                style={{
-                  fontSize: 'clamp(56px, 9.6vw, 132px)',
-                  backgroundImage:
-                    'linear-gradient(120deg,#f7e6b0 0%,#eccb84 40%,#e0bd72 72%,#cda863 100%)',
-                  WebkitBackgroundClip: 'text',
-                  backgroundClip: 'text',
-                  WebkitTextFillColor: 'transparent',
-                  color: 'transparent',
-                }}
-              >
-                ROYALTY
-              </span>
-              <span
-                className="type-hero-script mt-12 block w-max leading-[1.2]"
-                style={{
-                  fontSize: 'clamp(40px, 6vw, 84px)',
-                  color: '#d6b572',
-                }}
-              >
-                Salon
-              </span>
-            </h1>
-            <p className="type-hero-body my-[26px] mb-[28px] max-w-[445px] text-[#ddd9d1] max-[680px]:max-w-[430px]">
-              We bring out the best version of you — with precision cuts,
-              considered colour, and nails finished with care. Premium hair
-              and beauty, made personal.
-            </p>
-            <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
-              <Link
-                className="btn-pill type-hero-button inline-flex min-h-[46px] items-center justify-center rounded-full border border-[#c9a45c] px-[1.4rem] py-[0.8rem] text-[#141008] no-underline shadow-[0_12px_34px_-12px_rgba(201,164,92,0.65)] transition-transform duration-200 hover:-translate-y-0.5"
-                style={{ background: 'linear-gradient(180deg,#eccb84,#c9a45c)' }}
-                to="/visit"
-              >
-                VISIT US NOW
-              </Link>
-              <Link
-                className="type-hero-eyebrow text-[var(--muted)] underline-offset-4 transition-colors hover:text-[var(--gold)] hover:underline"
-                to="/services"
-              >
-                Browse services
-              </Link>
-            </div>
-            <div className="type-hero-eyebrow mt-[22px] text-[var(--muted)]">
-              <StudioClock />
-            </div>
-          </Reveal>
-          <div className="absolute top-[18%] right-[10%] h-[clamp(120px,18vw,230px)] w-[clamp(120px,18vw,230px)] rounded-full opacity-[0.5] blur-[2px] max-[680px]:hidden" style={{ background: 'radial-gradient(circle, rgba(201,164,92,0.28), transparent 68%)' }} aria-hidden="true" />
+        <div aria-hidden="true" className="editorial-hero__veil" />
+        <Reveal as="div" className="editorial-hero__content">
+          <p className="editorial-eyebrow">Caloocan City · Hair, Nails &amp; Beauty</p>
+          <h1 className="editorial-hero__title">
+            Royalty
+            {' '}<em>Hair &amp; Nails</em>
+          </h1>
+          <p className="editorial-hero__body">
+            Precision cuts, considered colour, and nails finished with care.
+            A premium salon experience, made personal.
+          </p>
+          <div className="editorial-hero__actions">
+            <Link className="btn-solid" to="/services">
+              Explore the menu
+            </Link>
+            <Link className="btn-outline" to="/visit">
+              Visit the studio
+            </Link>
+          </div>
+        </Reveal>
+        <div className="editorial-hero__meta">
+          <span>35 Rainbow Ave · Caloocan</span>
+          <StudioClock />
         </div>
       </section>
 
-      <WaveDivider />
-
-      <section className="bg-[#0d0d0d] py-[106px] max-[680px]:py-[78px]" id="services">
-        <div className="mx-auto w-[min(100%-48px,1180px)] max-[600px]:w-[min(100%-36px,1180px)]">
-          <Reveal as="header" className="mx-auto mb-12 text-center max-[680px]:mb-[35px]">
-            <span className="type-section-eyebrow text-[var(--gold)]">
-              WHAT WE DO
-            </span>
-            <h2 className="type-section-heading mt-3 italic text-[#f6f2ea]">
-              Our craft, considered
+      <section className="surface-paper editorial-intro">
+        <div className="section-shell editorial-intro__grid">
+          <p className="editorial-eyebrow">The studio</p>
+          <div>
+            <h2 className="editorial-h2">
+              Considered hair. Beautiful nails.
+              {' '}<em>No rush.</em>
             </h2>
-            <div className="mx-auto my-[18px] h-0.5 w-12 bg-[var(--gold)] max-[680px]:my-4" />
-            <p className="type-section-intro text-[var(--muted)]">
-              From head to toe, we&apos;ve got you covered
+            <p className="editorial-lede">
+              We bring out the best version of you — with precision cuts,
+              considered colour, and nails finished with care. Every visit
+              starts with a conversation, not a script.
             </p>
+            <Link className="text-arrow-link" to="/about">
+              Read our story
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      <section className="surface-paper editorial-section" id="services">
+        <div className="section-shell">
+          <Reveal as="header" className="editorial-section__header">
+            <div className="editorial-section__header-copy">
+              <p className="editorial-eyebrow">WHAT WE DO</p>
+              <h2 className="editorial-h2">
+                The service menu
+                {' '}<em>for you.</em>
+              </h2>
+            </div>
+            <div className="editorial-section__header-side">
+              <Link className="text-arrow-link" to="/services">
+                View all services
+              </Link>
+            </div>
           </Reveal>
-          <Reveal className="grid grid-cols-3 gap-[22px] max-[900px]:grid-cols-2 max-[680px]:grid-cols-2 max-[680px]:gap-2.5">
+          <Reveal className="editorial-services-grid">
             {servicesStatus === 'loading' &&
               [0, 1, 2, 3, 4, 5].map((row) => (
-                <div className="aspect-[3/4] animate-pulse rounded-[16px] border border-[rgba(212,180,92,0.35)] bg-[var(--card)]" key={row} />
+                <div className="service-card-skeleton" key={row} />
               ))}
             {servicesStatus === 'ready' &&
               services.map((service) => {
@@ -238,58 +215,52 @@ function Homepage() {
               </div>
             )}
           </Reveal>
-          <div className="mt-[42px] flex justify-center">
-            <Link className="btn-pill type-section-button inline-flex min-h-[46px] items-center justify-center rounded-full border border-[var(--gold)] bg-[var(--gold)] px-[1.4rem] py-[0.8rem] text-[#111] no-underline hover:bg-[var(--gold-bright)]" to="/services">
-              View All Services
-            </Link>
-          </div>
         </div>
       </section>
 
-      <WaveDivider />
-
-      <section className="salon-atmosphere bg-[#080808] py-[106px] max-[680px]:py-[78px]" id="reviews">
+      <section className="editorial-section editorial-section--dark" id="reviews">
         <div aria-hidden="true" className="salon-lines" />
-        <div className="mx-auto w-[min(100%-48px,1180px)] max-[600px]:w-[min(100%-36px,1180px)]">
-          <Reveal as="header" className="mx-auto mb-[38px] text-center max-[680px]:mb-[35px]">
-            <span className="type-section-eyebrow text-[var(--gold)]">
-              IN THEIR WORDS
-            </span>
-            <h2 className="type-section-heading mt-3 italic text-[#f6f2ea]">
-              What our clients say
-            </h2>
-            <div className="mx-auto my-[18px] h-0.5 w-12 bg-[var(--gold)] max-[680px]:my-4" />
+        <div className="section-shell">
+          <Reveal as="header" className="editorial-section__header">
+            <div className="editorial-section__header-copy">
+              <p className="editorial-eyebrow">IN THEIR WORDS</p>
+              <h2 className="editorial-h2">
+                What our clients
+                {' '}<em>say.</em>
+              </h2>
+            </div>
+            <div className="editorial-section__header-side">
+              <Link className="text-arrow-link" to="/reviews">
+                View all reviews
+              </Link>
+            </div>
           </Reveal>
           <ReviewsCarousel reviews={reviews} />
-          <div className="mt-[38px] flex justify-center">
-            <Link className="btn-pill type-section-button inline-flex min-h-[46px] items-center justify-center rounded-full border border-[var(--gold)] bg-[var(--gold)] px-[1.4rem] py-[0.8rem] text-[#111] no-underline hover:bg-[var(--gold-bright)]" to="/reviews">
-              View More Reviews
-            </Link>
-          </div>
         </div>
       </section>
 
-      <WaveDivider />
-
-      <section className="salon-atmosphere bg-[#080808] pb-[106px] max-[680px]:pb-[78px]" id="gallery">
+      <section className="editorial-section editorial-section--dark editorial-section--flush" id="gallery">
         <div aria-hidden="true" className="salon-lines" />
-        <div className="mx-auto w-[min(100%-48px,1180px)] max-[600px]:w-[min(100%-36px,1180px)]">
-          <Reveal as="header" className="mx-auto mb-[38px] text-center max-[680px]:mb-[35px]">
-            <span className="type-section-eyebrow text-[var(--gold)]">
-              OUR WORK
-            </span>
-            <h2 className="type-section-heading mt-3 italic text-[#f6f2ea]">
-              Real clients, real results
-            </h2>
-            <div className="mx-auto my-[18px] h-0.5 w-12 bg-[var(--gold)] max-[680px]:my-4" />
+        <div className="section-shell">
+          <Reveal as="header" className="editorial-section__header">
+            <div className="editorial-section__header-copy">
+              <p className="editorial-eyebrow">OUR WORK</p>
+              <h2 className="editorial-h2">
+                Real clients,
+                {' '}<em>real results.</em>
+              </h2>
+            </div>
+            <div className="editorial-section__header-side">
+              <Link className="text-arrow-link" to="/services">
+                Explore the menu
+              </Link>
+            </div>
           </Reveal>
         </div>
         {/* Gallery marquee rows bleed past the content container to the
             section edges, so the component sits outside it. */}
         <ClientsGallery />
       </section>
-
-      <WaveDivider />
 
       <OurStory image={STORY_IMAGE} />
     </main>

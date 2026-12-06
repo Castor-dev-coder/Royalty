@@ -201,7 +201,7 @@ function ReviewsCarousel({ reviews }) {
       <div className="mt-7 flex items-center justify-center gap-5">
         <button
           aria-label="Previous review"
-          className="grid size-[42px] cursor-pointer place-items-center rounded-full border border-[var(--gold)] bg-transparent text-[var(--gold)] transition-[background-color,color,opacity] duration-[180ms] enabled:hover:bg-[var(--gold)] enabled:hover:text-[#111] disabled:cursor-default disabled:opacity-[0.28]"
+          className="review-carousel__arrow"
           disabled={index <= 0}
           onClick={() => goTo(index - 1)}
           type="button"
@@ -234,7 +234,7 @@ function ReviewsCarousel({ reviews }) {
 
         <button
           aria-label="Next review"
-          className="grid size-[42px] cursor-pointer place-items-center rounded-full border border-[var(--gold)] bg-transparent text-[var(--gold)] transition-[background-color,color,opacity] duration-[180ms] enabled:hover:bg-[var(--gold)] enabled:hover:text-[#111] disabled:cursor-default disabled:opacity-[0.28]"
+          className="review-carousel__arrow"
           disabled={index >= maxIndex}
           onClick={() => goTo(index + 1)}
           type="button"

@@ -96,38 +96,33 @@ function Footer({ user }) {
       showToast('error', `Could not copy the ${label.toLowerCase()}.`)
     }
   }
+
   return (
-    <footer className="site-footer border-t border-[rgba(212,180,92,0.18)] bg-[#080808] pt-13.75">
-      <div className="mx-auto grid w-[min(100%-48px,1180px)] grid-cols-[minmax(0,1.35fr)_minmax(0,0.7fr)_minmax(0,1fr)] gap-[clamp(40px,8vw,120px)] pb-11 max-[680px]:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] max-[680px]:gap-x-6 max-[680px]:gap-y-9.5 max-[600px]:w-[min(100%-36px,1180px)]">
-        <div className="max-[680px]:col-span-full">
-          <Link className="flex items-center gap-2 text-(--text) no-underline" to="/">
-            <BrandMark className="size-9.25" />
-            <span className="flex flex-col leading-[1.15]">
-              <strong className="type-brand-name text-(--gold)">
-                Royalty
-              </strong>
-              <small className="type-brand-caption mt-0.75 text-[#c7c1b4]">
-                HAIR &amp; NAILS STUDIO
-              </small>
+    <footer className="footer-paper">
+      <div className="section-shell footer-paper__top">
+        <div className="footer-paper__brand">
+          <Link className="footer-paper__wordmark" to="/">
+            <BrandMark className="size-10" />
+            <span>
+              <strong>Royalty</strong>
+              <small>Hair &amp; Nails Studio</small>
             </span>
           </Link>
-          <p className="type-footer-tagline my-4.25 mb-2.5 text-(--gold)">
-            Where Beauty Meets Royalty.
-          </p>
-          <p className="type-footer-description max-w-77.5 text-[#aaa69d]">
+          <p className="footer-paper__tagline">Where Beauty Meets Royalty.</p>
+          <p className="footer-paper__description">
             A premier luxury salon in Caloocan City dedicated to making every
             client feel like royalty.
           </p>
-          <div className="mt-4.5 flex gap-2.5" aria-label="Social media">
-            <a className="grid size-8.5 place-items-center rounded-full border border-[rgba(212,180,92,0.56)] text-(--gold) transition-colors duration-180 hover:bg-[rgba(212,180,92,0.14)]" href="https://www.instagram.com/" aria-label="Instagram">
-              <svg className="size-3.75 fill-none stroke-current stroke-[1.7]" viewBox="0 0 24 24" aria-hidden="true">
+          <div className="footer-paper__socials" aria-label="Social media">
+            <a href="https://www.instagram.com/" aria-label="Instagram">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
                 <rect x="3" y="3" width="18" height="18" rx="5" />
                 <circle cx="12" cy="12" r="4" />
                 <circle className="fill-current stroke-none" cx="18" cy="6" r="1" />
               </svg>
             </a>
-            <a className="grid size-8.5 place-items-center rounded-full border border-[rgba(212,180,92,0.56)] text-(--gold) transition-colors duration-180 hover:bg-[rgba(212,180,92,0.14)]" href="https://www.facebook.com/" aria-label="Facebook">
-              <svg className="size-3.75 fill-current stroke-none stroke-[1.7]" viewBox="0 0 24 24" aria-hidden="true">
+            <a href="https://www.facebook.com/" aria-label="Facebook">
+              <svg className="fill-current" viewBox="0 0 24 24" aria-hidden="true">
                 <path d="M14 21v-8h3l.5-4H14V7c0-1.2.4-2 2-2h2V1.4c-.4-.1-1.8-.2-3.4-.2C11.2 1.2 9 3.2 9 7v2H6v4h3v8h5Z" />
               </svg>
             </a>
@@ -135,59 +130,34 @@ function Footer({ user }) {
         </div>
 
         <div>
-          <h2 className="type-footer-heading my-2 mb-5 text-(--gold)">
-            QUICK LINKS
-          </h2>
-          <ul className="m-0 flex list-none flex-col gap-3.25 p-0">
+          <h2 className="footer-paper__heading">Explore</h2>
+          <ul className="footer-paper__links">
             {quickLinks.map((link) => (
               <li key={link.label}>
-                <Link
-                  className="type-footer-text cursor-pointer text-[#b8b3aa] no-underline transition-colors duration-180 hover:text-(--gold)"
-                  onClick={(event) => {
-                    event.stopPropagation()
-                  }}
-                  to={link.to}
-                >
-                  {link.label}
-                </Link>
+                <Link to={link.to}>{link.label}</Link>
               </li>
             ))}
           </ul>
         </div>
 
         <div>
-          <h2 className="type-footer-heading my-2 mb-5 text-(--gold)">
-            CONTACT US
-          </h2>
-          <ul className="m-0 flex list-none flex-col gap-3.25 p-0">
+          <h2 className="footer-paper__heading">Visit &amp; contact</h2>
+          <ul className="footer-paper__contact">
             {contactDetails.map(({ label, value, href, icon, copyable }) => (
-              <li
-                className="type-footer-text flex items-start gap-3 text-[#c0bbb2]"
-                key={label}
-              >
-                <span className="grid h-4.5 w-4 shrink-0 place-items-center text-center text-(--gold)">
-                  <ContactIcon type={icon} />
-                </span>
-                <span className="flex min-w-0 flex-col">
-                  <small className="type-footer-caption text-[#a79f8e]">
-                    {label}
-                  </small>
-                  <span className="flex min-w-0 items-start gap-1.5 [overflow-wrap:anywhere]">
-                    {href ? (
-                      <a className="text-inherit no-underline" href={href}>
-                        {value}
-                      </a>
-                    ) : (
-                      <span>{value}</span>
-                    )}
+              <li key={label}>
+                <ContactIcon type={icon} />
+                <span className="footer-paper__contact-body">
+                  <small>{label}</small>
+                  <span>
+                    {href ? <a href={href}>{value}</a> : <span>{value}</span>}
                     {copyable && (
                       <button
                         aria-label={`Copy ${label.toLowerCase()}`}
-                        className="mt-0.5 grid size-5 shrink-0 cursor-pointer place-items-center rounded-full text-[var(--gold)] transition-colors hover:bg-[rgba(212,180,92,0.14)]"
+                        className="footer-paper__copy"
                         onClick={() => copyValue(value, label)}
                         type="button"
                       >
-                        <svg className="size-3 fill-none stroke-current [stroke-linecap:round] [stroke-linejoin:round] [stroke-width:1.6]" viewBox="0 0 24 24" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
                           <rect height="13" rx="2" width="13" x="9" y="9" />
                           <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
                         </svg>
@@ -200,8 +170,13 @@ function Footer({ user }) {
           </ul>
         </div>
       </div>
-      <div className="type-copyright mx-auto w-[min(100%-48px,1180px)] border-t border-[rgba(212,180,92,0.14)] py-4 text-center text-[#88847c] max-[600px]:w-[min(100%-36px,1180px)]">
-        © 2026 Royalty Hair and Nails Studio. All rights reserved.
+
+      <div className="section-shell footer-paper__bottom">
+        <p>© 2026 Royalty Hair and Nails Studio. All rights reserved.</p>
+        <div className="footer-paper__legal">
+          <Link to="/privacy">Privacy policy</Link>
+          <Link to="/terms">Terms &amp; conditions</Link>
+        </div>
       </div>
     </footer>
   )

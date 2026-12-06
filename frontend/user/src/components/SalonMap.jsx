@@ -145,7 +145,7 @@ function SalonMap({ className = '' }) {
 
   return (
     <figure
-      className={`flex h-full min-h-[340px] flex-col overflow-hidden rounded-[18px] border border-[rgba(212,180,92,0.32)] bg-[#12100c] ${className}`}
+      className={`salon-map flex h-full min-h-[340px] flex-col overflow-hidden rounded-[18px] border border-[rgba(212,180,92,0.32)] bg-[#12100c] ${className}`}
     >
       <div className="relative min-h-[250px] flex-1 bg-[#f3ecdf] sm:min-h-[310px]">
         <svg
@@ -330,7 +330,7 @@ function SalonMap({ className = '' }) {
 
       <figcaption className="flex flex-col gap-3 border-t border-[rgba(212,180,92,0.32)] p-4 sm:flex-row sm:items-center sm:justify-between sm:gap-5 sm:p-5">
         <div className="min-w-0">
-          <p className="m-0 text-[10px] font-semibold tracking-[0.18em] text-[var(--gold)] uppercase">
+          <p className="salon-map__eyebrow m-0 text-[10px] font-semibold tracking-[0.18em] text-[var(--gold)] uppercase">
             Find the studio
           </p>
           <p className="m-0 mt-1 text-[12px] leading-[1.6] text-[#d8d2c8]">
@@ -350,7 +350,7 @@ function SalonMap({ className = '' }) {
           </p>
         </div>
         <a
-          className="inline-flex w-fit shrink-0 items-center gap-2 rounded-full border border-[rgba(212,180,92,0.55)] px-4 py-2 text-[10px] font-bold tracking-[0.12em] text-[var(--gold)] uppercase no-underline transition-colors hover:bg-[rgba(212,180,92,0.12)]"
+          className="salon-map__directions inline-flex w-fit shrink-0 items-center gap-2 rounded-full border border-[rgba(212,180,92,0.55)] px-4 py-2 text-[10px] font-bold tracking-[0.12em] text-[var(--gold)] uppercase no-underline transition-colors hover:bg-[rgba(212,180,92,0.12)]"
           href={SALON_MAP_URL}
           rel="noreferrer"
           target="_blank"

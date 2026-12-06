@@ -11,18 +11,18 @@ function ThemeToggle() {
     <button
       aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
       aria-pressed={isDark}
-      className="grid size-9 cursor-pointer place-items-center rounded-full text-(--text) transition-colors hover:text-(--gold)"
+      className="nav-theme"
       onClick={toggleTheme}
       title={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
       type="button"
     >
       {isDark ? (
-        <svg aria-hidden="true" className="size-5 fill-none stroke-current [stroke-linecap:round] [stroke-linejoin:round] stroke-[1.6]" viewBox="0 0 24 24">
+        <svg aria-hidden="true" viewBox="0 0 24 24">
           <circle cx="12" cy="12" r="4" />
           <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" />
         </svg>
       ) : (
-        <svg aria-hidden="true" className="size-5 fill-current" viewBox="0 0 24 24">
+        <svg aria-hidden="true" className="nav-theme__moon" viewBox="0 0 24 24">
           <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
         </svg>
       )}
@@ -30,23 +30,17 @@ function ThemeToggle() {
   )
 }
 
-const signedOutLinks = [
-  { label: 'HOME', to: '/' },
-  { label: 'SERVICES', to: '/services' },
-  { label: 'REVIEWS', to: '/reviews' },
-  { label: 'ABOUT', to: '/about' },
-  { label: 'VISIT', to: '/visit' },
+// Split editorial navigation: two links either side of the wordmark. Home is
+// always the brand itself, so the left/right groups stay short and calm.
+const primaryLinks = [
+  { label: 'Services', to: '/services' },
+  { label: 'Reviews', to: '/reviews' },
 ]
 
-const signedInLinks = [
-  { label: 'SERVICES', to: '/services' },
-  { label: 'REVIEWS', to: '/reviews' },
-  { label: 'ABOUT', to: '/about' },
-  { label: 'VISIT', to: '/visit' },
+const secondaryLinks = [
+  { label: 'About', to: '/about' },
+  { label: 'Visit', to: '/visit' },
 ]
-
-const linkClass =
-  'type-nav-link relative inline-block py-[0.6rem] pb-[0.7rem] text-(--text) no-underline transition-colors duration-180 after:absolute after:right-0 after:bottom-0 after:left-0 after:h-px after:origin-left after:scale-x-0 after:bg-(--gold) after:transition-transform after:duration-180 hover:text-(--gold) hover:after:scale-x-100 aria-[current=page]:text-(--gold) aria-[current=page]:after:scale-x-100 max-[900px]:block max-[900px]:py-3'
 
 function Navbar({ onLoginClick, user, onLogout }) {
   const { pathname } = useLocation()
@@ -88,105 +82,189 @@ function Navbar({ onLoginClick, user, onLogout }) {
     return pathname === item.to
   }
 
-  return (
-    <header className="sticky top-0 z-40 w-full border-b border-(--nav-line) bg-(--nav-bg) backdrop-blur-lg">
-      <nav
-        aria-label="Main navigation"
-        className="mx-auto flex min-h-19 w-[min(100%-48px,1180px)] items-center justify-between gap-8 max-[600px]:w-[min(100%-36px,1180px)] max-[900px]:min-h-17"
-      >
+  function renderLink(item) {
+    return (
+      <li key={item.label}>
         <Link
-          className="flex shrink-0 items-center gap-2 text-(--text) no-underline"
-          to="/"
+          aria-current={isActive(item) ? 'page' : undefined}
+          className="nav-link"
           onClick={handleRouteClick}
-          aria-label="Royalty Hair and Nails Studio home"
+          to={item.to}
         >
-          <BrandMark className="size-10 max-[900px]:size-9" />
-          <span className="flex flex-col leading-[1.15]">
-            <strong className="type-brand-name text-(--gold)">
-              Royalty
-            </strong>
-            <small className="type-brand-caption mt-0.75 text-(--nav-caption)">
-              HAIR &amp; NAILS STUDIO
-            </small>
-          </span>
+          {item.label}
         </Link>
+      </li>
+    )
+  }
 
-        <button
-          aria-expanded={menuOpen}
-          aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'}
-          className="hidden size-11 cursor-pointer flex-col items-center justify-center gap-1.25 rounded-xs border border-(--line) bg-transparent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--gold-bright) max-[900px]:flex"
-          onClick={() => setMenuOpenAt(menuOpen ? null : pathname)}
-          type="button"
-        >
-          <span
-            className={`h-px w-4.5 bg-(--gold) transition-[transform,opacity] duration-180 ${menuOpen ? 'translate-y-1.5 rotate-45' : ''}`}
-          />
-          <span
-            className={`h-px w-4.5 bg-(--gold) transition-[transform,opacity] duration-180 ${menuOpen ? 'opacity-0' : ''}`}
-          />
-          <span
-            className={`h-px w-4.5 bg-(--gold) transition-[transform,opacity] duration-180 ${menuOpen ? '-translate-y-1.5 -rotate-45' : ''}`}
-          />
-        </button>
+  const mobileLinks = [...primaryLinks, ...secondaryLinks]
+
+  return (
+    <>
+      <div className="announcement-bar">
+        <div className="announcement-bar__inner">
+          <span>No online booking — browse the menu, then visit the studio</span>
+          <Link onClick={handleRouteClick} to="/visit">
+            35 Rainbow Ave, Caloocan
+          </Link>
+        </div>
+      </div>
+
+      <header className="site-header">
+        <nav aria-label="Main navigation" className="site-header__nav">
+          <div className="nav-side nav-side--left">
+            <button
+              aria-controls="mobile-navigation"
+              aria-expanded={menuOpen}
+              aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+              className="nav-menu-toggle"
+              onClick={() => setMenuOpenAt(menuOpen ? null : pathname)}
+              type="button"
+            >
+              <span />
+              <span />
+              <span />
+            </button>
+            <ul className="nav-links">{primaryLinks.map(renderLink)}</ul>
+          </div>
+
+          <Link
+            aria-label="Royalty Hair and Nails Studio home"
+            className="nav-brand"
+            onClick={handleRouteClick}
+            to="/"
+          >
+            <BrandMark className="nav-brand__mark" />
+            <span className="nav-brand__word">
+              <span className="nav-brand__name">Royalty</span>
+              <span className="nav-brand__caption">Hair &amp; Nails Studio</span>
+            </span>
+          </Link>
+
+          <div className="nav-side nav-side--right">
+            <ul className="nav-links">{secondaryLinks.map(renderLink)}</ul>
+            <ThemeToggle />
+            {user ? (
+              <div className="nav-account" ref={accountRef}>
+                <button
+                  aria-expanded={accountOpen}
+                  aria-label={`Signed in as ${user.name}`}
+                  className="account-trigger"
+                  onClick={() => setAccountOpenAt(accountOpen ? null : pathname)}
+                  ref={accountButtonRef}
+                  type="button"
+                >
+                  <span className="account-trigger__name">
+                    {user.name?.split(' ')[0] || 'Account'}
+                  </span>
+                  <svg aria-hidden="true" viewBox="0 0 24 24">
+                    <path d="m5 9 7 7 7-7" />
+                  </svg>
+                </button>
+                <div className={`account-menu${accountOpen ? ' is-open' : ''}`}>
+                  <p className="account-menu__email">{user.email}</p>
+                  <button
+                    onClick={() => {
+                      setAccountOpenAt(null)
+                      navigate('/profile')
+                    }}
+                    type="button"
+                  >
+                    Profile
+                  </button>
+                  <button
+                    onClick={() => {
+                      setAccountOpenAt(null)
+                      navigate('/settings')
+                    }}
+                    type="button"
+                  >
+                    Settings
+                  </button>
+                  <button
+                    className="account-menu__signout"
+                    onClick={() => {
+                      setAccountOpenAt(null)
+                      onLogout()
+                    }}
+                    type="button"
+                  >
+                    Sign out
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <button
+                className="nav-login"
+                onClick={() => {
+                  setMenuOpenAt(null)
+                  onLoginClick()
+                }}
+                type="button"
+              >
+                Log in
+              </button>
+            )}
+          </div>
+        </nav>
 
         <div
-          className={`flex items-center gap-[clamp(1.6rem,4vw,4rem)] max-[900px]:absolute max-[900px]:top-[calc(100%+1px)] max-[900px]:right-0 max-[900px]:left-0 max-[900px]:items-stretch max-[900px]:flex-col max-[900px]:gap-5 max-[900px]:border-b max-[900px]:border-[var(--line)] max-[900px]:bg-(--nav-panel) max-[900px]:px-6 max-[900px]:pt-5 max-[900px]:pb-6 max-[900px]:transition-[opacity,transform,visibility] max-[900px]:duration-[200ms] ${menuOpen ? 'max-[900px]:visible max-[900px]:translate-y-0 max-[900px]:opacity-100' : 'max-[900px]:invisible max-[900px]:-translate-y-1 max-[900px]:pointer-events-none max-[900px]:opacity-0'}`}
+          className="nav-mobile-panel"
+          data-open={menuOpen}
+          id="mobile-navigation"
         >
-          <ul className="m-0 flex list-none items-center gap-[clamp(1.2rem,3vw,2.6rem)] p-0 max-[900px]:items-stretch max-[900px]:flex-col max-[900px]:gap-1">
-            {(user ? signedInLinks : signedOutLinks).map((item) => (
-              <li key={item.label}>
-                <Link
-                  to={item.to}
-                  aria-current={isActive(item) ? 'page' : undefined}
-                  className={linkClass}
-                  onClick={handleRouteClick}
+          <ul>{mobileLinks.map(renderLink)}</ul>
+          <div className="nav-mobile-panel__actions">
+            {user ? (
+              <>
+                <p className="nav-mobile-panel__email">{user.email}</p>
+                <button
+                  className="nav-login"
+                  onClick={() => {
+                    setMenuOpenAt(null)
+                    navigate('/profile')
+                  }}
+                  type="button"
                 >
-                  {item.label}
-                </Link>
-              </li>
-            ))}
-          </ul>
-          {user ? (
-            <div className="flex items-center gap-4 max-[900px]:w-full max-[900px]:justify-end">
-              <ThemeToggle />
-              <div className="relative" ref={accountRef}>
+                  Profile
+                </button>
+                <button
+                  className="nav-login"
+                  onClick={() => {
+                    setMenuOpenAt(null)
+                    navigate('/settings')
+                  }}
+                  type="button"
+                >
+                  Settings
+                </button>
+                <button
+                  className="nav-login nav-login--quiet"
+                  onClick={() => {
+                    setMenuOpenAt(null)
+                    onLogout()
+                  }}
+                  type="button"
+                >
+                  Sign out
+                </button>
+              </>
+            ) : (
               <button
-                className="btn-pill type-nav-action inline-flex min-h-11 cursor-pointer items-center justify-center gap-2.5 rounded-full border border-(--gold) bg-transparent px-4 py-2 text-(--text) hover:bg-[rgba(212,180,92,.14)] aria-expanded:bg-[rgba(212,180,92,.14)]"
-                aria-expanded={accountOpen}
-                onClick={() => setAccountOpenAt(accountOpen ? null : pathname)}
-                ref={accountButtonRef}
+                className="nav-login"
+                onClick={() => {
+                  setMenuOpenAt(null)
+                  onLoginClick()
+                }}
                 type="button"
-                aria-label={`Signed in as ${user.name}`}
               >
-                <svg aria-hidden="true" className="size-7 fill-none stroke-current [stroke-linecap:round] [stroke-linejoin:round] stroke-[1.25]" viewBox="0 0 24 24">
-                  <circle cx="12" cy="7" r="3.5" />
-                  <path d="M5 20c.5-3.5 2.8-5.5 7-5.5s6.5 2 7 5.5" />
-                </svg>
-                <svg aria-hidden="true" className="size-5 fill-none stroke-current [stroke-linecap:round] [stroke-linejoin:round] stroke-[1.5]" viewBox="0 0 24 24">
-                  <path d="m5 9 7 7 7-7" />
-                </svg>
+                Log in
               </button>
-              <div className={`absolute top-full right-0 z-50 mt-2 min-w-37.5 rounded border border-(--line) bg-(--nav-popover) p-2 shadow-xl transition-[opacity,visibility] duration-[160ms] max-[900px]:right-0 ${accountOpen ? 'visible opacity-100' : 'invisible opacity-0'}`}>
-                <p className="m-2 truncate text-[12px] text-(--muted)">{user.email}</p>
-                <button type="button" onClick={() => { setAccountOpenAt(null); navigate('/profile') }} className="w-full rounded px-2.5 py-2 text-left text-[13px] text-(--text) hover:bg-[rgba(212,180,92,.12)]">Profile</button>
-                <button type="button" onClick={() => { setAccountOpenAt(null); navigate('/settings') }} className="w-full rounded px-2.5 py-2 text-left text-[13px] text-(--text) hover:bg-[rgba(212,180,92,.12)]">Settings</button>
-                <button type="button" onClick={() => { setAccountOpenAt(null); onLogout() }} className="w-full rounded px-2.5 py-2 text-left text-[13px] text-(--gold) hover:bg-[rgba(212,180,92,.12)]">Sign out</button>
-              </div>
-              </div>
-            </div>
-          ) : (
-            <div className="flex items-center gap-3 max-[900px]:w-full max-[900px]:justify-end">
-              <ThemeToggle />
-              <button
-                className="btn-pill type-nav-action inline-flex min-h-6.25 cursor-pointer items-center justify-center rounded-full border border-(--gold) bg-(--gold) px-[.8rem] py-[0.8rem] text-[#111] hover:bg-(--gold-bright) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--gold-bright) max-[900px]:w-full"
-                onClick={() => { setMenuOpenAt(null); onLoginClick() }}
-                type="button"
-              >LOGIN</button>
-            </div>
-          )}
+            )}
+          </div>
         </div>
-      </nav>
-    </header>
+      </header>
+    </>
   )
 }
 

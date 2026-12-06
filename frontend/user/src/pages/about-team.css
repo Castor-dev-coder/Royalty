@@ -56,7 +56,7 @@
   gap: clamp(18px, 2vw, 28px);
   padding: clamp(18px, 1.8vw, 26px);
   border: 1px solid var(--line);
-  border-radius: 16px;
+  border-radius: 0;
   background: var(--card);
 }
 
@@ -72,7 +72,7 @@
   width: 100%;
   aspect-ratio: 3 / 4;
   object-fit: cover;
-  border-radius: 12px;
+  border-radius: 0;
   box-shadow:
     0 0 0 1px color-mix(in srgb, var(--gold) 38%, transparent),
     0 12px 28px color-mix(in srgb, var(--gold) 14%, transparent);
@@ -85,7 +85,7 @@
   width: 100%;
   aspect-ratio: 3 / 4;
   border: 1px solid color-mix(in srgb, var(--gold) 45%, transparent);
-  border-radius: 12px;
+  border-radius: 0;
   background: color-mix(in srgb, var(--gold) 8%, var(--card));
   box-shadow: 0 12px 28px color-mix(in srgb, var(--gold) 12%, transparent);
   font-family: var(--font-serif);
