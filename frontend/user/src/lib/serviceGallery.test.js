@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { MAX_SERVICE_PHOTOS, servicePhotoAlt, servicePhotos } from './serviceGallery.js'
 
 describe('servicePhotos', () => {
-  it('returns at most three unique local photos', () => {
+  it('returns at most ten unique local photos', () => {
     const photos = servicePhotos({ name: 'Gel Manicure', categoryName: 'Nails' })
 
     expect(photos.length).toBeLessThanOrEqual(MAX_SERVICE_PHOTOS)
@@ -20,6 +20,26 @@ describe('servicePhotos', () => {
     expect(photos[0]).toBe('/uploads/services/haircut.jpg')
     expect(photos.length).toBeLessThanOrEqual(MAX_SERVICE_PHOTOS)
     expect(photos[1]).toBe('/images/catalogue/service-hair-cutting.jpg')
+  })
+
+  it('leads with the uploaded gallery and caps the carousel at ten photos', () => {
+    const images = Array.from({ length: 12 }, (_, index) => ({
+      id: `p${index + 1}`,
+      position: index + 1,
+      url: `/uploads/services/photo-${index + 1}.jpg`,
+    }))
+    const photos = servicePhotos({
+      name: 'Signature Haircut',
+      categoryName: 'Hair Cutting',
+      imageUrl: '/uploads/services/photo-1.jpg',
+      images,
+    })
+
+    expect(MAX_SERVICE_PHOTOS).toBe(10)
+    expect(photos.length).toBe(10)
+    expect(photos[0]).toBe('/uploads/services/photo-1.jpg')
+    expect(photos[9]).toBe('/uploads/services/photo-10.jpg')
+    expect(new Set(photos).size).toBe(photos.length)
   })
 
   it('matches the category before the service-name keyword', () => {

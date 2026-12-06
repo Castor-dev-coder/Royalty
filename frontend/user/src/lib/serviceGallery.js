@@ -1,6 +1,9 @@
-// Local service photography, capped at three photos per service. The
-// catalogue has one photo per category, so a service borrows the closest
-// category set and may add gallery shots that show the same kind of work.
+// Local service photography. A service shows at most ten photos: the
+// uploaded gallery (service.images, set in the back office) leads, the
+// legacy single uploaded image follows, and the local category set fills
+// any remaining slots. The catalogue has one photo per category, so a
+// service borrows the closest category set and may add gallery shots that
+// show the same kind of work.
 const BY_CATEGORY = {
   'hair cutting': [
     '/images/catalogue/service-hair-cutting.jpg',
@@ -54,23 +57,29 @@ const BY_KEYWORD = [
 
 const FALLBACK = ['/images/hero.jpg', '/images/stylist-curling-hair.jpg']
 
-export const MAX_SERVICE_PHOTOS = 3
+export const MAX_SERVICE_PHOTOS = 10
 
 /**
- * Returns up to three photos for a service. A photo uploaded in the back
- * office (service.imageUrl) always leads, so the picture a manager sets is
- * the picture customers see; the local category set fills the remaining
- * carousel slots. Matching is category first, then service-name keywords,
- * then a generic salon pair. Never returns more than MAX_SERVICE_PHOTOS
- * and never duplicates a path.
+ * Returns up to ten photos for a service. Uploaded back-office photos lead
+ * (service.images in position order, then the legacy service.imageUrl), so
+ * the pictures a manager sets are the pictures customers see; the local
+ * category set fills any remaining carousel slots. Matching is category
+ * first, then service-name keywords, then a generic salon pair. Never
+ * returns more than MAX_SERVICE_PHOTOS and never duplicates a path.
  */
 export function servicePhotos(service) {
   const category = String(service?.categoryName ?? '').trim().toLowerCase()
   const name = String(service?.name ?? '').trim()
   const keywordMatch = BY_KEYWORD.find((entry) => entry.pattern.test(name))
   const localPhotos = BY_CATEGORY[category] ?? keywordMatch?.photos ?? FALLBACK
+  const uploadedGallery = (Array.isArray(service?.images) ? service.images : [])
+    .map((photo) => (typeof photo === 'string' ? photo : photo?.url))
+    .filter((url) => typeof url === 'string' && url.trim() !== '')
+    .map((url) => url.trim())
   const uploaded = typeof service?.imageUrl === 'string' ? service.imageUrl.trim() : ''
-  const photos = uploaded ? [uploaded, ...localPhotos] : localPhotos
+  const photos = uploaded
+    ? [...uploadedGallery, uploaded, ...localPhotos]
+    : [...uploadedGallery, ...localPhotos]
   return [...new Set(photos)].slice(0, MAX_SERVICE_PHOTOS)
 }
 

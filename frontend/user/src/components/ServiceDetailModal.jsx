@@ -54,7 +54,7 @@ function PhotoCarousel({ photos, serviceName }) {
   return (
     <div aria-label={`${serviceName} photo gallery`} aria-roledescription="carousel" className="min-w-0">
       <div className="flex min-w-0 items-stretch gap-3">
-        <div className="hidden w-[64px] shrink-0 flex-col gap-2 lg:flex">
+        <div className="hidden max-h-[min(72vh,600px)] w-[64px] shrink-0 flex-col gap-2 overflow-y-auto pr-0.5 lg:flex">
           {photos.map((source, photoIndex) => (
             <button
               aria-label={`Show photo ${photoIndex + 1} of ${photos.length}`}
@@ -132,7 +132,7 @@ function PhotoCarousel({ photos, serviceName }) {
         </div>
       </div>
 
-      <div className="mt-2.5 flex gap-2 lg:hidden">
+      <div className="mt-2.5 flex gap-2 overflow-x-auto pb-1 lg:hidden">
         {photos.map((source, photoIndex) => (
           <button
             aria-label={`Show photo ${photoIndex + 1} of ${photos.length}`}
