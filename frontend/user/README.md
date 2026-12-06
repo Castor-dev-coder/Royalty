@@ -1,28 +1,23 @@
-# Royalty Hair and Nails Studio — user frontend
+# Royalty Hair & Nails Studio — customer frontend
 
-## Run locally
-
-From this directory:
+Run locally:
 
 ```sh
 npm install
-npm run dev
+npm run dev        # http://127.0.0.1:5173
+npm run lint       # eslint
+npm test           # vitest
+npm run build      # production build (+ service-worker stamp)
 ```
 
-Use `npm run lint` to check the code and `npm run build` to create a production
-build. Google Fonts are loaded from Google Fonts at runtime.
+Google Fonts load from Google Fonts at runtime. Brand photography lives
+under `public/images/`; service photos lead with the back-office
+`imageUrl` and fall back to the local category sets in
+`src/lib/serviceGallery.js`. Empty-state art: `public/images/empty-states/`
+(see its `ASSET-INDEX.md`).
 
-## Photos
+Accounts and online booking are not offered yet — the nav button explains
+booking is coming soon. Existing sessions still restore silently.
 
-Brand photos live under `public/images/`. Service and gallery photos come from
-the backend catalogue and reviews.
-
-Sign-in and sign-up use the live salon API. Booking buttons open the sign-in
-overlay for visitors who are not signed in.
-
-## Empty-state illustrations
-
-Empty states load replaceable placeholder art from `public/images/empty-states/`
-by stable filename — replace the file, keep the name, and the new artwork is
-picked up automatically. See `public/images/empty-states/ASSET-INDEX.md` for the
-filename-to-state map and recommended dimensions.
+Architecture and file map: [`docs/ARCHITECTURE.md`](../../docs/ARCHITECTURE.md).
+API contracts: [`docs/API.md`](../../docs/API.md).

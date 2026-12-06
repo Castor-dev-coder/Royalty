@@ -12,7 +12,7 @@
  * expires live. The key is cleared on consumption so an unrelated later
  * reload cannot replay stale messages.
  */
-export type ToastType = 'success' | 'error' | 'warning' | 'info';
+type ToastType = 'success' | 'error' | 'warning' | 'info';
 
 export interface ToastItem {
   id: number;

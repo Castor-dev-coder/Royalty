@@ -31,8 +31,6 @@ const NAME_SUFFIX_ONLY = /^(?:Jr\.?|Sr\.?|II|III|IV|V)$/i;
 /** A free-text field: any letters, marks, spaces, digits and punctuation. */
 const FREE_TEXT_ALLOWED = /^[^\p{Cc}\p{Cf}]{0,500}$/u;
 
-/** Digits only, for codes such as a payment verification code. */
-export const DIGITS_ONLY = /^\d+$/;
 
 /** A Philippine mobile number, once the formatting has been taken off. */
 const MOBILE_LOCAL = /^09\d{9}$/;
@@ -77,7 +75,7 @@ export function isValidPersonName(value: string, options: { allowSuffix?: boolea
 }
 
 /** The message shown when a name is not acceptable. */
-export const PERSON_NAME_MESSAGE =
+const PERSON_NAME_MESSAGE =
   'Use letters only. Spaces, hyphens, apostrophes and a suffix such as "Jr." are allowed.';
 
 /**
@@ -111,20 +109,6 @@ export function isValidPhilippineMobile(value: string): boolean {
 /** The message shown when a mobile number is not acceptable. */
 export const PHONE_MESSAGE = 'Enter a Philippine mobile number, such as 09171234567.';
 
-/**
- * Put a mobile number into one of the two accepted forms, so the same
- * number is not stored two different ways. A number that is already in an
- * accepted form is returned unchanged apart from the surrounding spaces.
- */
-export function normalizePhilippineMobile(value: string): string {
-  const trimmed = value.trim();
-  if (MOBILE_INTL.test(trimmed.replace(/\s/g, ''))) return `+${phoneDigits(trimmed).replace(/^\+/, '')}`;
-  if (MOBILE_LOCAL.test(phoneDigits(trimmed))) return phoneDigits(trimmed);
-  const digits = trimmed.replace(/\D/g, '');
-  if (digits.length === 10 && digits.startsWith('9')) return `0${digits}`;
-  if (digits.length === 11 && digits.startsWith('63')) return `+${digits}`;
-  return trimmed;
-}
 
 /**
  * Whether a value is a usable email address.
@@ -159,13 +143,13 @@ export const EMAIL_MESSAGE = 'Enter a valid email address, such as name@example.
  * The domain must be exactly gmail.com. A lookalike such as
  * "gmail.com.example" is not a Gmail address.
  */
-export function isValidGmail(value: string): boolean {
+function isValidGmail(value: string): boolean {
   const trimmed = value.trim().toLowerCase();
   return isValidEmail(trimmed) && trimmed.endsWith('@gmail.com');
 }
 
 /** The message shown when a Gmail address is required. */
-export const GMAIL_MESSAGE = 'Enter a Gmail address, such as name@gmail.com.';
+const GMAIL_MESSAGE = 'Enter a Gmail address, such as name@gmail.com.';
 
 /**
  * The message for an address on an account, or an empty string when the
@@ -205,8 +189,6 @@ export function isValidAmount(value: string, options: { allowZero?: boolean } = 
   return true;
 }
 
-/** The message shown when an amount is not acceptable. */
-export const AMOUNT_MESSAGE = 'Enter an amount in pesos, such as 800 or 800.50.';
 
 /** The message shown when an amount has to be above zero. */
 export const POSITIVE_AMOUNT_MESSAGE = 'Enter an amount in pesos above zero, such as 800 or 800.50.';
@@ -224,12 +206,6 @@ export function isValidDuration(value: string): boolean {
 /** The message shown when a duration is not acceptable. */
 export const DURATION_MESSAGE = 'Enter the duration in whole minutes, between 1 and 300.';
 
-/**
- * Whether a value is acceptable free text, such as a note or a reason.
- */
-export function isValidFreeText(value: string): boolean {
-  return FREE_TEXT_ALLOWED.test(value);
-}
 
 /**
  * Whether a start and an end time form a usable range.

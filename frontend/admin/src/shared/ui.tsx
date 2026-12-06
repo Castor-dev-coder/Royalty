@@ -24,7 +24,6 @@ export const APPOINTMENT_STATUS_BADGE: Record<string, string> = {
   CANCELLED: 'status-cancelled',
 };
 
-export const WEEK_DAY_LABELS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
 export function appointmentStatusText(status: string): string {
   return APPOINTMENT_STATUS_TEXT[status] ?? String(status).replace('_', ' ').toLowerCase();
@@ -58,41 +57,8 @@ export function appointmentStatusBadge(status: string): string {
   return APPOINTMENT_STATUS_BADGE[status] ?? 'status-noshow';
 }
 
-/** A status badge that always carries a text label, never colour alone. */
-export function StatusBadge({ status, className = '' }: { status: string; className?: string }) {
-  return <span className={`status-badge ${appointmentStatusBadge(status)} ${className}`.trim()}>{appointmentStatusText(status)}</span>;
-}
 
-export function StatCard({ label, value, note }: { label: string; value: ReactNode; note?: string }) {
-  return (
-    <div className="stat-card compact-stat">
-      <span>{label}</span>
-      <strong>{value}</strong>
-      {note ? <small>{note}</small> : null}
-    </div>
-  );
-}
 
-export function Panel({ title, meta, actions, children, className = '' }: {
-  title: string;
-  meta?: string;
-  actions?: ReactNode;
-  children: ReactNode;
-  className?: string;
-}) {
-  return (
-    <section className={`panel ${className}`.trim()}>
-      <div className="panel-header compact">
-        <h3>{title}</h3>
-        <div className="table-tools">
-          {meta ? <span>{meta}</span> : null}
-          {actions}
-        </div>
-      </div>
-      {children}
-    </section>
-  );
-}
 
 /** The one empty-state message used across both dashboards. */
 export function EmptyState({ children }: { children: ReactNode }) {
@@ -104,9 +70,6 @@ export function ErrorState({ children }: { children: ReactNode }) {
   return <p className="form-error" role="alert">{children}</p>;
 }
 
-export function LoadingState({ children }: { children: ReactNode }) {
-  return <p className="empty-list">{children}</p>;
-}
 
 /* ==========================================================================
    Loading skeletons

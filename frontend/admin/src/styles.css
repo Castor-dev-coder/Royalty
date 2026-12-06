@@ -334,7 +334,6 @@ small { font-size: var(--text-2xs); line-height: var(--leading-snug); }
 .brand-wrap h1 { margin: 0; font-family: var(--font-display); font-size: 1.33rem; letter-spacing: 0.06em; font-weight: 600; color: var(--text-primary); }
 .sidebar .sidebar-brand h1 { font-size: 0.95rem; letter-spacing: 0.14em; white-space: nowrap; }
 .brand-wrap p { margin: var(--space-1) 0 0; font-size: 0.625rem; letter-spacing: 0.24em; text-transform: uppercase; color: var(--accent-text); }
-.header-actions { display: flex; gap: 10px; }
 
 .nav { width: 100%; display: flex; flex-direction: column; gap: var(--space-1); margin-top: var(--space-6); padding: 0; }
 .nav-section {
@@ -404,17 +403,6 @@ small { font-size: var(--text-2xs); line-height: var(--leading-snug); }
   font-size: var(--text-2xs);
   line-height: var(--leading-snug);
 }
-/* The panel says where its figures come from, so the numbers are not read as
-   live salon data. */
-.sidebar-status-note {
-  margin: var(--space-3) 0 0;
-  padding: var(--space-2) var(--space-3);
-  border-radius: var(--radius-sm);
-  background: var(--surface-raised);
-  color: var(--text-muted);
-  font-size: var(--text-2xs);
-  line-height: var(--leading-snug);
-}
 .sidebar-status-list li {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
@@ -476,11 +464,10 @@ small { font-size: var(--text-2xs); line-height: var(--leading-snug); }
 .theme-switch-option.active .theme-switch-icon { color: var(--accent-text); }
 
 /* Buttons */
-.ghost-button, .primary-button, .secondary-action, .primary-action, .tiny-button, .chip-button, .link-button, .reject-action { border-radius: var(--radius-sm); font-weight: 600; }
-.primary-button, .primary-action, .secondary-action, .ghost-button, .reject-action { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; }
-.primary-button, .primary-action, .secondary-action, .ghost-button, .reject-action { border-radius: var(--radius-pill); }
+.primary-button, .secondary-action, .primary-action, .tiny-button, .link-button, .reject-action { border-radius: var(--radius-sm); font-weight: 600; }
+.primary-button, .primary-action, .secondary-action, .reject-action { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; }
+.primary-button, .primary-action, .secondary-action, .reject-action { border-radius: var(--radius-pill); }
 .primary-button, .primary-action { letter-spacing: 0.01em; }
-.ghost-button { background: var(--surface-raised); border: 1px solid var(--control-border); color: var(--text-primary); padding: 0.62rem 1.05rem; }
 .primary-button, .primary-action { background: var(--accent); color: var(--text-on-accent); border: 1px solid var(--accent-active); padding: 0.62rem 1.05rem; }
 .primary-button:hover:not(:disabled), .primary-action:hover:not(:disabled) { background: var(--accent-hover); }
 .primary-button:disabled, .primary-action:disabled { opacity: 0.55; cursor: not-allowed; }
@@ -602,11 +589,8 @@ small { font-size: var(--text-2xs); line-height: var(--leading-snug); }
 .lightbox-controls button { border: 1px solid var(--control-border); background: var(--surface-raised); color: var(--text-primary); border-radius: var(--radius-sm); font-weight: 600; font-size: var(--text-2xs); padding: 8px 14px; min-height: 38px; cursor: pointer; }
 .lightbox-controls button:disabled { opacity: 0.5; cursor: not-allowed; }
 .lightbox-count { font-size: var(--text-2xs); color: var(--text-muted); }
-
-/* Profile and sign-out */
-.bottom-profile { margin-top: 18px; }
 .profile-card { display: inline-flex; align-items: center; gap: 12px; background: var(--surface-raised); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 10px 14px; }
-.avatar, .user-avatar { width: 34px; height: 34px; flex: 0 0 34px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; color: var(--text-inverse); background: var(--surface-inverse); font-size: var(--text-2xs); font-weight: 700; }
+.avatar { width: 34px; height: 34px; flex: 0 0 34px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; color: var(--text-inverse); background: var(--surface-inverse); font-size: var(--text-2xs); font-weight: 700; }
 
 /* Customer identity mark: initials, gold on dark.
    A customer has no photo, so every customer slot shows the person's
@@ -670,8 +654,7 @@ small { font-size: var(--text-2xs); line-height: var(--leading-snug); }
 .signout-popover.pending .signout-popover-title { color: var(--danger-text); }
 .signout-popover-text { margin: 3px 0 0; font-size: var(--text-2xs); line-height: 1.45; color: var(--text-secondary); }
 .signout-popover-actions { display: flex; gap: 6px; margin-top: 9px; }
-.signout-popover-actions .reject-action,
-.signout-popover-actions .secondary-action { min-height: 38px; padding: 4px 12px; font-size: var(--text-2xs); width: auto; border-radius: var(--radius-sm); }
+.signout-popover-actions .reject-action, .signout-popover-actions .secondary-action { min-height: 38px; padding: 4px 12px; font-size: var(--text-2xs); width: auto; border-radius: var(--radius-sm); }
 .sidebar-profile:hover { border-color: var(--accent-soft-border); }
 
 /* Accounts */
@@ -811,7 +794,7 @@ tbody tr:hover td { background: var(--surface-hover); }
 .user-cell small { color: var(--text-secondary);
   font-size: var(--text-2xs);
   line-height: var(--leading-snug);}
-.role-badge, .status-badge, .status-pill, .chip-button { display: inline-flex; align-items: center; justify-content: center; border-radius: var(--radius-pill); padding: var(--space-1) var(--space-2); font-size: var(--text-2xs); font-weight: 700;
+.role-badge, .status-badge { display: inline-flex; align-items: center; justify-content: center; border-radius: var(--radius-pill); padding: var(--space-1) var(--space-2); font-size: var(--text-2xs); font-weight: 700;
   line-height: var(--leading-snug);}
 .role-badge { background: var(--neutral-soft); color: var(--neutral-text); border: 1px solid var(--neutral-border); }
 .status-badge.success { background: var(--success-soft); color: var(--success-text); border: 1px solid var(--success-border); }
@@ -842,7 +825,7 @@ tbody tr:hover td { background: var(--surface-hover); }
 .staff-metrics .stat-card strong { font-size: 1.7rem; }
 
 /* Calendar and appointments */
-.calendar-layout, .payment-layout { display: grid; grid-template-columns: minmax(0, 1.8fr) minmax(260px, 0.8fr); gap: 14px; }
+.payment-layout { display: grid; grid-template-columns: minmax(0, 1.8fr) minmax(260px, 0.8fr); gap: 14px; }
 /* The calendar is the working area of this page, so it comes first and
    takes the wide column. The status overview sits beside it, and the
    month's chart sits below, subordinate to both. */
@@ -878,12 +861,11 @@ tbody tr:hover td { background: var(--surface-hover); }
 .sidebar-appointment-item .past-review-tag { margin-left: 0; white-space: normal; text-align: right; }
 .empty-list { margin: 8px 0; padding: 30px 18px; text-align: center; color: var(--text-muted); border: 1px dashed var(--border-strong); border-radius: var(--radius-md); background: var(--surface-sunken); font-size: var(--text-sm);
   line-height: var(--leading-normal);}
-.calendar-panel, .payment-panel, .verification-panel, .appointment-panel { min-height: 0; }
+.calendar-panel { min-height: 0; }
 .calendar-header-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 0 4px; }
 .calendar-header-row strong { font-size: 0.95rem; letter-spacing: 0.02em; color: var(--text-primary); }
 .calendar-month-summary { margin: 0 0 6px; color: var(--text-muted); font-size: var(--text-2xs); line-height: 1.5; }
 .calendar-month-summary strong { color: var(--text-primary); font-weight: 650; }
-.calendar-summary-breakdown { margin-left: 8px; }
 .tiny-button { width: 38px; height: 38px; display: inline-flex; align-items: center; justify-content: center; font-size: 1.05rem; line-height: 1; background: var(--surface-raised); border: 1px solid var(--control-border); color: var(--text-primary); }
 .tiny-button:hover { border-color: var(--accent-soft-border); }
 .calendar-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; margin-top: var(--space-3); }
@@ -931,17 +913,6 @@ tbody tr:hover td { background: var(--surface-hover); }
 .selected-appointment strong { font-size: 0.82rem; color: var(--text-primary); }
 .selected-appointment small { color: var(--text-muted); font-size: var(--text-2xs); margin-top: 3px; }
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
-.appointment-list, .verification-list { display: grid; gap: 12px; }
-.appointment-item, .verification-row { display: grid; grid-template-columns: auto 1fr auto; gap: 12px; align-items: center; padding: 12px 10px; background: var(--surface-base); border: 1px solid var(--border); border-radius: var(--radius-md); }
-.appointment-time { font-size: var(--text-2xs); font-weight: 700; letter-spacing: 0; color: var(--text-muted); }
-.appointment-meta { display: flex; flex-direction: column; }
-.appointment-meta strong, .verification-row strong { font-size: 0.85rem; color: var(--text-primary); }
-.appointment-meta span, .verification-row small { color: var(--text-muted); font-size: var(--text-2xs); }
-.appointment-list-item { width: 100%; display: grid; gap: 3px; text-align: left; background: var(--surface-raised); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 9px; margin-bottom: 6px; color: var(--text-primary); }
-.appointment-list-item:hover { border-color: var(--accent-soft-border); }
-.appointment-list-item strong { font-size: 0.76rem; }
-.appointment-list-item small { color: var(--text-muted); font-size: var(--text-2xs); }
-.appointment-list-item { cursor: pointer; }
 .selected-appointment { width: 100%; border: 0; background: transparent; color: var(--text-primary); text-align: left; cursor: pointer; }
 .selected-appointment:hover { background: var(--surface-hover); }
 .appointment-detail-modal { --modal-gutter: 22px; }
@@ -985,7 +956,7 @@ tbody tr:hover td { background: var(--surface-hover); }
 .payment-table-scroll tbody td { padding-top: 11px; padding-bottom: 11px; }
 .payment-customer { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .payment-customer strong, .payment-customer small, .payment-method { display: block; }
-.payment-customer small, .payment-method, .payment-date { color: var(--text-muted); font-size: var(--text-2xs); margin-top: 3px; }
+.payment-customer small, .payment-method { color: var(--text-muted); font-size: var(--text-2xs); margin-top: 3px; }
 .payment-table-scroll td .status-badge { white-space: nowrap; padding: 0.32rem 0.55rem; font-size: var(--text-2xs); }
 .payment-action { min-width: 76px; min-height: 40px; padding: 7px 12px; border-radius: var(--radius-sm); background: var(--accent); color: var(--text-on-accent); font-size: var(--text-2xs); font-weight: 650; border: 1px solid var(--accent-active); }
 .payment-action:hover:not(:disabled) { background: var(--accent-hover); }
@@ -1006,11 +977,6 @@ tbody tr:hover td { background: var(--surface-hover); }
 .payment-details dd { margin: 0; text-align: right; font-weight: 650; color: var(--text-primary); }
 .payment-modal { --modal-gutter: 22px; }
 .payment-code-field .modal-input { font-size: 1.2rem; letter-spacing: 0.25em; text-align: center; }
-.payment-verify-page { min-height: 0; }
-.payment-verify-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; align-items: start; }
-.payment-verify-form { min-width: 0; }
-.verify-confirmation-box { margin-top: 12px; padding: 12px 14px; border: 1px solid var(--success-border); background: var(--success-soft); border-radius: var(--radius-sm); }
-.verify-confirmation-box p { margin: 0 0 10px; color: var(--success-text); font-size: 0.82rem; }
 
 /* Modal system: overlay centers the card; the card itself scrolls when long,
    with a sticky header (close control) and sticky footer (actions) so both
@@ -1031,8 +997,7 @@ tbody tr:hover td { background: var(--surface-hover); }
 /* A dialog's width follows its content. A short confirmation stays compact, a
    form with several fields gets room, and nothing is given a height it does
    not need. */
-.modal-card.confirm-modal,
-.modal-card.result-modal { width: min(440px, 100%); }
+.modal-card.confirm-modal, .modal-card.result-modal { width: min(440px, 100%); }
 .modal-card.credentials-modal { width: min(560px, 100%); }
 .modal-card.payment-modal { width: min(520px, 100%); }
 .modal-card.appointment-detail-modal { width: min(560px, 100%); }
@@ -1102,9 +1067,6 @@ textarea.modal-input { line-height: 1.55; }
   background: var(--surface-base);
   border-top: 1px solid var(--border);
 }
-/* The sticky footer overlaps the last line of a scrollable form, so the
-   content keeps a little room beneath it. */
-.modal-body { padding-bottom: var(--space-2); }
 .form-error { color: var(--danger-text); font-size: var(--text-sm); margin: var(--space-3) 0 0; overflow-wrap: anywhere;
   line-height: var(--leading-snug);}
 .form-hint { color: var(--text-muted); font-size: var(--text-sm);
@@ -1158,9 +1120,6 @@ textarea.modal-input { line-height: 1.55; }
 /* Status and result feedback */
 .table-message { margin: 10px 0 0; padding: 9px 12px; border: 1px solid var(--success-border); border-radius: var(--radius-sm); background: var(--success-soft); color: var(--success-text); font-size: 0.82rem; line-height: 1.45; overflow-wrap: anywhere; }
 .table-message.is-error { border-color: var(--danger-border); background: var(--danger-soft); color: var(--danger-text); }
-.demo-data-banner { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 12px; padding: 9px 12px; border: 1px solid var(--accent-soft-border); border-radius: var(--radius-sm); background: var(--accent-soft); color: var(--accent-text); font-size: 0.76rem; }
-.demo-data-banner button { flex: 0 0 auto; padding: 6px 10px; border: 1px solid var(--accent-soft-border); border-radius: var(--radius-sm); background: var(--surface-raised); color: var(--accent-text); font-size: var(--text-2xs); font-weight: 650; }
-.demo-data-banner button:hover { background: var(--surface-hover); }
 .confirm-layer { z-index: 70; }
 .result-layer { z-index: 80; }
 .confirm-modal, .result-modal { width: min(440px, 100%); --modal-gutter: 22px; }
@@ -1179,7 +1138,7 @@ textarea.modal-input { line-height: 1.55; }
 .service-management { min-width: 0; }
 .service-management-header { align-items: flex-start; }
 .service-management-header h3 { margin: 0; }
-.service-management-header p, .staff-edit-heading p, .time-off-panel .panel-header p { margin: 4px 0 0; color: var(--text-muted); font-size: 0.75rem; }
+.service-management-header p, .time-off-panel .panel-header p { margin: 4px 0 0; color: var(--text-muted); font-size: 0.75rem; }
 .service-toolbar, .service-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 7px; }
 .service-toolbar .primary-button, .service-toolbar .secondary-action { white-space: nowrap; padding: 0.65rem 0.85rem; font-size: 0.75rem; }
 .service-filters { display: grid; grid-template-columns: minmax(220px, 1fr) minmax(150px, 220px) minmax(150px, 200px); gap: 10px; margin: 12px 0; }
@@ -1200,12 +1159,8 @@ textarea.modal-input { line-height: 1.55; }
 .category-list li > span strong, .category-list li > span small { display: block; }
 .category-list li > span strong { color: var(--text-primary); }
 .category-list li > span small { color: var(--text-muted); font-size: var(--text-2xs); margin-top: 3px; }
-
-/* Staff */
-.staff-edit-page { display: grid; gap: 12px; }
-.staff-edit-heading { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 12px; align-items: center; }
 .staff-edit-heading .secondary-action { padding: 0.6rem 0.8rem; font-size: var(--text-2xs); }
-.staff-edit-heading h3, .staff-account-form h4, .time-off-panel h4 { margin: 0; color: var(--text-primary); }
+.staff-account-form h4, .time-off-panel h4 { margin: 0; color: var(--text-primary); }
 .staff-account-form, .time-off-panel { min-width: 0; }
 .staff-account-form { max-width: 760px; }
 .time-off-panel .panel-header { align-items: center; }
@@ -1382,9 +1337,7 @@ textarea.modal-input { line-height: 1.55; }
 .schedule-day-times .modal-input::-webkit-calendar-picker-indicator:hover { opacity: 1; }
 /* The hour and minute segments take the field's own colour, so the value
    is readable in both themes and at every width. */
-.schedule-day-times .modal-input::-webkit-datetime-edit-hour-field,
-.schedule-day-times .modal-input::-webkit-datetime-edit-minute-field,
-.schedule-day-times .modal-input::-webkit-datetime-edit-ampm-field {
+.schedule-day-times .modal-input::-webkit-datetime-edit-hour-field, .schedule-day-times .modal-input::-webkit-datetime-edit-minute-field, .schedule-day-times .modal-input::-webkit-datetime-edit-ampm-field {
   color: inherit;
   -webkit-text-fill-color: currentColor;
 }
@@ -1558,71 +1511,6 @@ textarea.modal-input { line-height: 1.55; }
 .login-footer { margin-top: auto; padding-top: 32px; }
 .login-footer p { margin: 0; font-size: var(--text-2xs); letter-spacing: 0.08em; color: var(--text-muted); }
 
-.login-demo {
-  margin-top: 20px;
-  padding: 14px 16px;
-  border: 1px solid var(--accent-soft-border);
-  border-radius: var(--radius-sm);
-  background: var(--accent-soft);
-}
-.login-demo-title { margin: 0 0 8px; font-size: var(--text-2xs); font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent-text); }
-.login-demo-list { margin: 0; display: flex; flex-direction: column; gap: var(--space-1); }
-.login-demo-row { display: flex; align-items: baseline; gap: var(--space-3); font-size: var(--text-sm); line-height: 1.5; }
-.login-demo-row dt { flex-shrink: 0; width: 5.2em; color: var(--text-muted); }
-.login-demo-row dd { margin: 0; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: var(--text-xs); color: var(--text-primary); overflow-wrap: anywhere; }
-.login-demo-note { margin: var(--space-3) 0 0; font-size: var(--text-2xs); line-height: 1.45; color: var(--text-muted); }
-
-/* One block per demo account, so the administrator and the staff member
-   credentials are clearly separate. */
-.login-demo-account + .login-demo-account { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border); }
-.login-demo-account-label {
-  margin: 0 0 6px;
-  font-size: var(--text-2xs);
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--text-secondary);
-}
-/* The value grows to fill the row and the copy button stays at the end. */
-.login-demo-row dd { flex: 1 1 auto; min-width: 0;
-  font-size: var(--text-xs);}
-.login-demo-copy {
-  flex: 0 0 auto;
-  align-self: center;
-  padding: 2px 8px;
-  border: 1px solid var(--control-border);
-  border-radius: var(--radius-sm);
-  background: var(--surface-raised);
-  color: var(--info-text);
-  font-family: var(--font-ui);
-  font-size: var(--text-2xs);
-  font-weight: 650;
-  line-height: var(--leading-snug);
-  cursor: pointer;
-  white-space: nowrap;
-}
-.login-demo-copy:hover { background: var(--surface-hover); }
-/* A link to the other sign-in page, so neither screen hides the other's
-   demo account. */
-.login-demo-switch {
-  display: block;
-  margin-top: var(--space-3);
-  padding-top: var(--space-3);
-  border-top: 1px solid var(--border);
-  color: var(--text-secondary);
-  font-size: var(--text-2xs);
-  line-height: var(--leading-snug);
-  text-decoration: none;
-}
-.login-demo-switch span {
-  display: block;
-  margin-top: 2px;
-  color: var(--info-text);
-  font-weight: 650;
-  text-decoration: underline;
-}
-.login-demo-switch:hover span { text-decoration: none; }
-
 /* Studio photography panel.
    The values below are deliberately theme-independent: the panel is a dark
    photographic backdrop with light text, so it reads the same in both themes.
@@ -1733,7 +1621,7 @@ textarea.modal-input { line-height: 1.55; }
   padding: var(--space-3);}
   .six-col, .four-col { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .payment-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .calendar-layout, .payment-layout, .two-col-panel, .accounts-layout { grid-template-columns: minmax(0, 1.5fr) minmax(240px, 1fr); }
+  .payment-layout, .two-col-panel, .accounts-layout { grid-template-columns: minmax(0, 1.5fr) minmax(240px, 1fr); }
   .appointment-layout { grid-template-columns: 320px minmax(0, 1fr);
   gap: var(--space-5);}
   .appointment-sidebar { max-height: 640px;
@@ -1807,10 +1695,6 @@ textarea.modal-input { line-height: 1.55; }
   .login-password-toggle { width: 34px; height: 34px; }
   .login-submit { height: 50px; }
   .login-footer { padding-top: 24px; }
-  .login-demo { padding: 12px 14px; }
-  .login-demo-row { font-size: var(--text-sm);
-  gap: var(--space-3);}
-  .login-demo-row dd { font-size: var(--text-xs); }
 }
 
 @media (max-width: 620px) {
@@ -1824,13 +1708,11 @@ textarea.modal-input { line-height: 1.55; }
   .theme-switch-options { width: 100%; }
   .theme-switch-option { flex: 1 1 0; justify-content: center; padding: 9px 8px; }
   .calendar-header-row { align-items: center; }
-  .header-actions { flex-wrap: wrap; }
   .page-header h2 { font-size: 2rem;
   line-height: 1.05;}
   .six-col, .four-col { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .calendar-layout, .payment-layout, .appointment-layout, .two-col-panel, .accounts-layout, .role-grid, .payment-summary-grid, .payment-verify-grid { grid-template-columns: 1fr; }
+  .payment-layout, .appointment-layout, .two-col-panel, .accounts-layout, .role-grid { grid-template-columns: 1fr; }
   .route-content { padding: 0 0 var(--space-5); }
-  .demo-data-banner { align-items: flex-start; font-size: var(--text-2xs); }
   .payment-tabs { align-items: stretch; flex-direction: column; }
   .payment-tabs .search-input { width: 100%; min-width: 0; }
   .payment-tools { flex-wrap: wrap; width: 100%; }
@@ -1842,8 +1724,6 @@ textarea.modal-input { line-height: 1.55; }
   .calendar-grid { gap: 4px; }
   .day-cell { min-height: 52px; padding: 5px; }
   .day-cell small { font-size: var(--text-2xs); }
-  .appointment-item { grid-template-columns: 1fr auto; }
-  .appointment-time { grid-column: 1 / -1; }
   .modal-overlay { padding: 10px; }
   .modal-card { --modal-gutter: 18px; }
   .modal-header h3 { font-size: var(--text-xl);
@@ -1852,7 +1732,7 @@ textarea.modal-input { line-height: 1.55; }
   gap: var(--space-3);
   margin: var(--space-5) calc(var(--modal-gutter) * -1) 0;
   padding: var(--space-4) var(--modal-gutter) var(--space-4);}
-  .secondary-action, .primary-action, .reject-action, .ghost-button { width: 100%; min-height: 46px; }
+  .secondary-action, .primary-action, .reject-action { width: 100%; min-height: 46px; }
   .tiny-button { width: 38px; height: 38px; }
   .nav-link { padding: var(--space-3); font-size: var(--text-sm);
   gap: var(--space-3);
@@ -1864,7 +1744,6 @@ textarea.modal-input { line-height: 1.55; }
   .service-filters, .form-grid { grid-template-columns: 1fr; }
   .category-list li { grid-template-columns: minmax(0, 1fr) auto; }
   .category-list li .modal-input { grid-column: 1 / -1; }
-  .staff-edit-heading { grid-template-columns: 1fr; align-items: start; }
   .time-off-panel .panel-header { align-items: stretch; }
   .time-off-row { grid-template-columns: minmax(0, 1fr) auto; }
   .time-off-row .danger-link { grid-column: 2; }
@@ -1956,11 +1835,8 @@ textarea.modal-input { line-height: 1.55; }
 @media (max-width: 980px) {
   /* The scroll containers exist for a wide table. A card fits, so they
      must not clip or scroll sideways. */
-  .table-scroll,
-  .payment-table-scroll,
-  .service-table-scroll { overflow-x: visible; }
-  .payment-table-scroll table,
-  .service-table-scroll table { min-width: 0; }
+  .table-scroll, .payment-table-scroll, .service-table-scroll { overflow-x: visible; }
+  .payment-table-scroll table, .service-table-scroll table { min-width: 0; }
   .staff-table { min-width: 0; }
   .staff-row-actions { flex-wrap: wrap; }
 
@@ -2089,8 +1965,7 @@ textarea.modal-input { line-height: 1.55; }
      The chip rules set the shape but not the colour, so a chip that
      carries a semantic treatment keeps it: an action that is destructive
      on a card looks the same as it does in a table row. */
-  .responsive-table tbody td.cell-actions .link-button,
-  .responsive-table tbody td.cell-actions .service-actions .link-button {
+  .responsive-table tbody td.cell-actions .link-button, .responsive-table tbody td.cell-actions .service-actions .link-button {
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -2176,33 +2051,10 @@ textarea.modal-input { line-height: 1.55; }
 }
 .approve-action:hover:not(:disabled) { background: var(--success-solid-hover); border-color: var(--success-solid-hover); }
 
-.danger-action {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--space-2);
-  min-height: 44px;
-  padding: 0.62rem 1.05rem;
-  border: 1px solid var(--danger-border);
-  border-radius: var(--radius-sm);
-  background: var(--danger-soft);
-  color: var(--danger-text);
-  font-weight: 650;
-}
-.danger-action:hover:not(:disabled) { background: var(--danger-border); color: var(--text-inverse); }
-
 /* A disabled control is inert. It reads as unavailable rather than as a
    record in a state, which is why it has its own tone instead of a
    shared opacity. */
-.primary-button:disabled,
-.primary-action:disabled,
-.secondary-action:disabled,
-.ghost-button:disabled,
-.approve-action:disabled,
-.danger-action:disabled,
-.reject-action:disabled,
-.link-button:disabled,
-.payment-action:disabled {
+.primary-button:disabled, .primary-action:disabled, .secondary-action:disabled, .approve-action:disabled, .reject-action:disabled, .link-button:disabled, .payment-action:disabled {
   opacity: 1;
   cursor: not-allowed;
   background: var(--disabled-bg);
@@ -2288,8 +2140,7 @@ textarea.modal-input { line-height: 1.55; }
   opacity: 0;
   visibility: hidden;
 }
-.category-bar-graphic:hover .category-bar-detail,
-.category-bar-graphic:focus-visible .category-bar-detail {
+.category-bar-graphic:hover .category-bar-detail, .category-bar-graphic:focus-visible .category-bar-detail {
   opacity: 1;
   visibility: visible;
 }
@@ -2318,34 +2169,6 @@ textarea.modal-input { line-height: 1.55; }
   .category-bar-fill { transition: width 240ms ease; }
   .category-bar-detail { transition: opacity 120ms ease; }
 }
-
-/* A breakdown block: a short heading above a set of bars. It is a section
-   inside a panel, not a panel of its own, so it does not add a second
-   surface to the page. */
-.breakdown-title {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: var(--space-2);
-  margin: var(--space-4) 0 var(--space-3);
-  color: var(--text-muted);
-  font-size: var(--text-2xs);
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  line-height: var(--leading-snug);
-}
-/* The total the bars are a share of, so a bar has a stated denominator. */
-.breakdown-total {
-  color: var(--text-secondary);
-  font-weight: 500;
-  letter-spacing: 0;
-  text-transform: none;
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-.payment-status-breakdown { margin-top: var(--space-2); }
-.payment-status-breakdown .breakdown-title { margin-top: 0; }
 
 /* On a narrow screen the label sits above its row rather than beside it,
    so the bar and its figure get the full width. */
@@ -2793,34 +2616,6 @@ textarea.modal-input { line-height: 1.55; }
    difference has to be large enough to see: a barely different tone reads
    as the same panel. The class belongs to the staff pages alone. */
 .side-panel { background: var(--surface-sunken); }
-
-/* An action row inside a page, rather than at the foot of a dialog. It does
-   not bleed past the panel it belongs to, and it does not stick. */
-.form-actions {
-  display: flex;
-  justify-content: flex-end;
-  align-items: center;
-  gap: var(--space-3);
-  flex-wrap: wrap;
-  margin-top: var(--space-4);
-  padding-top: var(--space-3);
-  border-top: 1px solid var(--border-subtle);
-}
-
-/* A wide panel holds a list in two columns rather than one long column. */
-@media (min-width: 981px) {
-  .staff-services-list { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--space-6); }
-}
-
-/* The short columns of the services table take only the width they need,
-   and the service name takes the rest. */
-@media (min-width: 981px) {
-  .staff-services-table th:nth-child(3),
-  .staff-services-table th:nth-child(4),
-  .staff-services-table th:nth-child(5) { width: 1%; white-space: nowrap; }
-  .staff-services-table th:nth-child(1) { width: 46%; }
-  .staff-services-table th:nth-child(2) { width: 30%; }
-}
 
 /* ==========================================================================
    Image upload progress
