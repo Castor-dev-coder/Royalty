@@ -42,13 +42,14 @@ function StudioClock() {
   )
 }
 
-// GET /reviews rows -> ReviewCard props. The API carries no reviewer identity,
-// so cards show a neutral label instead of a fabricated name (and photo alt
-// text falls back to `a customer`).
+// GET /reviews rows -> ReviewCard props. The name comes from the review
+// itself (typed by the shop for shop-side reviews, or the customer's
+// profile name); the neutral label is only the fallback when a review
+// carries no name at all.
 function toCardReview(row) {
   return {
     id: row.id,
-    name: 'Verified customer',
+    name: row.customerName?.trim() || 'Verified customer',
     date: formatReviewDate(row.createdAt),
     rating: row.overallRating ?? row.rating,
     category: row.appointment?.services?.[0]?.serviceName ?? '',

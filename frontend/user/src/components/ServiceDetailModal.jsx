@@ -379,10 +379,10 @@ function ServiceDetailModal({ service, reviews, reviewsStatus = 'ready', onClose
           <ul className="m-0 mt-4 list-none divide-y divide-[rgba(212,180,92,0.14)] p-0">
             {visibleReviews.map((review) => (
               <li className="flex gap-3 py-4 first:pt-2 last:pb-0" key={review.id}>
-                <CustomerInitials className="size-9 shrink-0 text-[13px]" name="Verified customer" />
+                <CustomerInitials className="size-9 shrink-0 text-[13px]" name={review.customerName || 'Verified customer'} />
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
-                    <span className="text-[13px] font-semibold text-(--text)">Verified customer</span>
+                    <span className="text-[13px] font-semibold text-(--text)">{review.customerName || 'Verified customer'}</span>
                     <RatingStars className="size-3" value={review.rating} />
                     {formatReviewDate(review.createdAt) && (
                       <span className="text-[11px] text-(--muted)">{formatReviewDate(review.createdAt)}</span>

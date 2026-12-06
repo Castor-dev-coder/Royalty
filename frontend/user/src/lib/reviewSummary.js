@@ -12,6 +12,7 @@ function ratingOf(review) {
 function toDisplayReview(review) {
   return {
     id: review.id,
+    customerName: review.customerName?.trim() || null,
     rating: ratingOf(review) ?? 0,
     comment: review.comment ?? '',
     createdAt: review.createdAt ?? null,
