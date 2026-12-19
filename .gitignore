@@ -67,3 +67,6 @@ backend/docs/reports/
 *.pfx
 *.jks
 *.keystore
+
+# Local QA artifacts (screenshots, scripts, results)
+/qa-artifacts/

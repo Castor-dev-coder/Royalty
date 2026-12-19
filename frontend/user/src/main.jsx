@@ -9,8 +9,8 @@ import ErrorBoundary from './components/ErrorBoundary.jsx'
 // current session, but an old demo account cannot automatically reappear
 // after restarting the frontend.
 // One-time cleanup of legacy demo keys left behind by older builds
-// (royalty-user, royalty-appointments, royalty-reviews, …). The only
-// royalty-* key the app keeps is the non-secret auth hint.
+// (royalty-appointments, royalty-reviews, …). The only royalty-* keys the
+// app keeps are the non-secret auth hint and the theme preference.
 for (const key of Object.keys(localStorage)) {
   if (key.startsWith('royalty-') && key !== 'royalty-auth-hint' && key !== 'royalty-theme') {
     localStorage.removeItem(key)

@@ -96,4 +96,4 @@ Disallow: /
 User-agent: Timpibot
 Disallow: /
 
-Sitemap: https://royalty-user.vercel.app/sitemap.xml
+Sitemap: https://royaltystudio.vercel.app/sitemap.xml
