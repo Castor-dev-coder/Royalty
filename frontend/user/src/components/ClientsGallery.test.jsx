@@ -96,7 +96,7 @@ afterEach(() => {
 })
 
 describe('ClientsGallery', () => {
-  it('renders a picture wall covering every genre with lazy, meaningful images', async () => {
+  it('renders a picture wall from uploaded photos with lazy, meaningful images', async () => {
     const fetchMock = stubSources({ services: SERVICES, reviews: REVIEWS })
     const { container } = render(<ClientsGallery />)
     await waitFor(() => expect(container.querySelector('.cg-wall')).toBeTruthy())
@@ -106,20 +106,10 @@ describe('ClientsGallery', () => {
     expect(urls.some((url) => url.includes('/services'))).toBe(true)
     expect(urls.some((url) => url.includes('/reviews'))).toBe(true)
 
-    // Every genre is represented on the wall: API groups plus the local sets.
+    // API groups are shown; local placeholders stay out once real photos exist.
     const labels = tileLabels(container)
-    expect(labels).toEqual(
-      expect.arrayContaining([
-        'Hair',
-        'Hair Cutting',
-        'Nails',
-        'Hair Coloring',
-        'Hair Styling',
-        'Hair Treatment',
-        'Beauty',
-        FALLBACK_GROUP,
-      ]),
-    )
+    expect(labels).toEqual(expect.arrayContaining(['Hair', 'Hair Cutting', 'Nails', FALLBACK_GROUP]))
+    expect(labels).not.toContain('Hair Coloring')
 
     const images = wallImages(container)
     for (const image of images) {
@@ -132,8 +122,8 @@ describe('ClientsGallery', () => {
     expect(alts).toContain('Photo of Deluxe Gel Manicure')
     expect(alts).toContain('Client gallery photo')
 
-    // Local genre photography fills the wall alongside the API photos.
-    expect(distinctSrcs(container).some((src) => src.includes('/images/catalogue/service-nails.jpg'))).toBe(true)
+    // Local genre placeholders are hidden while real photos are present.
+    expect(distinctSrcs(container).some((src) => src.includes('/images/catalogue/service-nails.jpg'))).toBe(false)
 
     // Photos flagged hidden are excluded client-side too.
     expect(container.querySelector('img[src="https://cdn.example.com/hidden.jpg"]')).toBeNull()
@@ -283,5 +273,31 @@ describe('buildGalleryGroups', () => {
     expect(groups).toHaveLength(1)
     expect(groups[0].photos).toHaveLength(1)
     expect(groups[0].photos[0]).toMatchObject({ url: 'https://cdn.example.com/dup.jpg', tag: null })
+  })
+
+  it('includes every admin-uploaded service gallery photo, not only the primary imageUrl', () => {
+    const groups = buildGalleryGroups({
+      services: [
+        {
+          id: 'svc1',
+          name: 'Balayage',
+          categoryName: 'Hair Coloring',
+          imageUrl: 'https://cdn.example.com/services/primary.jpg',
+          images: [
+            { id: 'p1', position: 1, url: 'https://cdn.example.com/services/primary.jpg' },
+            { id: 'p2', position: 2, url: 'https://cdn.example.com/services/second.jpg' },
+            { id: 'p3', position: 3, url: 'https://cdn.example.com/services/third.jpg' },
+            { id: 'p4', position: 4, url: '' },
+          ],
+        },
+      ],
+    })
+    expect(groups).toHaveLength(1)
+    expect(groups[0].name).toBe('Hair Coloring')
+    expect(groups[0].photos.map((photo) => photo.url)).toEqual([
+      'https://cdn.example.com/services/primary.jpg',
+      'https://cdn.example.com/services/second.jpg',
+      'https://cdn.example.com/services/third.jpg',
+    ])
   })
 })

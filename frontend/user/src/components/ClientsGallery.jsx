@@ -87,19 +87,26 @@ export function buildGalleryGroups({ reviews = [], services = [] } = {}) {
   }
 
   for (const service of services) {
-    const url = typeof service?.imageUrl === 'string' ? service.imageUrl.trim() : ''
-    if (!url) continue
     const group =
       typeof service?.categoryName === 'string' && service.categoryName.trim()
         ? service.categoryName.trim()
         : FALLBACK_GROUP
     const name = typeof service?.name === 'string' && service.name ? service.name : ''
-    add({
-      url,
-      group,
-      tag: null,
-      alt: name ? `Photo of ${name}` : `${group} service photo`,
-    })
+    const serviceUrls = []
+    const primary = typeof service?.imageUrl === 'string' ? service.imageUrl.trim() : ''
+    if (primary) serviceUrls.push(primary)
+    for (const photo of Array.isArray(service?.images) ? service.images : []) {
+      const photoUrl = typeof photo?.url === 'string' ? photo.url.trim() : ''
+      if (photoUrl) serviceUrls.push(photoUrl)
+    }
+    for (const url of serviceUrls) {
+      add({
+        url,
+        group,
+        tag: null,
+        alt: name ? `Photo of ${name}` : `${group} service photo`,
+      })
+    }
   }
 
   for (const review of reviews) {
@@ -155,9 +162,9 @@ const LOCAL_GENRE_PHOTOS = [
 ]
 
 /**
- * Flattens the API groups into one wall: uploaded/catalogue and review
- * photos first (in group order), then the local genre sets interleaved
- * round-robin so every kind of work is spread across the wall.
+ * Flattens the API groups into one wall. Uploaded service and review photos
+ * replace the local genre placeholders once any real photo exists; the local
+ * sets are only a fallback so the wall is never empty before the first upload.
  */
 function buildWallPhotos(groups) {
   const seen = new Set()
@@ -171,6 +178,7 @@ function buildWallPhotos(groups) {
   for (const group of groups) {
     for (const photo of group.photos) push(photo)
   }
+  if (wall.length > 0) return wall
   const byGroup = new Map()
   for (const photo of LOCAL_GENRE_PHOTOS) {
     if (!byGroup.has(photo.group)) byGroup.set(photo.group, [])
