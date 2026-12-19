@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import { googleNonceController, googleSignInController } from '../modules/auth/google.controller.js';
-import { loginController, registerController, refreshController, logoutController } from '../modules/auth/auth.controller.js';
+import { loginController, registerController, refreshController, logoutController, meController } from '../modules/auth/auth.controller.js';
+import { authenticate } from '../middleware/auth.js';
 import { validateRequest } from '../middleware/validator.js';
 import { loginSchema, registerSchema, refreshTokenSchema } from '../schemas/index.js';
 
@@ -21,3 +22,6 @@ authRouter.post('/refresh', validateRequest(refreshTokenSchema), refreshControll
 
 // POST /auth/logout — clears the refresh cookie (CSRF-guarded)
 authRouter.post('/logout', logoutController);
+
+// GET /auth/me — current account for the bearer token
+authRouter.get('/me', authenticate, meController);

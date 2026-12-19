@@ -10,15 +10,25 @@ const DEFAULT_ORIGINS = [
   'http://127.0.0.1:5174',
 ];
 
+// Production sites are always allowed: Render's CORS_ORIGINS can drift
+// behind the deployed Vercel domains, which breaks cookie refresh/logout.
+const PRODUCTION_ORIGINS = [
+  'https://royaltystudio.vercel.app',
+  'https://royalty-admin.vercel.app',
+];
+
 export function allowedOrigins(): string[] {
   const raw = process.env['CORS_ORIGINS'];
-  if (raw === undefined || raw.trim() === '') return DEFAULT_ORIGINS;
-  return raw
-    .split(',')
-    // Browsers send Origin without a trailing slash; tolerate env values
-    // written with one (e.g. copied from a dashboard URL).
-    .map((origin) => origin.trim().replace(/\/+$/, ''))
-    .filter((origin) => origin !== '');
+  const configured =
+    raw === undefined || raw.trim() === ''
+      ? DEFAULT_ORIGINS
+      : raw
+          .split(',')
+          // Browsers send Origin without a trailing slash; tolerate env values
+          // written with one (e.g. copied from a dashboard URL).
+          .map((origin) => origin.trim().replace(/\/+$/, ''))
+          .filter((origin) => origin !== '');
+  return [...new Set([...configured, ...PRODUCTION_ORIGINS])];
 }
 
 export function corsMiddleware(req: Request, res: Response, next: NextFunction): void {

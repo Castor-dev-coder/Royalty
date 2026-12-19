@@ -114,22 +114,26 @@ export async function processUpload(input: Buffer): Promise<ProcessedImage> {
   // accepted raster (JPEG, WebP, AVIF, GIF, TIFF) is re-encoded as a
   // compressed JPEG, which second-encoding also flattens GIF animation and
   // AVIF/WebP alpha onto a stored photo.
-  if (format !== 'png') {
-    for (const quality of [82, 72, 62, 52]) {
-      const out = await base.clone().jpeg({ quality, mozjpeg: true }).toBuffer()
-      best = out
-      if (out.length <= TARGET_OUTPUT_BYTES) break
+  try {
+    if (format !== 'png') {
+      for (const quality of [82, 72, 62, 52]) {
+        const out = await base.clone().jpeg({ quality, mozjpeg: true }).toBuffer()
+        best = out
+        if (out.length <= TARGET_OUTPUT_BYTES) break
+      }
+    } else {
+      for (const settings of [
+        { compressionLevel: 9, palette: false },
+        { compressionLevel: 9, palette: true, quality: 80 },
+        { compressionLevel: 9, palette: true, quality: 60 },
+      ] as const) {
+        const out = await base.clone().png(settings as never).toBuffer()
+        best = out
+        if (out.length <= TARGET_OUTPUT_BYTES) break
+      }
     }
-  } else {
-    for (const settings of [
-      { compressionLevel: 9, palette: false },
-      { compressionLevel: 9, palette: true, quality: 80 },
-      { compressionLevel: 9, palette: true, quality: 60 },
-    ] as const) {
-      const out = await base.clone().png(settings as never).toBuffer()
-      best = out
-      if (out.length <= TARGET_OUTPUT_BYTES) break
-    }
+  } catch {
+    throw new ImageRejectedError('The image could not be processed.')
   }
 
   const buffer = best ?? Buffer.alloc(0)

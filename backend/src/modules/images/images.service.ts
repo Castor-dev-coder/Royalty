@@ -155,7 +155,12 @@ export async function setStaffPhoto(staffId: string, input: Buffer): Promise<{ p
 export async function setServiceImage(serviceId: string, input: Buffer): Promise<{ imageUrl: string }> {
   const service = await db.orm.public.Service.where({ id: serviceId }).first()
   if (!service) throw new NotFoundError('Service not found')
-  const imageUrl = await replaceStoredImage('services', input, service.imageUrl ?? null)
+  // service.imageUrl mirrors the first gallery photo when one exists; do not
+  // delete that shared object while its ServicePhoto row still references it.
+  const galleryPhotos = await listServicePhotos(serviceId)
+  const previousUrl = service.imageUrl ?? null
+  const sharedWithGallery = previousUrl !== null && galleryPhotos.some((photo) => photo.url === previousUrl)
+  const imageUrl = await replaceStoredImage('services', input, sharedWithGallery ? null : previousUrl)
   await db.orm.public.Service.where({ id: serviceId }).update({ imageUrl: pgVarchar<500>(imageUrl) })
   return { imageUrl }
 }

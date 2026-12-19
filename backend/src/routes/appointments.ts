@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { authenticate, requireRole } from '../middleware/auth.js';
+import { authenticate, optionalAuthenticate, requireRole } from '../middleware/auth.js';
 import { validateQuery, validateRequest } from '../middleware/validator.js';
 import {
   appointmentAvailabilityQuerySchema,
@@ -23,10 +23,12 @@ import {
 
 export const appointmentsRouter = Router();
 
+// Slot lookup is public (optional auth only) per the API contract.
+appointmentsRouter.get('/availability', optionalAuthenticate, validateQuery(appointmentAvailabilityQuerySchema), getAppointmentAvailabilityController);
+
 appointmentsRouter.use(authenticate);
 
 appointmentsRouter.get('/availability/calendar', requireRole('CUSTOMER'), validateQuery(calendarAvailabilityQuerySchema), getCalendarAvailabilityController);
-appointmentsRouter.get('/availability', validateQuery(appointmentAvailabilityQuerySchema), getAppointmentAvailabilityController);
 appointmentsRouter.get('/', requireRole('ADMIN', 'MANAGER'), validateQuery(appointmentListQuerySchema), listAppointmentsController);
 appointmentsRouter.get('/me/completed', requireRole('CUSTOMER'), validateQuery(appointmentListQuerySchema), listCompletedMyAppointmentsController);
 appointmentsRouter.get('/me', requireRole('CUSTOMER', 'ADMIN', 'MANAGER'), validateQuery(appointmentListQuerySchema), listMyAppointmentsController);

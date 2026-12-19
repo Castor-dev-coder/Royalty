@@ -51,15 +51,24 @@ export async function uploadImage(kind: MediaKind, format: ImageFormat, buffer: 
   return path
 }
 
-/** Delete by exact object path. A missing object is not an error. */
-export async function deleteObject(path: string): Promise<void> {
-  const response = await fetch(`${base()}/storage/v1/object/${BUCKET}/${path}`, {
+async function deleteStoredObject(bucket: string, path: string, label: string): Promise<void> {
+  const response = await fetch(`${base()}/storage/v1/object/${bucket}/${path}`, {
     method: 'DELETE',
     headers: authHeaders(),
-  })
-  if (!response.ok && response.status !== 404) {
-    throw new Error(`Image storage delete failed (HTTP ${response.status}).`)
-  }
+  });
+  if (response.ok || response.status === 404) return;
+  // Supabase Storage answers HTTP 400 with { statusCode: 404, code: 'NoSuchKey' }
+  // when the object is already gone; a missing object is not an error.
+  const detail = (await response.json().catch(() => null)) as
+    | { statusCode?: number; code?: string; error?: string }
+    | null;
+  if (detail?.statusCode === 404 || detail?.code === 'NoSuchKey' || detail?.error === 'not_found') return;
+  throw new Error(`${label} failed (HTTP ${response.status}).`);
+}
+
+/** Delete by exact object path. A missing object is not an error. */
+export async function deleteObject(path: string): Promise<void> {
+  await deleteStoredObject(BUCKET, path, 'Image storage delete');
 }
 
 /** Delete the previous file behind a stored public URL (replace flow). */
@@ -139,11 +148,5 @@ export async function signedProofUrl(path: string): Promise<string> {
 
 /** Delete a proof by exact object path. A missing object is not an error. */
 export async function deleteProof(path: string): Promise<void> {
-  const response = await fetch(`${base()}/storage/v1/object/${PROOFS_BUCKET}/${path}`, {
-    method: 'DELETE',
-    headers: authHeaders(),
-  })
-  if (!response.ok && response.status !== 404) {
-    throw new Error(`Payment proof delete failed (HTTP ${response.status}).`)
-  }
+  await deleteStoredObject(PROOFS_BUCKET, path, 'Payment proof delete');
 }

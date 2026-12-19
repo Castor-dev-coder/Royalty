@@ -2,7 +2,7 @@ import { Router } from 'express';
 import { getAccountController, listAccountsController, updateAccountStatusController, updateAccountRoleController, updateOwnProfileController, changePasswordController, adminChangePasswordController, createStaffAccountController } from '../modules/accounts/accounts.controller.js';
 import { authenticate, requireRole } from '../middleware/auth.js';
 import { validateRequest } from '../middleware/validator.js';
-import { updateAccountStatusSchema, updateAccountRoleSchema, updateOwnProfileSchema, changePasswordSchema, createStaffAccountSchema } from '../modules/accounts/accounts.schemas.js';
+import { updateAccountStatusSchema, updateAccountRoleSchema, updateOwnProfileSchema, changePasswordSchema, adminChangePasswordSchema, createStaffAccountSchema } from '../modules/accounts/accounts.schemas.js';
 
 export const accountsRouter = Router();
 
@@ -33,4 +33,4 @@ accountsRouter.patch('/:id/status', requireRole('ADMIN', 'MANAGER'), validateReq
 accountsRouter.patch('/:id/role', requireRole('ADMIN'), validateRequest(updateAccountRoleSchema), updateAccountRoleController);
 
 // POST /accounts/:id/password - Admin change password for specific account (admin/manager only)
-accountsRouter.post('/:id/password', requireRole('ADMIN', 'MANAGER'), validateRequest(changePasswordSchema), adminChangePasswordController);
+accountsRouter.post('/:id/password', requireRole('ADMIN', 'MANAGER'), validateRequest(adminChangePasswordSchema), adminChangePasswordController);

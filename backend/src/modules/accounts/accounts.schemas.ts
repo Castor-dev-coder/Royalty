@@ -47,6 +47,12 @@ export const changePasswordSchema = z.object({
   currentPassword: z.string().min(1),
   newPassword: z.string().min(8).max(100),
 });
+// Admin/manager reset of another account's password: currentPassword is not
+// known to the caller and may be omitted or empty (the admin UI sends '').
+export const adminChangePasswordSchema = z.object({
+  currentPassword: z.string().optional(),
+  newPassword: z.string().min(8).max(100),
+});
 
 export type ChangePasswordRequest = z.infer<typeof changePasswordSchema>;
 

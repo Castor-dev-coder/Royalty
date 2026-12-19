@@ -25,11 +25,18 @@ test('business hour service reads PostgreSQL Sunday as ISO Sunday and normalizes
 test('business hour replacement writes ISO weekdays as PostgreSQL weekdays', async (context) => {
   type TransactionCallback = Parameters<typeof db.transaction>[0];
   const inserted: Array<{ dayOfWeek: number; openTime: string; closeTime: string; isOpen: boolean }> = [];
+  const updated: Array<{ id: string; values: { openTime: string; closeTime: string; isOpen: boolean } }> = [];
+  const existingRows: Array<{ id: string; dayOfWeek: number }> = [];
   const transactionContext = {
     orm: {
       public: {
         BusinessHour: {
-          where: () => ({ delete: async () => undefined }),
+          where: (filter: { id?: string }) => ({
+            all: async () => existingRows,
+            update: async (values: { openTime: string; closeTime: string; isOpen: boolean }) => {
+              updated.push({ id: String(filter.id), values });
+            },
+          }),
           create: async (input: typeof inserted[number]) => {
             inserted.push(input);
             return { ...input, id: `business-${input.dayOfWeek}`, createdAt: new Date(), updatedAt: new Date() };
@@ -63,6 +70,18 @@ test('business hour replacement writes ISO weekdays as PostgreSQL weekdays', asy
   );
   assert.deepEqual(inserted.map((day) => day.dayOfWeek), [1, 2, 3, 4, 5, 6, 0]);
   assert.deepEqual(result.map((day) => day.dayOfWeek), [1, 2, 3, 4, 5, 6, 7]);
+  assert.equal(updated.length, 0);
+
+  // A second save updates the existing day rows instead of inserting duplicates.
+  existingRows.push(...[1, 2, 3, 4, 5, 6, 0].map((dayOfWeek) => ({ id: `row-${dayOfWeek}`, dayOfWeek })));
+  inserted.length = 0;
+  await SchedulesService.replaceBusinessHours(
+    [1, 2, 3, 4, 5, 6, 7].map((dayOfWeek) => ({ dayOfWeek, openTime: '10:00', closeTime: '18:00', isOpen: true })),
+    staffAccountId
+  );
+  assert.equal(inserted.length, 0);
+  assert.deepEqual(updated.map((row) => row.id).sort(), ['row-0', 'row-1', 'row-2', 'row-3', 'row-4', 'row-5', 'row-6'].sort());
+  assert.ok(updated.every((row) => String(row.values.openTime).startsWith('10:00')));
 });
 
 test('staff schedule reads use the profile ID and convert database fields to API values', async (context) => {

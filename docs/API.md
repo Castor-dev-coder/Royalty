@@ -82,7 +82,7 @@ All routes are mounted in `backend/src/server.ts`; handlers live in
 | `PATCH /appointments/:id/status` | participants + staff roles per transition | RESERVED → CONFIRMED → COMPLETED; CANCELLED; completion gated on end time |
 | `GET /appointments/:id` | authenticated participant/staff | |
 
-Matching: `GET /matching?serviceId=…` (CUSTOMER) returns eligible staff.
+Matching: `GET /matching?serviceIds=a,b&date=YYYY-MM-DD&startTime=HH:MM` (authenticated customer) returns eligible staff.
 
 ## Attendance — `/attendance`
 

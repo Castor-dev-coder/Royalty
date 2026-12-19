@@ -55,7 +55,10 @@ test('the allowlist is environment-driven and never a wildcard', () => {
   const previous = process.env['CORS_ORIGINS'];
   try {
     process.env['CORS_ORIGINS'] = 'https://app.example, https://admin.example';
-    assert.deepEqual(allowedOrigins(), ['https://app.example', 'https://admin.example']);
+    const origins = allowedOrigins();
+    assert.deepEqual(origins.slice(0, 2), ['https://app.example', 'https://admin.example']);
+    assert.ok(origins.includes('https://royaltystudio.vercel.app'));
+    assert.ok(origins.includes('https://royalty-admin.vercel.app'));
     delete process.env['CORS_ORIGINS'];
     assert.ok(allowedOrigins().every((origin) => origin !== '*'));
   } finally {

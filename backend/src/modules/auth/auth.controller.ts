@@ -1,5 +1,6 @@
 import { Request, Response, NextFunction } from 'express';
 import { AuthService } from './auth.service.js';
+import { db } from '../../prisma/db.js';
 import { assertCsrf } from '../../middleware/csrf.js';
 import { clearRefreshCookie, readRefreshCookie, setRefreshCookie } from '../../lib/refresh-cookie.js';
 import { UnauthorizedError } from '../../errors/index.js';
@@ -85,6 +86,29 @@ export async function logoutController(req: Request, res: Response, next: NextFu
     assertCsrf(req);
     clearRefreshCookie(req, res);
     res.status(204).end();
+  } catch (error) {
+    next(error);
+  }
+}
+
+export async function meController(req: Request, res: Response, next: NextFunction): Promise<void> {
+  try {
+    const user = (req as Request & { user?: { userId: string; role: string } }).user;
+    if (!user) throw new UnauthorizedError('Authentication required');
+    // Read the caller's own row directly: the hidden system admin is allowed
+    // to fetch its own profile here even though /accounts/:id hides it.
+    const account = await db.orm.public.Account.where({ id: user.userId }).first();
+    if (!account) throw new UnauthorizedError('Authentication required');
+    res.json({
+      data: {
+        id: account.id,
+        email: account.email,
+        role: account.role,
+        status: account.status,
+        createdAt: account.createdAt,
+        updatedAt: account.updatedAt,
+      },
+    });
   } catch (error) {
     next(error);
   }

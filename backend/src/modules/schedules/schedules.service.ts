@@ -306,17 +306,24 @@ export class SchedulesService {
     let result: BusinessHoursInfo[];
     try {
       await db.transaction(async (tx: TxContext) => {
-        // Delete all existing business hours
-        await tx.orm.public.BusinessHour.where({}).delete();
-
-        // Insert new business hours
+        // Update existing day rows and create any missing ones. An empty-where
+        // delete does not remove rows in this ORM, so the old delete+insert
+        // flow hit unique_business_day on the second save.
+        const existing = await tx.orm.public.BusinessHour.where({}).all();
+        const byDay = new Map(existing.map((row) => [Number(row.dayOfWeek), row]));
         for (const day of days) {
-          await tx.orm.public.BusinessHour.create({
-            dayOfWeek: isoWeekdayToPostgres(day.dayOfWeek),
+          const pgDay = isoWeekdayToPostgres(day.dayOfWeek);
+          const values = {
             openTime: toPlainTime(day.openTime),
             closeTime: toPlainTime(day.closeTime),
             isOpen: day.isOpen,
-          });
+          };
+          const current = byDay.get(pgDay);
+          if (current) {
+            await tx.orm.public.BusinessHour.where({ id: current.id }).update(values);
+          } else {
+            await tx.orm.public.BusinessHour.create({ dayOfWeek: pgDay, ...values });
+          }
         }
       });
 
